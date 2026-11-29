@@ -493,8 +493,8 @@ header p#tagline{color:#000!important}
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button">Account</button></div>
-<div class="hdr-brokers" id="hdr-brokers" aria-label="Brokers"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a><a class="bk-btn" href="https://www.exness.com/" data-broker="Exness" data-url="https://www.exness.com/"><img class="bi" data-n="Exness" src="https://www.google.com/s2/favicons?domain=exness.com&amp;sz=64" alt="" width="22" height="22"><span>Exness</span></a><a class="bk-btn" href="https://www.xm.com/" data-broker="XM" data-url="https://www.xm.com/"><img class="bi" data-n="XM" src="https://www.google.com/s2/favicons?domain=xm.com&amp;sz=64" alt="" width="22" height="22"><span>XM</span></a><a class="bk-btn" href="https://www.plus500.com/" data-broker="Plus500" data-url="https://www.plus500.com/"><img class="bi" data-n="Plus500" src="https://www.google.com/s2/favicons?domain=plus500.com&amp;sz=64" alt="" width="22" height="22"><span>Plus500</span></a></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button></div>
+<div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
 
 </header>
 <main id="app"></main>
@@ -991,42 +991,13 @@ function openedWhy(m){const cv=cov(m),T=tfl(m.tf),e=m.rd[m.tf],hot=cv.read.filte
  else s=`Nothing stood out on any timeframe read, so it opened on the ${tfl(HOME)}, your usual one. `;
  return s+(cv.unread.length?`Not read: ${cv.unread.map(tfl).join(', ')}. `+(m.src==='t'?'Those cost data credits, so use "Read the other timeframes" if you want them counted.':'They could not be loaded.'):'All six timeframes were read.')}
  
-/* ---- Solana / Pump.fun discovery ----
-   Discovery is intentionally separate from Binance candles. DEX Screener supplies discovery
-   and pair statistics; GeckoTerminal supplies pool OHLCV. Neither source proves token safety.
-*/
-const dexStyle=document.createElement('style');dexStyle.textContent=`
-#launches{margin:42px 0 120px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel,rgba(255,255,255,.45))}
-#launches h2{margin:0 0 7px}#launches .sub{color:var(--mute);font-size:13px;line-height:1.5;margin:0 0 16px}
-.dexbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.dexbar input{flex:1;min-width:190px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px;color:inherit}
-.dexbar button,.dexcard button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:transparent;color:inherit;cursor:pointer}
-.dexgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}.dexcard{border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.dexcard .top{display:flex;justify-content:space-between;gap:8px}.dexcard strong{font-size:14px}.dexcard small{color:var(--mute)}.dexstats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;font-size:12px}.dexstats span{color:var(--mute)}.dexstats b{display:block;color:var(--ink,inherit);font-weight:600;margin-top:2px}.dexcard button{font-size:12px}.dexdetail{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.dexchart{height:300px;width:100%;margin-top:12px}.dexstatus{font-size:12px;color:var(--mute);min-height:18px}.dexlinks{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:8px}.dexlinks a{color:inherit}
-@media(max-width:560px){#launches{padding:14px}.dexchart{height:240px}}
-`;document.head.appendChild(dexStyle);
-const launch=document.createElement('section');launch.id='launches';launch.innerHTML=`<h2>Solana token discovery</h2><p class="sub">Discover recently listed Solana pools, inspect market activity, or open a token by its mint address. Discovery data is not a safety rating or a buy signal.</p><div class="dexbar"><button id="dexnew">New Solana pools</button><button id="dextrend">Trending Solana pools</button><button id="dexboost">Recently boosted</button></div><div class="dexbar"><input id="mintInput" placeholder="Paste a Solana token mint address" autocomplete="off"><button id="mintAdd">Open token</button></div><div class="dexstatus" id="dexStatus" aria-live="polite">Ready. Choose a discovery feed or paste a mint address.</div><div class="dexgrid" id="dexGrid"></div><div class="dexdetail" id="dexDetail" hidden><div id="dexTitle"></div><div class="dexlinks" id="dexLinks"></div><div class="dexchart" id="dexChart"></div><div class="dexstatus" id="dexChartStatus"></div></div>`;
-// Mount the section before querying elements inside it.
-document.getElementById('app').appendChild(launch);
-const dexStatus=document.getElementById('dexStatus'),dexGrid=document.getElementById('dexGrid');let dexItems=[],dexChart=null,dexSeries=null;
-const usd=v=>v==null||!Number.isFinite(+v)?'—':(+v>=1e9?'$'+(+v/1e9).toFixed(2)+'B':+v>=1e6?'$'+(+v/1e6).toFixed(2)+'M':+v>=1e3?'$'+(+v/1e3).toFixed(1)+'K':'$'+(+v).toFixed(2));
-const age=t=>{if(!t)return'Age unknown';const h=Math.max(0,(Date.now()-t)/36e5);return h<24?Math.floor(h)+'h old':Math.floor(h/24)+'d old'};
-function bestPair(pairs){return(pairs||[]).filter(p=>p.chainId==='solana'&&p.baseToken&&p.priceUsd).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0]||null}
-function pairCard(p){const b=p.baseToken||{},tx=p.txns?.h24||{},sym=b.symbol||'TOKEN';return `<article class="dexcard"><div class="top"><div><strong>${dexEsc(sym)} · ${dexEsc(b.name||'Unknown token')}</strong><br><small>${dexEsc(p.dexId||'Solana DEX')} · ${age(p.pairCreatedAt)}</small></div><strong>${p.priceUsd?'$'+Number(p.priceUsd).toPrecision(5):'—'}</strong></div><div class="dexstats"><div><span>Liquidity</span><b>${usd(p.liquidity?.usd)}</b></div><div><span>24h volume</span><b>${usd(p.volume?.h24)}</b></div><div><span>24h change</span><b>${p.priceChange?.h24==null?'—':Number(p.priceChange.h24).toFixed(1)+'%'}</b></div><div><span>24h transactions</span><b>${(tx.buys||0)+(tx.sells||0)}</b></div></div><button data-openmint="${dexEsc(b.address||'')}">Inspect token</button> <a href="${dexEsc(p.url||'#')}" target="_blank" rel="noopener" style="font-size:12px;color:inherit;margin-left:8px">DEX Screener</a></article>`}
-function dexEsc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function dexFeed(kind){dexStatus.textContent='Loading Solana market data…';dexGrid.innerHTML='';try{let rows=[];if(kind==='new'||kind==='trending'){const path=kind==='new'?'new_pools':'trending_pools';const j=await(await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/${path}?include=base_token&page=1`,{headers:{accept:'application/json;version=20230302'}})).json();rows=(j.data||[]).map(x=>{const a=x.attributes||{},rel=x.relationships||{},inc=(j.included||[]).find(z=>z.id===rel.base_token?.data?.id);return{pool:a.address||x.id.split('_').pop(),name:a.name||'Solana pool',symbol:inc?.attributes?.symbol||a.name||'TOKEN',token:inc?.attributes?.address,liquidity:+a.reserve_in_usd||0,volume:+a.volume_usd?.h24||0,price:+a.base_token_price_usd||0,created:a.pool_created_at?Date.parse(a.pool_created_at):0,source:'gecko'}}).filter(x=>x.token)}else{const j=await(await fetch('https://api.dexscreener.com/token-boosts/latest/v1')).json();rows=(j||[]).filter(x=>x.chainId==='solana').slice(0,25);}
-if(kind==='boost'){const addresses=rows.map(x=>x.tokenAddress).filter(Boolean);const pairs=[];for(let i=0;i<addresses.length;i+=30){const part=addresses.slice(i,i+30);if(part.length){const a=await(await fetch(`https://api.dexscreener.com/tokens/v1/solana/${part.join(',')}`)).json();pairs.push(...(a||[]));}}rows=pairs;}
-if(kind==='new'||kind==='trending'){const pairs=[];for(const r of rows.slice(0,20)){try{const j=await(await fetch(`https://api.dexscreener.com/token-pairs/v1/solana/${r.token}`)).json();const p=bestPair(j);if(p)pairs.push(p)}catch(e){}}rows=pairs;}
-const unique=new Map();for(const r of rows){const p=r.baseToken?r: r.token?{baseToken:{address:r.token,name:r.name,symbol:r.symbol},pairAddress:r.pool,priceUsd:r.price,liquidity:{usd:r.liquidity},volume:{h24:r.volume},pairCreatedAt:r.created,url:`https://www.geckoterminal.com/solana/pools/${r.pool}`,dexId:'GeckoTerminal'}:null;if(p){const k=p.baseToken.address;if(!unique.has(k))unique.set(k,p)}}dexItems=[...unique.values()];dexGrid.innerHTML=dexItems.length?dexItems.map(pairCard).join(''):'<p>No Solana pools were returned. Try another feed in a moment.</p>';dexStatus.textContent=`Showing ${dexItems.length} Solana tokens. Source: ${kind==='boost'?'DEX Screener boosts':'GeckoTerminal discovery, with DEX Screener pair data'}.`; }catch(e){dexStatus.textContent='Could not load this feed. The public data service may be rate-limited or temporarily unavailable.'}}
-async function openMint(address){address=(address||'').trim();if(!address){dexStatus.textContent='Paste a token mint address first.';return}dexStatus.textContent='Looking up token pools…';try{const r=await fetch(`https://api.dexscreener.com/token-pairs/v1/solana/${encodeURIComponent(address)}`);if(!r.ok)throw Error('lookup');const pairs=await r.json(),p=bestPair(pairs);if(!p)throw Error('No active Solana pool with a USD price was found for this mint.');await inspectPair(p)}catch(e){dexStatus.textContent=e.message==='lookup'?'Token lookup failed. Check the mint address and try again.':e.message||'Token lookup failed.'}}
-async function inspectPair(p){const b=p.baseToken||{},pool=p.pairAddress;document.getElementById('dexDetail').hidden=false;document.getElementById('dexTitle').innerHTML=`<strong>${dexEsc(b.name||'Token')} (${dexEsc(b.symbol||'—')})</strong> · ${usd(p.marketCap||p.fdv)} market cap / FDV · ${usd(p.liquidity?.usd)} liquidity`;document.getElementById('dexLinks').innerHTML=`<a href="${dexEsc(p.url||'#')}" target="_blank" rel="noopener">Open DEX Screener</a><a href="https://pump.fun/coin/${encodeURIComponent(b.address||'')}" target="_blank" rel="noopener">Check on Pump.fun</a><span>Mint: ${dexEsc(b.address||'')}</span>`;dexStatus.textContent='Token selected. Loading pool history…';document.getElementById('dexChartStatus').textContent='';try{const meta=await(await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${encodeURIComponent(b.address)}/pools`,{headers:{accept:'application/json;version=20230302'}})).json();const poolId=meta.data?.[0]?.attributes?.address||pool;if(!poolId)throw Error('No indexed pool history is available.');const j=await(await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${encodeURIComponent(poolId)}/ohlcv/hour?aggregate=1&limit=300&currency=usd`,{headers:{accept:'application/json;version=20230302'}})).json();const arr=j.data?.attributes?.ohlcv_list||[];if(!arr.length)throw Error('No historical candles are available for this pool yet.');const candles=arr.map(x=>({time:x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4]})).sort((a,b)=>a.time-b.time);const node=document.getElementById('dexChart');node.innerHTML='';if(dexChart)dexChart.remove();dexChart=LightweightCharts.createChart(node,{width:node.clientWidth,height:node.clientHeight,layout:{background:{color:'transparent'},textColor:getComputedStyle(document.body).color},grid:{vertLines:{visible:false},horzLines:{visible:false}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true}});dexSeries=dexChart.addCandlestickSeries();dexSeries.setData(candles);dexChart.timeScale().fitContent();new ResizeObserver(()=>{if(dexChart)dexChart.applyOptions({width:node.clientWidth,height:node.clientHeight})}).observe(node);document.getElementById('dexChartStatus').textContent=`Hourly OHLCV · ${candles.length} candles · GeckoTerminal pool data. Pool: ${poolId}`;dexStatus.textContent='Token history loaded.'}catch(e){document.getElementById('dexChartStatus').textContent=e.message||'Historical pool candles unavailable.';dexStatus.textContent='Token market data loaded; history is not available for this pool.'}}
-document.getElementById('dexnew').onclick=()=>dexFeed('new');document.getElementById('dextrend').onclick=()=>dexFeed('trending');document.getElementById('dexboost').onclick=()=>dexFeed('boost');document.getElementById('mintAdd').onclick=()=>openMint(document.getElementById('mintInput').value);document.getElementById('mintInput').addEventListener('keydown',e=>{if(e.key==='Enter')openMint(e.target.value)});dexGrid.addEventListener('click',e=>{const b=e.target.closest('[data-openmint]');if(b)openMint(b.dataset.openmint)});
-
 /* ---- cards ---- */
 const app=document.getElementById('app'),note=document.getElementById('note'),bar=document.getElementById('bar');
 const keyBtn=(id,msg,k,reload)=>document.getElementById(id).onclick=()=>{const v=prompt(msg,localStorage.getItem(k)||'');if(v!==null){try{v.trim()?localStorage.setItem(k,v.trim()):localStorage.removeItem(k);if(reload)location.reload()}catch(e){alert('Could not save the key in this browser.')}}};
 keyBtn('tdkey','Paste your Twelve Data API key. It is stored only in this browser. Leave empty to remove it.','mb_td_key',true);
 keyBtn('aikey','Paste a Google Gemini key (AIza… or AQ…) or Anthropic key (sk-ant-…). Stored only in this browser. Leave empty to remove it.','mb_ai_key',false);
 const settingsActions=document.getElementById('mb-settings-actions');['tdkey','aikey'].forEach((id,i)=>{const b=document.getElementById(id);if(b){b.textContent=i?'Connect AI assistant':'Connect market data';settingsActions.appendChild(b)}});
-app.appendChild(launch);
+
 const live=MARKETS.filter(m=>m.on!==false);let group='',n=0;
 for(const m of live){
  if(m.g!==group){group=m.g;app.insertAdjacentHTML('beforeend',`<h2 data-g="${group}">${group}</h2>`);}
@@ -1524,7 +1495,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  function drawDesk(m){
   const d=m._d,p=priceOf(m),pos=paper.positions[m.k],un=unreal(paper.positions);
   d.px.textContent=p?fmt(p):'—';
-  d.eq.innerHTML=`<small>Account equity</small><strong>${R(equity())}</strong><small>Available ${R(avail())} · Open <span class="${un>=0?'up':'dn'}">${RS(un)}</span> · Realised <span class="${realised()>=0?'up':'dn'}">${RS(realised())}</span></small>`;
+  d.eq.innerHTML=`<small>Workspace equity</small><strong>${R(equity())}</strong><small>Available ${R(avail())} · Open <span class="${un>=0?'up':'dn'}">${RS(un)}</span> · Realised <span class="${realised()>=0?'up':'dn'}">${RS(realised())}</span></small>`;
   const bt=d.type==='market'?'':' '+d.type;
   d.sellK.innerHTML=`Sell${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;d.buyK.innerHTML=`Buy${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;
   d.risk.innerHTML=riskTxt(m);
@@ -1573,9 +1544,10 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  const account=document.createElement('div');
  account.id='account-modal';
  account.innerHTML=`<div class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
-  <div class="account-head"><div><h2 id="account-title">Account</h2></div><button type="button" class="account-close" aria-label="Close account">×</button></div>
+  <div class="account-head"><div><h2 id="account-title">Trading Center</h2><p>Your account, positions, risk and the market behind each decision.</p></div><button type="button" class="account-close" aria-label="Close Trading Center">×</button></div>
   <div class="account-summary" id="account-summary"></div>
-  <div class="account-market-field"><label for="account-market">INSTRUMENT</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
+  <div class="account-foot" id="account-ledger-note">Workspace ledger · saved on this device · not connected to a broker.</div>
+  <div class="account-market-field"><label for="account-market">MARKET</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
   <div class="account-workspace">
    <section class="account-chart-column"><div class="account-chart-title"><strong data-account-chart-title>Chart</strong></div><div id="account-chart-controls"></div><div id="account-chart-slot"></div><div id="account-readout-slot"></div></section>
    <aside class="account-order-column"><div id="account-desk-slot"></div></aside>
@@ -1648,8 +1620,8 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   }
   document.body.classList.remove('trade-profit','trade-drawdown','trade-near-sl','trade-near-tp');if(amb)document.body.classList.add(amb);
   if(amb!==lastAmb){if(amb==='trade-near-sl')buzz([70,50,70]);else if(amb==='trade-near-tp')buzz([40,40,40]);lastAmb=amb}
-  if(ab){const ks=Object.keys(paper.positions);ab.classList.toggle('in',ks.length>0);ab.innerHTML=`<span class="ab-l">Account</span><span class="ab-v">${R(equity())}</span><span class="ab-s">${ks.length?'Open: '+esc(ks.join(', ')):'No open positions'}${paper.pending.length?' · '+paper.pending.length+' resting':''}</span>`}
-  if(accountSummary)accountSummary.innerHTML=`<div><small>Equity</small><strong>${R(equity())}</strong></div><div><small>Available</small><strong>${R(avail())}</strong></div><div><small>Open P/L</small><strong class="${unreal(paper.positions)>=0?'up':'dn'}">${RS(unreal(paper.positions))}</strong></div><div><small>Realised P/L</small><strong class="${realised()>=0?'up':'dn'}">${RS(realised())}</strong></div>`;
+  if(ab){const ks=Object.keys(paper.positions);ab.classList.toggle('in',ks.length>0);ab.innerHTML=`<span class="ab-l">Trading Center</span><span class="ab-v">${R(equity())}</span><span class="ab-s">${ks.length?'Open: '+esc(ks.join(', ')):'No open positions'}${paper.pending.length?' · '+paper.pending.length+' resting':''}</span>`}
+  if(accountSummary)accountSummary.innerHTML=`<div><small>Workspace equity</small><strong>${R(equity())}</strong></div><div><small>Available</small><strong>${R(avail())}</strong></div><div><small>Open P/L</small><strong class="${unreal(paper.positions)>=0?'up':'dn'}">${RS(unreal(paper.positions))}</strong></div><div><small>Realised P/L</small><strong class="${realised()>=0?'up':'dn'}">${RS(realised())}</strong></div><div><small>Exposure</small><strong>${R(exposure(paper.positions))}</strong></div><div><small>Positions / orders</small><strong>${Object.keys(paper.positions).length} / ${paper.pending.length}</strong></div>`;
   const o=paper.orders[0];
   if(o&&o.id!==seenId){seenId=o.id;const m=mOf(o.symbol);if(o.realisedZar&&m&&m._w){m._w.ctx={real:o.realisedZar,why:o.why||'',at:Date.parse(o.at)||Date.now()};call.textContent=o.symbol+' closed '+RS(o.realisedZar)+'. Write it down?';call.hidden=false;dock.style.setProperty('--wc',o.realisedZar>=0?'#3fbf7f':'#ef6878');wb.classList.add('call')}}
  }
@@ -1661,7 +1633,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  consent.querySelector('[data-cancel]').onclick=bc;consent.addEventListener('click',e=>{if(e.target===consent)bc()});
  consent.querySelector('[data-continue]').onclick=()=>{if(bt)window.open(bt,'_blank','noopener');bc()};
  document.addEventListener('click',e=>{const a=e.target.closest('[data-broker][data-url]');if(!a)return;e.preventDefault();bt=a.dataset.url;$('#bc-t',consent).textContent='Continue to '+a.dataset.broker;consent.classList.add('show')});
- const tvb=$('.hdr-brokers [data-broker="TradingView"]');if(tvb)tvb.remove();
+ const tvb=$('.hdr-brokers [data-broker="TradingView"]');/* TradingView stays visible as the sole chart-platform link. */
 
  /* ---- header: next releases ---- */
  const nwb=$('#nwopen');if(nwb){const h=document.createElement('div');h.id='nextup';nwb.replaceWith(h)}
@@ -1756,7 +1728,10 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  const mbMarketContext=()=>{
   const rows=live.filter(m=>m.res).slice(0,14).map(m=>m.k+': '+sentence(m.res)+'; timeframe '+tfl(m.tf)+'.');
   const notes=J.slice().sort((a,b)=>b.at-a.at).slice(0,8).map(e=>'['+e.date+' '+e.k+'] '+e.text.slice(0,420)).join('\n');
-  return 'MARKET SNAPSHOT FROM THIS PAGE (may be stale; respect each instrument data timestamp):\n'+(rows.join('\n')||'No chart readings have loaded yet.')+'\n\nRECENT JOURNAL NOTES (the trader’s own words, not verified market facts):\n'+(notes||'No journal notes yet.');
+  const positionRows=Object.entries(paper.positions).map(([k,pos])=>{const m=mOf(k),p=m&&priceOf(m),pl=m&&p?pnl(m,pos,p):null;return k+' '+(pos.qty>0?'LONG':'SHORT')+' · entry '+fmt(pos.avg)+' · current '+(p?fmt(p):'not loaded')+' · stop '+(pos.sl?fmt(pos.sl):'not set')+' · target '+(pos.tp?fmt(pos.tp):'not set')+' · floating '+(pl===null?'unknown':RS(pl));}).join('\n');
+  const orders=paper.pending.map(o=>o.k+' '+o.side.toUpperCase()+' '+o.type+' at '+fmt(o.px)).join('\n');
+  const trading='LOCAL WORKSPACE LEDGER (stored on this device; not broker-synced):\nBalance '+R(paper.balance)+' · equity '+R(equity())+' · available '+R(avail())+' · exposure '+R(exposure(paper.positions))+' · open P/L '+RS(unreal(paper.positions))+' · realised P/L '+RS(realised())+'\nOpen positions:\n'+(positionRows||'No open positions.')+'\nResting orders:\n'+(orders||'No resting orders.');
+  return 'MARKET SNAPSHOT FROM THIS PAGE (may be stale; respect each instrument data timestamp):\n'+(rows.join('\n')||'No chart readings have loaded yet.')+'\n\n'+trading+'\n\nRECENT JOURNAL NOTES (the trader’s own words, not verified market facts):\n'+(notes||'No journal notes yet.');
  };
  const mbSystem=()=>`You are MarketBrain: a genuinely conversational, market-centred thinking partner inside a trader's workspace. You are warm, alert, curious about markets, grounded and naturally enthusiastic about understanding price action. You are not a form, checklist, therapist, trading signal service, or motivational chatbot.
 
@@ -2100,7 +2075,7 @@ ${mbMarketContext()}`;
 .jr>textarea,.jr>.tf{display:none}
 /* brokers, account, dock, names */
 .hdr-brokers{gap:8px;margin-top:16px;align-items:center}
-.hdr-brokers::before{content:"Brokers";font-size:14px;color:var(--mute);margin-right:4px}
+.hdr-brokers::before{content:"Chart";font-size:14px;color:var(--mute);margin-right:4px}
 .bk-btn,.broker-links a.bk-btn{padding:8px 15px 8px 10px;font-size:14px;font-weight:500;background:#ffffff55;box-shadow:none!important;transform:none!important}
 .bk-btn:hover{background:#ffffff90}.bi,.bi-fb{width:20px;height:20px}
 #demoopen{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;min-width:250px;padding:13px 22px 14px;border-radius:20px;border:1px solid #ffffffd9;background:#ffffff80;box-shadow:inset 0 1px 0 #fff,0 10px 28px #3b1d5a14;transition:box-shadow .3s,transform .25s}
@@ -2131,7 +2106,7 @@ body.v-cards .m .sc,.nu,#mb-settings,#mb-settings-actions button{font-size:14px!
 .account-head h2{font-size:clamp(30px,5vw,42px);letter-spacing:-.04em;margin:5px 0;color:var(--ink)}
 .account-head p{font-size:14px;color:var(--mute);margin:0}
 .account-close{width:42px;height:42px;flex:none;border:1px solid #ffffffdf;border-radius:50%;background:#ffffffa8;color:var(--ink);font-size:26px;cursor:pointer}
-.account-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.account-head p{margin:5px 0 0;color:var(--mb-muted);font-size:13px;line-height:1.45}.account-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
 .account-summary>div{min-width:0;padding:13px 14px;border:1px solid #ffffffd9;border-radius:16px;background:#ffffff8a}
 .account-summary small{display:block;font-size:12px;color:var(--mute)}
 .account-summary strong{display:block;margin-top:4px;font-size:clamp(16px,2.2vw,22px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
