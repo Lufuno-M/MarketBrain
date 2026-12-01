@@ -1,7 +1,7 @@
 // MarketBrain server-side OpenAI proxy.
 // The API key exists only in Vercel's server environment; it is never sent to the browser.
-const TEXT_MODEL = process.env.MB_OPENAI_MODEL || 'gpt-6-luna';
-const VISION_MODEL = process.env.MB_OPENAI_VISION_MODEL || 'gpt-6.1-terra';
+const TEXT_MODEL = process.env.MB_OPENAI_MODEL || 'gpt-5.4-mini';
+const VISION_MODEL = process.env.MB_OPENAI_VISION_MODEL || 'gpt-5.4-mini';
 const MAX_MESSAGES = 12;
 const MAX_TEXT_CHARS = 12000;
 const MAX_SYSTEM_CHARS = 18000;
@@ -138,9 +138,20 @@ module.exports = async function handler(req, res) {
         return send(res, 502, { error: 'OpenAI rejected the saved API key. Check OPENAI_API_KEY in Vercel.' });
       }
       if (upstream.status === 429) {
-        return send(res, 429, { error: 'OpenAI is temporarily rate-limiting requests or the API project has reached its usage limit. Check API billing and limits.' });
+        const errorCode = data.error && typeof data.error.code === 'string' ? data.error.code : '';
+        const errorType = data.error && typeof data.error.type === 'string' ? data.error.type : '';
+        const detail = [errorCode, errorType].filter(Boolean).join(' / ');
+        if (/insufficient_quota|billing|spend_limit|usage_limit/i.test(errorCode + ' ' + errorType)) {
+          return send(res, 429, { error: 'OpenAI has blocked this request because the API project has reached its available credit or spending limit.' + (detail ? ' (' + detail + ')' : '') });
+        }
+        if (/rate_limit|slow_down/i.test(errorCode + ' ' + errorType)) {
+          const retryAfter = upstream.headers.get('retry-after');
+          if (retryAfter) res.setHeader('Retry-After', retryAfter);
+          return send(res, 429, { error: 'OpenAI rate limit reached. Wait briefly before trying again.' + (detail ? ' (' + detail + ')' : '') });
+        }
+        return send(res, 429, { error: 'OpenAI rejected the request with HTTP 429.' + (detail ? ' (' + detail + ')' : '') });
       }
-      if (upstream.status === 400 && upstreamMessage && /model/i.test(upstreamMessage)) {
+      if ((upstream.status === 400 || upstream.status === 404) && upstreamMessage && /model/i.test(upstreamMessage)) {
         return send(res, 502, { error: 'The selected OpenAI model is unavailable to this API project. Check MB_OPENAI_MODEL and MB_OPENAI_VISION_MODEL in Vercel.' });
       }
       return send(res, 502, { error: 'OpenAI could not complete the request. ' + (upstreamMessage || 'Check the server configuration.') });
