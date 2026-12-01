@@ -1,5 +1,6 @@
 // MarketBrain server-side OpenAI proxy. Provider credentials never reach the browser.
 const MODEL = process.env.MB_OPENAI_MODEL || 'gpt-6-luna';
+const VISION_MODEL = process.env.MB_OPENAI_VISION_MODEL || 'gpt-6.1-terra';
 const MAX_MESSAGES=12,MAX_TEXT_CHARS=12000,MAX_SYSTEM_CHARS=18000,MAX_IMAGE_BYTES=3000000;
 const windows=globalThis.__mbAiWindows||(globalThis.__mbAiWindows=new Map());
 function send(res,status,body){res.status(status).setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');return res.end(JSON.stringify(body));}
@@ -18,6 +19,6 @@ module.exports=async function handler(req,res){
   else messages.push({role:item.role,content});
  }
  if(messages.length<2)return send(res,400,{error:'No usable conversation messages were provided.'});
- try{const upstream=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,messages,max_completion_tokens:1200,reasoning_effort:'none'})});const data=await upstream.json().catch(()=>({}));if(!upstream.ok)return send(res,upstream.status===429?429:502,{error:upstream.status===429?'MarketBrain AI is temporarily busy. Try again shortly.':'MarketBrain could not get an AI reply. Check the server model configuration.'});const answer=data.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim())return send(res,502,{error:'The AI returned an empty reply.'});return send(res,200,{answer:answer.trim()});}
+ try{const upstream=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:body.image?VISION_MODEL:MODEL,messages,max_completion_tokens:1200})});const data=await upstream.json().catch(()=>({}));if(!upstream.ok)return send(res,upstream.status===429?429:502,{error:upstream.status===429?'MarketBrain AI is temporarily busy. Try again shortly.':'MarketBrain could not get an AI reply. Check the server model configuration.'});const answer=data.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim())return send(res,502,{error:'The AI returned an empty reply.'});return send(res,200,{answer:answer.trim()});}
  catch(_){return send(res,502,{error:'MarketBrain could not reach its AI service.'});}
 };
