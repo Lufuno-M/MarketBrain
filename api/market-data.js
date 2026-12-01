@@ -1,0 +1,12 @@
+// Twelve Data proxy. Credentials remain in Vercel environment variables.
+const ALLOWED=new Set(['GBP/USD','EUR/USD','USD/JPY','XAU/USD','XAG/USD','UUP','AUD/USD','USD/CAD','USD/CHF','NZD/USD','EUR/GBP','GBP/JPY','SPX','DJI','IXIC','AAPL','TSLA','NVDA','MSFT','AMZN','SPY','QQQ','TLT']);
+const INTERVALS=new Set(['1min','5min','15min','30min','1h','1day']);
+const windows=globalThis.__mbDataWindows||(globalThis.__mbDataWindows=new Map());
+function send(res,status,body){res.status(status).setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');return res.end(JSON.stringify(body));}
+module.exports=async function handler(req,res){
+ if(req.method!=='GET')return send(res,405,{error:'Use GET for market data.'});if(!process.env.TWELVE_DATA_API_KEY)return send(res,503,{error:'Market data is not configured on the server yet.'});
+ const origin=req.headers.origin,host=req.headers.host;if(origin&&host){try{if(new URL(origin).host!==host)return send(res,403,{error:'This MarketBrain site is not permitted to use market data.'});}catch(_){return send(res,403,{error:'Invalid request origin.'});}}
+ const q=req.query||{},symbol=String(q.symbol||''),interval=String(q.interval||''),outputsize=Math.max(1,Math.min(365,Number.parseInt(q.outputsize||'300',10)||300));if(!ALLOWED.has(symbol)||!INTERVALS.has(interval))return send(res,400,{error:'Unsupported market symbol or timeframe.'});
+ const ip=(typeof req.headers['x-forwarded-for']==='string'?req.headers['x-forwarded-for'].split(',')[0].trim():'')||'unknown',now=Date.now(),recent=(windows.get(ip)||[]).filter(t=>now-t<60000);if(recent.length>=30)return send(res,429,{error:'Market data request limit reached. Wait a minute and try again.'});recent.push(now);windows.set(ip,recent);
+ try{const url=new URL('https://api.twelvedata.com/time_series');url.search=new URLSearchParams({symbol,interval,outputsize:String(outputsize),timezone:'UTC',apikey:process.env.TWELVE_DATA_API_KEY}).toString();const upstream=await fetch(url,{headers:{Accept:'application/json'}});const data=await upstream.json().catch(()=>({}));if(!upstream.ok||!Array.isArray(data.values))return send(res,502,{error:data.message||'The market-data provider did not return candles.'});res.setHeader('Cache-Control','s-maxage=15, stale-while-revalidate=30');return send(res,200,{values:data.values,meta:data.meta||null});}catch(_){return send(res,502,{error:'MarketBrain could not reach the market-data provider.'});}
+};
