@@ -1236,7 +1236,7 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Add your Twelve Data key using the Data key button in the header.':m.src==='t'?'No data came back for this market. Check the key, or this market may need a paid Twelve Data plan.':'Couldn\'t reach the price feed. Try again in a moment.';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=m.src==='t'?'Market data service is not configured or is unavailable.':'Couldn\'t reach the price feed. Try again in a moment.';}
 }
 function toggle(m,force){
  const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){qdeal(m);qrender(m)}
@@ -1913,8 +1913,7 @@ ${mbMarketContext()}`;
   const b=ev.target.closest('[data-shot]');if(!b)return;const win=window.open('about:blank','_blank');
   try{const bl=await getShot(b.dataset.shot);if(!bl)throw 0;win.location=URL.createObjectURL(bl)}catch(e){if(win)win.close();alert('That screenshot is not in this browser anymore.')}
  });
- setInterval(()=>document.querySelectorAll('.m .s').forEach(s=>{if(/Data key button/.test(s.textContent))s.innerHTML='<a href="#" class="mb-conn">Connect market data to read this market.</a>'}),1500);
- document.addEventListener('click',e=>{if(e.target.closest('.mb-conn')){e.preventDefault();e.stopPropagation();const b=$('#tdkey');b&&b.click()}},true);
+
  live.forEach(m=>{try{jrender(m)}catch(e){}});
  renderAll();setInterval(renderAll,5000);
  setInterval(()=>{drawNext();live.forEach(m=>{if(m._loaded)drawCal(m)})},30000);
