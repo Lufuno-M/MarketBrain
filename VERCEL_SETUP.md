@@ -4,7 +4,8 @@
 Set these in Vercel → Project → Settings → Environment Variables for Production and Preview:
 - `OPENAI_API_KEY` — private OpenAI API key
 - `MB_AI_ENABLED` — `true`
-- `MB_OPENAI_MODEL` — optional; defaults to `gpt-6-luna`
+- `MB_OPENAI_MODEL` — optional; defaults to `gpt-6-luna` for text
+- `MB_OPENAI_VISION_MODEL` — optional; defaults to `gpt-6.1-terra` for chart screenshots
 - `TWELVE_DATA_API_KEY` — private Twelve Data API key
 
 Redeploy after adding or changing environment variables. Never put provider keys in GitHub, HTML, browser storage or client-side settings.
