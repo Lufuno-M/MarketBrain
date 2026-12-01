@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 30
+    },
+    "api/market-data.js": {
+      "maxDuration": 15
+    }
+  }
+}
