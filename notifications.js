@@ -81,7 +81,7 @@
   const j=await r.json();if(!r.ok||!j.price)throw Error(j.message||'Twelve Data price unavailable');return Number(j.price);
  }
  async function checkPrices(){
-  const pending=alerts.filter(a=>!a.fired);if(!pending.length||document.visibilityState==='hidden')return;
+  const pending=alerts.filter(a=>!a.fired);if(!pending.length)return;
   const keys=[...new Set(pending.map(a=>a.k))];
   for(const k of keys){
    const m=byKey(k);if(!m)continue;
@@ -101,7 +101,7 @@
  const currencySet=new Set(['USD','GBP','EUR','JPY','AUD','CAD','CHF','NZD','ZAR','CNY']);
  let calendarData=[];
  async function checkCalendar(){
-  if(!prefs.calendar||calendarBusy||document.visibilityState==='hidden')return;calendarBusy=true;
+  if(!prefs.calendar||calendarBusy)return;calendarBusy=true;
   try{
    let cached=read('mb_ff3',null),data=cached&&Date.now()-cached.t<18e5?cached.d:null;
    if(!data){const r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{cache:'no-store'});if(!r.ok)throw Error('Calendar feed unavailable');data=await r.json();if(!Array.isArray(data))throw Error('Calendar returned an unexpected response');write('mb_ff3',{t:Date.now(),d:data})}
@@ -121,7 +121,7 @@
  const marketQuery='("Federal Reserve" OR "inflation" OR "CPI" OR "jobs report" OR "nonfarm payrolls" OR "Bank of England" OR "ECB" OR "Nasdaq" OR "S&P 500" OR "Bitcoin" OR "oil prices") sourcelang:english';
  function parseSeen(d){const v=String(d||'');return v.length>=15?Date.parse(v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+'T'+v.slice(9,11)+':'+v.slice(11,13)+':'+v.slice(13,15)+'Z'):NaN}
  async function checkNews(){
-  if(!prefs.news||newsBusy||document.visibilityState==='hidden')return;newsBusy=true;
+  if(!prefs.news||newsBusy)return;newsBusy=true;
   try{
    const u='https://api.gdeltproject.org/api/v2/doc/doc?'+new URLSearchParams({query:marketQuery,mode:'ArtList',format:'json',maxrecords:'30',sort:'DateDesc',timespan:'1h'});
    const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('News feed unavailable');const j=await r.json(),items=(j.articles||[]).filter(x=>x.title&&/^https?:/.test(x.url||''));
