@@ -45,7 +45,7 @@
   e.preventDefault();const m=byKey(symbol.value),v=Number(target.value);
   if(!m||!Number.isFinite(v)||v<=0){status.textContent='Choose an instrument and enter a valid target price.';return}
   alerts.unshift({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:m.k,direction:direction.value,target:v,lastPrice:null,fired:false,created:Date.now()});
-  saveAlerts();target.value='';render();status.textContent='Price alert saved in this browser. It will be checked while this page is open.';
+  saveAlerts();target.value='';render();status.textContent=m.src==='t'&&!TWELVE_KEY?'Price alert saved, but connect your Twelve Data key before this instrument can be monitored.':'Price alert saved in this browser. It will be checked while this page is open.';
  });
  priceList.addEventListener('click',e=>{
   const b=e.target.closest('[data-remove-alert]');if(!b)return;
@@ -98,7 +98,7 @@
   }
   render();
  }
- const currencySet=new Set(['USD','GBP','EUR','JPY','AUD','CAD','CHF','NZD']);
+ const currencySet=new Set(['USD','GBP','EUR','JPY','AUD','CAD','CHF','NZD','ZAR','CNY']);
  let calendarData=[];
  async function checkCalendar(){
   if(!prefs.calendar||calendarBusy||document.visibilityState==='hidden')return;calendarBusy=true;
