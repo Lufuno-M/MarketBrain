@@ -569,14 +569,14 @@ const MARKETS=[
  {g:'Crypto',k:'BNB',name:'BNB',src:'b',sym:'BNBUSDT',tv:'BINANCE:BNBUSDT'},
  {g:'Crypto',k:'XRP',name:'XRP',src:'b',sym:'XRPUSDT',tv:'BINANCE:XRPUSDT'},
  {g:'Volatility',k:'VIX',name:'CBOE Volatility Index',src:'t',sym:'VIX',tv:'CBOE:VIX'},
- {g:'Volatility',k:'VIX1D',name:'CBOE 1-Day Volatility Index',src:'t',sym:'VIX1D',tv:'CBOE:VIX1D'},
- {g:'Volatility',k:'VIX9D',name:'CBOE 9-Day Volatility Index',src:'t',sym:'VIX9D',tv:'CBOE:VIX9D'},
- {g:'Volatility',k:'VIX3M',name:'CBOE 3-Month Volatility Index',src:'t',sym:'VIX3M',tv:'CBOE:VIX3M'},
- {g:'Volatility',k:'VIX6M',name:'CBOE 6-Month Volatility Index',src:'t',sym:'VIX6M',tv:'CBOE:VIX6M'},
- {g:'Volatility',k:'VVIX',name:'CBOE VIX of VIX Index',src:'t',sym:'VVIX',tv:'CBOE:VVIX'},
- {g:'Volatility',k:'VXN',name:'CBOE Nasdaq-100 Volatility Index',src:'t',sym:'VXN',tv:'CBOE:VXN'},
- {g:'Volatility',k:'RVX',name:'CBOE Russell 2000 Volatility Index',src:'t',sym:'RVX',tv:'CBOE:RVX'},
- {g:'Volatility',k:'GVZ',name:'CBOE Gold ETF Volatility Index',src:'t',sym:'GVZ',tv:'CBOE:GVZ'},
+ {g:'Volatility',k:'VIX1D',name:'CBOE 1-Day Volatility Index',src:'t',sym:'VIX1D',tv:'CBOE:VIX1D',lazy:true},
+ {g:'Volatility',k:'VIX9D',name:'CBOE 9-Day Volatility Index',src:'t',sym:'VIX9D',tv:'CBOE:VIX9D',lazy:true},
+ {g:'Volatility',k:'VIX3M',name:'CBOE 3-Month Volatility Index',src:'t',sym:'VIX3M',tv:'CBOE:VIX3M',lazy:true},
+ {g:'Volatility',k:'VIX6M',name:'CBOE 6-Month Volatility Index',src:'t',sym:'VIX6M',tv:'CBOE:VIX6M',lazy:true},
+ {g:'Volatility',k:'VVIX',name:'CBOE VIX of VIX Index',src:'t',sym:'VVIX',tv:'CBOE:VVIX',lazy:true},
+ {g:'Volatility',k:'VXN',name:'CBOE Nasdaq-100 Volatility Index',src:'t',sym:'VXN',tv:'CBOE:VXN',lazy:true},
+ {g:'Volatility',k:'RVX',name:'CBOE Russell 2000 Volatility Index',src:'t',sym:'RVX',tv:'CBOE:RVX',lazy:true},
+ {g:'Volatility',k:'GVZ',name:'CBOE Gold ETF Volatility Index',src:'t',sym:'GVZ',tv:'CBOE:GVZ',lazy:true},
  {g:'Synthetic',k:'R_10',name:'Volatility 10 Index',src:'d',sym:'R_10',tv:'R_10'},
  {g:'Synthetic',k:'R_25',name:'Volatility 25 Index',src:'d',sym:'R_25',tv:'R_25'},
  {g:'Synthetic',k:'R_50',name:'Volatility 50 Index',src:'d',sym:'R_50',tv:'R_50'},
@@ -621,11 +621,11 @@ const MARKETS=[
  {g:'Equities',k:'AMZN',name:'Amazon',src:'t',sym:'AMZN',tv:'NASDAQ:AMZN',etf:true},
  {g:'Indices',k:'SPY',name:'S&P 500 (SPY fund)',src:'t',sym:'SPY',tv:'AMEX:SPY',etf:true,on:false},
  {g:'Indices',k:'QQQ',name:'Nasdaq 100 (QQQ fund)',src:'t',sym:'QQQ',tv:'NASDAQ:QQQ',etf:true,on:false},
- {g:'Rates & credit',k:'TLT',name:'Long US Treasury bonds',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true},
- {g:'Rates & credit',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true},
- {g:'Rates & credit',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true},
- {g:'Commodities',k:'GLD',name:'Gold ETF',src:'t',sym:'GLD',tv:'AMEX:GLD',etf:true},
- {g:'Commodities',k:'USO',name:'US Oil ETF',src:'t',sym:'USO',tv:'AMEX:USO',etf:true}
+ {g:'Rates & credit',k:'TLT',name:'Long US Treasury bonds',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true,lazy:true},
+ {g:'Rates & credit',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true,lazy:true},
+ {g:'Rates & credit',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true,lazy:true},
+ {g:'Commodities',k:'GLD',name:'Gold ETF',src:'t',sym:'GLD',tv:'AMEX:GLD',etf:true,lazy:true},
+ {g:'Commodities',k:'USO',name:'US Oil ETF',src:'t',sym:'USO',tv:'AMEX:USO',etf:true,lazy:true}
 ];
 const TFS=[['1m',1,'1m','1min'],['5m',5,'5m','5min'],['15m',15,'15m','15min'],['30m',30,'30m','30min'],['1h',60,'1h','1h'],['1d',1440,'1d','1day']];
 const HUES=['#ff5fa8','#ffcf33','#ff9a6b','#b98cff','#ff7ec9','#ffb800','#e86bd6'];
@@ -1079,7 +1079,7 @@ function setScope(m){
 function cachedTf(m,tf){try{if(tf===1440){const c=store.get('mb_d_'+m.k,null);return c&&c.day===new Date().toISOString().slice(0,10)?c.d:null}const c=JSON.parse(localStorage.getItem('mb_'+m.k+tf));return c&&Date.now()-c.at<9e5?c.d:null}catch(e){return null}}
 async function scan(m){
  let err;
- await Promise.all(TFS.map(t=>t[1]).map(async tf=>{try{const c=m.src==='b'||m.src==='d'||tf===HOME?await getCandles(m,tf):cachedTf(m,tf);if(c&&c.length)setRd(m,tf,c)}catch(e){if(tf===HOME)err=e}}));
+ await Promise.all(TFS.map(t=>t[1]).map(async tf=>{try{const c=m.src==='b'||tf===HOME?await getCandles(m,tf):cachedTf(m,tf);if(c&&c.length)setRd(m,tf,c)}catch(e){if(tf===HOME)err=e}}));
  if(err==='unsupported'){m.el.hidden=true;return;}if(!Object.keys(m.rd).length)return load(m,err||'feed');
  use(m,m.pinned&&m.rd[m.tf]?m.tf:bestOf(m).tf);paint(m)}
 function switchTf(m,tf){use(m,tf);paint(m)}
@@ -1384,6 +1384,7 @@ async function load(m,err){
 }
 function toggle(m,force){
  const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m)}
+ if(o&&m.lazy&&!m.res&&!m._scanning){m._scanning=true;scan(m).then(()=>{m._scanning=false;if(m.res&&m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._scanning=false})}
  if(o&&m.res){const k=m.res.mo.k;if(k==='strong')buzz([40,70,40]);else if(k==='moving')buzz(25);}
  if(o&&m.res&&!m.chart){
   const rd=m.el.querySelector('.rd');
@@ -1421,7 +1422,7 @@ for(const m of live){
  el.querySelector('.el').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const e=J.find(x=>x.id===b.closest('.en').dataset.id);if(!e)return;
   if(b.dataset.a==='edit'){m.editing=e.id;ta.value=e.text;dt.value=e.date;m.sel=e.date;sv.textContent='Save changes';cn.hidden=false;jrender(m);ta.focus()}
   if(b.dataset.a==='del'&&confirm('Delete this entry?')){J=J.filter(x=>x!==e);saveJ();jrender(m)}};
- el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);scan(m);
+ el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(!m.lazy)scan(m);else m.s.textContent='Open to load this instrument.';
 }
 const groups=[...new Set(live.map(m=>m.g))];
 bar.insertAdjacentHTML('afterbegin',['All',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
