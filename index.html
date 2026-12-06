@@ -485,6 +485,34 @@ button:disabled{cursor:not-allowed;opacity:.48;transform:none!important}
 <style>
 /* Supporting copy remains separate from the reflective wordmark. */
 header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
+
+/* MarketBrain notifications — native to the existing terminal surface. */
+#dock #alerts-open{background:#fff;border:1px solid #e7dce7;box-shadow:0 5px 18px rgba(40,25,48,.08);position:relative}
+#alerts-open .alert-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:99px;background:#24152a;color:#fff;font-size:11px}
+#mb-alerts{position:fixed;inset:0;z-index:120;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(32,20,38,.24);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#mb-alerts.show{display:flex}
+#mb-alert-panel{width:min(720px,100%);max-height:min(82vh,860px);overflow:auto;border:1px solid #fff;border-radius:24px;background:rgba(255,255,255,.97);box-shadow:0 24px 80px rgba(35,20,43,.2);padding:22px}
+.mb-alert-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mb-alert-head h2{margin:0;color:#24152a;font-size:22px;letter-spacing:-.03em}
+.mb-alert-head p{margin:5px 0 0;color:#766a7b;font-size:13px;line-height:1.5}
+.mb-alert-head button,.mb-alert-actions button,.mb-alert-form button{border:1px solid #e7dce7;border-radius:999px;background:#fff;color:#24152a;padding:9px 14px;font:600 13px inherit;cursor:pointer}
+.mb-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.mb-alert-actions .primary,.mb-alert-form .primary{background:#24152a;color:#fff;border-color:#24152a}
+.mb-alert-form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:8px;align-items:end;padding:14px 0;border-top:1px solid #eee7ef;border-bottom:1px solid #eee7ef}
+.mb-alert-form label{display:grid;gap:5px;color:#766a7b;font-size:11px;font-weight:700}
+.mb-alert-form input,.mb-alert-form select{width:100%;min-width:0;height:42px;border:1px solid #e6dfe8;border-radius:11px;background:#fff;padding:0 10px;color:#24152a;font:14px inherit}
+.mb-alert-options{display:flex;flex-wrap:wrap;gap:14px;margin:13px 0;color:#62566a;font-size:13px}
+.mb-alert-options label{display:flex;align-items:center;gap:6px}
+.mb-alert-section{margin-top:17px}
+.mb-alert-section h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#766a7b}
+.mb-alert-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebf1}
+.mb-alert-row strong{display:block;color:#24152a;font-size:14px}
+.mb-alert-row small{display:block;margin-top:3px;color:#827687;font-size:12px;line-height:1.4}
+.mb-alert-row button{border:1px solid #e6dfe8;border-radius:999px;background:#fff;padding:7px 10px;color:#6c5c70;font-size:12px;cursor:pointer}
+.mb-alert-empty{padding:13px 0;color:#827687;font-size:13px}
+.mb-alert-status{font-size:12px;color:#827687;line-height:1.5;margin:10px 0 0}
+@media(max-width:620px){#mb-alerts{padding:0;align-items:flex-end}#mb-alert-panel{max-height:92vh;border-radius:22px 22px 0 0;padding:18px 15px}.mb-alert-form{grid-template-columns:1fr 1fr}.mb-alert-form label:first-child{grid-column:1/-1}.mb-alert-form button{grid-column:1/-1;min-height:44px}}
+
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -500,7 +528,8 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 </header>
 <main id="app"></main>
 <footer id="mb-settings"><span>MarketBrain · Local settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and account:</strong> saved in this browser on this device.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>Browser storage is not cloud backup. Clearing site data or changing browsers/devices can remove or separate these records.</p></div></details><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
-<div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button></div>
+<div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
+<div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form"><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* Rotate the short line beneath the wordmark on every page load. Avoid repeating the last line on consecutive refreshes. */
@@ -540,8 +569,33 @@ const MARKETS=[
  {g:'Crypto',k:'BNB',name:'BNB',src:'b',sym:'BNBUSDT',tv:'BINANCE:BNBUSDT'},
  {g:'Crypto',k:'XRP',name:'XRP',src:'b',sym:'XRPUSDT',tv:'BINANCE:XRPUSDT'},
  {g:'Volatility',k:'VIX',name:'CBOE Volatility Index',src:'t',sym:'VIX',tv:'CBOE:VIX'},
+ {g:'Volatility',k:'VIX1D',name:'CBOE 1-Day Volatility Index',src:'t',sym:'VIX1D',tv:'CBOE:VIX1D'},
+ {g:'Volatility',k:'VIX9D',name:'CBOE 9-Day Volatility Index',src:'t',sym:'VIX9D',tv:'CBOE:VIX9D'},
+ {g:'Volatility',k:'VIX3M',name:'CBOE 3-Month Volatility Index',src:'t',sym:'VIX3M',tv:'CBOE:VIX3M'},
+ {g:'Volatility',k:'VIX6M',name:'CBOE 6-Month Volatility Index',src:'t',sym:'VIX6M',tv:'CBOE:VIX6M'},
+ {g:'Volatility',k:'VVIX',name:'CBOE VIX of VIX Index',src:'t',sym:'VVIX',tv:'CBOE:VVIX'},
+ {g:'Synthetic',k:'R_10',name:'Volatility 10 Index',src:'d',sym:'R_10',tv:'R_10'},
+ {g:'Synthetic',k:'R_25',name:'Volatility 25 Index',src:'d',sym:'R_25',tv:'R_25'},
+ {g:'Synthetic',k:'R_50',name:'Volatility 50 Index',src:'d',sym:'R_50',tv:'R_50'},
+ {g:'Synthetic',k:'R_75',name:'Volatility 75 Index',src:'d',sym:'R_75',tv:'R_75'},
+ {g:'Synthetic',k:'R_100',name:'Volatility 100 Index',src:'d',sym:'R_100',tv:'R_100'},
+ {g:'Synthetic',k:'1HZ10V',name:'Volatility 10 (1s) Index',src:'d',sym:'1HZ10V',tv:'1HZ10V'},
+ {g:'Synthetic',k:'1HZ25V',name:'Volatility 25 (1s) Index',src:'d',sym:'1HZ25V',tv:'1HZ25V'},
+ {g:'Synthetic',k:'1HZ50V',name:'Volatility 50 (1s) Index',src:'d',sym:'1HZ50V',tv:'1HZ50V'},
+ {g:'Synthetic',k:'1HZ75V',name:'Volatility 75 (1s) Index',src:'d',sym:'1HZ75V',tv:'1HZ75V'},
+ {g:'Synthetic',k:'1HZ100V',name:'Volatility 100 (1s) Index',src:'d',sym:'1HZ100V',tv:'1HZ100V'},
+ {g:'Synthetic',k:'JD10',name:'Jump 10 Index',src:'d',sym:'JD10',tv:'JD10'},
+ {g:'Synthetic',k:'JD25',name:'Jump 25 Index',src:'d',sym:'JD25',tv:'JD25'},
+ {g:'Synthetic',k:'JD50',name:'Jump 50 Index',src:'d',sym:'JD50',tv:'JD50'},
+ {g:'Synthetic',k:'JD75',name:'Jump 75 Index',src:'d',sym:'JD75',tv:'JD75'},
+ {g:'Synthetic',k:'JD100',name:'Jump 100 Index',src:'d',sym:'JD100',tv:'JD100'},
+ {g:'Synthetic',k:'stpRNG',name:'Step Index',src:'d',sym:'stpRNG',tv:'stpRNG'},
  {g:'Synthetic',k:'CRASH500',name:'Crash 500 Index',src:'d',sym:'CRASH500',tv:'CRASH500'},
  {g:'Synthetic',k:'BOOM500',name:'Boom 500 Index',src:'d',sym:'BOOM500',tv:'BOOM500'},
+ {g:'Synthetic',k:'CRASH300',name:'Crash 300 Index',src:'d',sym:'CRASH300',tv:'CRASH300'},
+ {g:'Synthetic',k:'CRASH1000',name:'Crash 1000 Index',src:'d',sym:'CRASH1000',tv:'CRASH1000'},
+ {g:'Synthetic',k:'BOOM300',name:'Boom 300 Index',src:'d',sym:'BOOM300',tv:'BOOM300'},
+ {g:'Synthetic',k:'BOOM1000',name:'Boom 1000 Index',src:'d',sym:'BOOM1000',tv:'BOOM1000'},
  {g:'Forex and gold',k:'GBPUSD',name:'Pound / Dollar',src:'t',sym:'GBP/USD',tv:'FX:GBPUSD'},
  {g:'Forex and gold',k:'EURUSD',name:'Euro / Dollar',src:'t',sym:'EUR/USD',tv:'FX:EURUSD'},
  {g:'Forex and gold',k:'USDJPY',name:'Dollar / Yen',src:'t',sym:'USD/JPY',tv:'FX:USDJPY'},
@@ -564,7 +618,11 @@ const MARKETS=[
  {g:'Equities',k:'AMZN',name:'Amazon',src:'t',sym:'AMZN',tv:'NASDAQ:AMZN',etf:true},
  {g:'Indices',k:'SPY',name:'S&P 500 (SPY fund)',src:'t',sym:'SPY',tv:'AMEX:SPY',etf:true,on:false},
  {g:'Indices',k:'QQQ',name:'Nasdaq 100 (QQQ fund)',src:'t',sym:'QQQ',tv:'NASDAQ:QQQ',etf:true,on:false},
- {g:'Indices',k:'TLT',name:'Long US bonds (TLT fund)',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true,on:false}
+ {g:'Indices',k:'TLT',name:'Long US bonds (TLT fund)',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true,on:false},
+ {g:'Indices',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true},
+ {g:'Indices',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true},
+ {g:'Indices',k:'GLD',name:'Gold ETF',src:'t',sym:'GLD',tv:'AMEX:GLD',etf:true},
+ {g:'Indices',k:'USO',name:'US Oil ETF',src:'t',sym:'USO',tv:'AMEX:USO',etf:true}
 ];
 const TFS=[['1m',1,'1m','1min'],['5m',5,'5m','5min'],['15m',15,'15m','15min'],['30m',30,'30m','30min'],['1h',60,'1h','1h'],['1d',1440,'1d','1day']];
 const HUES=['#ff5fa8','#ffcf33','#ff9a6b','#b98cff','#ff7ec9','#ffb800','#e86bd6'];
