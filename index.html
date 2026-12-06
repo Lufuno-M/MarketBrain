@@ -495,12 +495,12 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 .mb-alert-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .mb-alert-head h2{margin:0;color:#24152a;font-size:22px;letter-spacing:-.03em}
 .mb-alert-head p{margin:5px 0 0;color:#766a7b;font-size:13px;line-height:1.5}
-.mb-alert-head button,.mb-alert-actions button,.mb-alert-form button{border:1px solid #e7dce7;border-radius:999px;background:#fff;color:#24152a;padding:9px 14px;font:600 13px inherit;cursor:pointer}
+.mb-alert-head button,.mb-alert-actions button,.mb-alert-form button{border:1px solid #e7dce7;border-radius:999px;background:#fff;color:#24152a;padding:9px 14px;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
 .mb-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .mb-alert-actions .primary,.mb-alert-form .primary{background:#24152a;color:#fff;border-color:#24152a}
 .mb-alert-form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:8px;align-items:end;padding:14px 0;border-top:1px solid #eee7ef;border-bottom:1px solid #eee7ef}
 .mb-alert-form label{display:grid;gap:5px;color:#766a7b;font-size:11px;font-weight:700}
-.mb-alert-form input,.mb-alert-form select{width:100%;min-width:0;height:42px;border:1px solid #e6dfe8;border-radius:11px;background:#fff;padding:0 10px;color:#24152a;font:14px inherit}
+.mb-alert-form input,.mb-alert-form select{width:100%;min-width:0;height:42px;border:1px solid #e6dfe8;border-radius:11px;background:#fff;padding:0 10px;color:#24152a;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .mb-alert-options{display:flex;flex-wrap:wrap;gap:14px;margin:13px 0;color:#62566a;font-size:13px}
 .mb-alert-options label{display:flex;align-items:center;gap:6px}
 .mb-alert-section{margin-top:17px}
@@ -574,6 +574,9 @@ const MARKETS=[
  {g:'Volatility',k:'VIX3M',name:'CBOE 3-Month Volatility Index',src:'t',sym:'VIX3M',tv:'CBOE:VIX3M'},
  {g:'Volatility',k:'VIX6M',name:'CBOE 6-Month Volatility Index',src:'t',sym:'VIX6M',tv:'CBOE:VIX6M'},
  {g:'Volatility',k:'VVIX',name:'CBOE VIX of VIX Index',src:'t',sym:'VVIX',tv:'CBOE:VVIX'},
+ {g:'Volatility',k:'VXN',name:'CBOE Nasdaq-100 Volatility Index',src:'t',sym:'VXN',tv:'CBOE:VXN'},
+ {g:'Volatility',k:'RVX',name:'CBOE Russell 2000 Volatility Index',src:'t',sym:'RVX',tv:'CBOE:RVX'},
+ {g:'Volatility',k:'GVZ',name:'CBOE Gold ETF Volatility Index',src:'t',sym:'GVZ',tv:'CBOE:GVZ'},
  {g:'Synthetic',k:'R_10',name:'Volatility 10 Index',src:'d',sym:'R_10',tv:'R_10'},
  {g:'Synthetic',k:'R_25',name:'Volatility 25 Index',src:'d',sym:'R_25',tv:'R_25'},
  {g:'Synthetic',k:'R_50',name:'Volatility 50 Index',src:'d',sym:'R_50',tv:'R_50'},
@@ -618,11 +621,11 @@ const MARKETS=[
  {g:'Equities',k:'AMZN',name:'Amazon',src:'t',sym:'AMZN',tv:'NASDAQ:AMZN',etf:true},
  {g:'Indices',k:'SPY',name:'S&P 500 (SPY fund)',src:'t',sym:'SPY',tv:'AMEX:SPY',etf:true,on:false},
  {g:'Indices',k:'QQQ',name:'Nasdaq 100 (QQQ fund)',src:'t',sym:'QQQ',tv:'NASDAQ:QQQ',etf:true,on:false},
- {g:'Indices',k:'TLT',name:'Long US bonds (TLT fund)',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true,on:false},
- {g:'Indices',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true},
- {g:'Indices',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true},
- {g:'Indices',k:'GLD',name:'Gold ETF',src:'t',sym:'GLD',tv:'AMEX:GLD',etf:true},
- {g:'Indices',k:'USO',name:'US Oil ETF',src:'t',sym:'USO',tv:'AMEX:USO',etf:true}
+ {g:'Rates & credit',k:'TLT',name:'Long US Treasury bonds',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true},
+ {g:'Rates & credit',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true},
+ {g:'Rates & credit',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true},
+ {g:'Commodities',k:'GLD',name:'Gold ETF',src:'t',sym:'GLD',tv:'AMEX:GLD',etf:true},
+ {g:'Commodities',k:'USO',name:'US Oil ETF',src:'t',sym:'USO',tv:'AMEX:USO',etf:true}
 ];
 const TFS=[['1m',1,'1m','1min'],['5m',5,'5m','5min'],['15m',15,'15m','15min'],['30m',30,'30m','30min'],['1h',60,'1h','1h'],['1d',1440,'1d','1day']];
 const HUES=['#ff5fa8','#ffcf33','#ff9a6b','#b98cff','#ff7ec9','#ffb800','#e86bd6'];
@@ -1132,9 +1135,11 @@ function marketCategory(m){
  if(m.g==='Equities')return 'Stocks';
  if(m.g==='Volatility')return 'Volatility';
  if(m.g==='Synthetic')return 'Synthetic';
+ if(m.g==='Rates & credit')return 'Rates & credit';
+ if(m.g==='Commodities')return 'Commodities';
  return 'Other';
 }
-const marketFilterItems=['All','Forex','Gold','Indices','Crypto','Stocks','Volatility','Synthetic'];
+const marketFilterItems=['All','Forex','Gold','Indices','Crypto','Stocks','Volatility','Synthetic','Rates & credit','Commodities'];
 const marketFilterRail=document.getElementById('market-filters');
 if(marketFilterRail){
  marketFilterRail.innerHTML=marketFilterItems.map((name,i)=>'<button type="button" data-market-filter="'+name+'" aria-pressed="'+(i===0?'true':'false')+'">'+name+'</button>').join('');
