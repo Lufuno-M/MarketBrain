@@ -650,7 +650,6 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 #mb-cloud-form input::placeholder{color:#a397aa;opacity:1}
 #mb-cloud-form input:hover{border-color:#cbb9d0}
 #mb-cloud-form input:focus{border-color:#d94e96;box-shadow:0 0 0 4px #e94f9918}
-#mb-cloud-form input:invalid:not(:placeholder-shown){border-color:#d76a78}
 #mb-cloud .mb-cloud-form-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px}
 #mb-cloud .mb-cloud-form-actions button{width:100%;min-height:48px;border-radius:12px;font-size:14px;font-weight:750}
 #mb-cloud .mb-cloud-form-actions button[data-cloud-action=signin]{background:linear-gradient(110deg,#f3a4c8,#f5d6a1);border-color:transparent;color:#342038;box-shadow:0 6px 16px #d95a9b20}
@@ -1267,7 +1266,7 @@ keyBtn('aikey','Paste a Google Gemini key (AIza… or AQ…) or Anthropic key (s
 const settingsActions=document.getElementById('mb-settings-actions');['tdkey','aikey'].forEach((id,i)=>{const b=document.getElementById(id);if(b){b.textContent=i?'Connect AI assistant':'Connect market data';settingsActions.appendChild(b)}});
 
 const dataStatus=document.getElementById('mb-data-status');
-function paintDataStatus(){if(!dataStatus)return;const connected=!!(localStorage.getItem('mb_td_key')||'').trim();dataStatus.textContent=connected?'Twelve Data · key added':'Connect Twelve Data';dataStatus.classList.toggle('is-connected',connected);dataStatus.title=connected?'A Twelve Data API key is saved in this browser. Click to replace or remove it.':'Add your Twelve Data API key to load forex, indices and volatility data.'}
+function paintDataStatus(){if(!dataStatus)return;const connected=!!(localStorage.getItem('mb_td_key')||'').trim();dataStatus.textContent=connected?'Twelve Data · key saved':'Connect Twelve Data';dataStatus.classList.toggle('is-connected',connected);dataStatus.title=connected?'A Twelve Data API key is saved in this browser. Click to replace or remove it.':'Add your Twelve Data API key to load forex, indices and volatility data.'}
 paintDataStatus();dataStatus?.addEventListener('click',()=>document.getElementById('tdkey')?.click());
 const live=MARKETS.filter(m=>m.on!==false);
 const MARKET_VISITS_KEY='mb_market_visits_v1',marketVisits=store.get(MARKET_VISITS_KEY,{});
@@ -2249,7 +2248,7 @@ ${mbMarketContext()}`;
   const b=ev.target.closest('[data-shot]');if(!b)return;const win=window.open('about:blank','_blank');
   try{const bl=await getShot(b.dataset.shot);if(!bl)throw 0;win.location=URL.createObjectURL(bl)}catch(e){if(win)win.close();alert('That screenshot is not in this browser anymore.')}
  });
- setInterval(()=>document.querySelectorAll('.m .s').forEach(s=>{if(/Data key button/.test(s.textContent))s.innerHTML='<a href="#" class="mb-conn">Connect market data to read this market.</a>'}),1500);
+ setInterval(()=>document.querySelectorAll('.m .s').forEach(s=>{if(/Data key button/.test(s.textContent))s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data to load this market.</a>'}),1500);
  document.addEventListener('click',e=>{if(e.target.closest('.mb-conn')){e.preventDefault();e.stopPropagation();const b=$('#tdkey');b&&b.click()}},true);
  live.forEach(m=>{try{jrender(m)}catch(e){}});
  renderAll();setInterval(renderAll,5000);
