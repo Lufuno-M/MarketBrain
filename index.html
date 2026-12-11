@@ -1524,13 +1524,14 @@ for(const m of live){
  el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(!m.lazy)scan(m);else m.s.textContent='Open to load this instrument.';
 }
 const groups=[...new Set(live.map(m=>m.g))];
-const coreGroups=new Set(['Forex','FX','Indices','Crypto','Commodities']);
+const coreGroups=new Set(['Forex and gold','Indices','Crypto','Commodities']);
 bar.insertAdjacentHTML('afterbegin',['Core','All markets',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
 bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  bar.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('[data-g]').forEach(e=>e.style.display=(b.dataset.f==='All markets'||(b.dataset.f==='Core'&&coreGroups.has(e.dataset.g))||e.dataset.g===b.dataset.f)?'':'none');
  if(view==='focus')focus(0);
 });
+bar.querySelector('[data-f="Core"]').click();
 document.getElementById('go').onclick=()=>{
  const ready=live.filter(m=>m.res);
  if(!ready.length){note.textContent='Still reading the markets. Give it a second.';return;}
