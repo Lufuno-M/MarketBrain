@@ -1946,9 +1946,8 @@ function ensureChartLibrary(){
  });
  return chartLibraryPromise;
 }
-/* Fetch the chart engine in the background so the first Trading Center open is not its download. */
-if('requestIdleCallback' in window)requestIdleCallback(()=>ensureChartLibrary().catch(()=>{}),{timeout:1200});
-else setTimeout(()=>ensureChartLibrary().catch(()=>{}),0);
+/* Fetch the chart engine while market data is being prepared, not after the user opens the Trading Center. */
+ensureChartLibrary().catch(()=>{});
 function toggle(m,force){
  const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m)}
  if(o&&m.lazy&&!m.res&&!m._scanning){m._scanning=true;scan(m).then(()=>{m._scanning=false;if(m.res&&m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._scanning=false})}
@@ -2792,8 +2791,8 @@ ${mbMarketContext()}`;
 
   async function readCloud() {
     const result = {};
-    for (const name of sectionNames) {
-      const data = await api(name,'GET');
+    const rows = await Promise.all(sectionNames.map(async name => ({name,data:await api(name,'GET')})));
+    for (const {name,data} of rows) {
       if (data.state && typeof data.state === 'object') result[name] = data.state;
     }
     return result;
@@ -2950,7 +2949,7 @@ ${mbMarketContext()}`;
     userBox.hidden = false;
     $('mb-cloud-open').setAttribute('aria-label','Account · signed in');
     $('mb-cloud-user-email').textContent = session.user.email || 'Signed-in account';
-    if (changedUser) await inspectWorkspace();
+    if (changedUser) inspectWorkspace();
   }
 
   async function boot() {
