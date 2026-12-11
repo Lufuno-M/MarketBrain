@@ -630,6 +630,44 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 .dk-keys button{cursor:pointer;touch-action:manipulation}
 @media(max-width:700px){.dk-equity-metrics{gap:5px}.dk-equity-metrics>span{padding:8px 7px}.dk-equity-metrics b{font-size:11px}.dk-equity-main strong{font-size:29px}}
 
+
+/* Account popover: one clear header entry, correctly labelled full-width credentials */
+#market-search{display:flex;align-items:center;gap:10px}
+#mb-cloud{margin-left:auto!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;min-width:0!important;order:20!important;z-index:80}
+#mb-cloud .mb-cloud-head{display:flex;align-items:center;justify-content:flex-end}
+#mb-cloud .mb-cloud-head>div{display:none!important}
+#mb-cloud #mb-cloud-open{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:116px;min-height:44px;padding:0 17px;border:1px solid #ffffffd9;border-radius:999px;background:linear-gradient(115deg,#fff,#fff5fa);color:var(--ink);font-size:14px;font-weight:750;box-shadow:inset 0 1px 0 #fff,0 5px 0 #e6d6e3,0 10px 22px #3b1d5a12}
+#mb-cloud #mb-cloud-open span{font-size:16px;line-height:1;opacity:.65}
+#mb-cloud #mb-cloud-open:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 6px 0 #e6d6e3,0 14px 25px #3b1d5a18}
+#mb-cloud #mb-cloud-open:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,0 2px 0 #e6d6e3,0 5px 12px #3b1d5a12}
+#mb-cloud-panel{position:absolute;right:0;top:calc(100% + 13px);width:min(410px,calc(100vw - 28px));margin:0;padding:22px;border:1px solid #ffffffed;border-radius:22px;background:rgba(255,253,254,.97);box-shadow:0 24px 70px #2913332b;backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35);z-index:100}
+.mb-cloud-panel-heading{display:grid;gap:5px;margin-bottom:19px}
+.mb-cloud-panel-heading strong{font-size:19px;letter-spacing:-.035em;color:var(--ink)}
+.mb-cloud-panel-heading span{font-size:12px;line-height:1.5;color:var(--mute)}
+#mb-cloud-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#mb-cloud-form label{display:block;margin-top:5px;color:#55465d;font-size:12px;font-weight:700;letter-spacing:0}
+#mb-cloud-form input{display:block;width:100%;min-width:0;min-height:50px;margin:0 0 5px;padding:13px 14px;border:1px solid #ded3e1;border-radius:12px;background:#fff;color:#241b2a;font-family:inherit;font-size:15px;font-weight:450;letter-spacing:0;line-height:1.4;box-shadow:inset 0 1px 2px #29133308;outline:none}
+#mb-cloud-form input::placeholder{color:#a397aa;opacity:1}
+#mb-cloud-form input:hover{border-color:#cbb9d0}
+#mb-cloud-form input:focus{border-color:#d94e96;box-shadow:0 0 0 4px #e94f9918}
+#mb-cloud-form input:invalid:not(:placeholder-shown){border-color:#d76a78}
+#mb-cloud .mb-cloud-form-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px}
+#mb-cloud .mb-cloud-form-actions button{width:100%;min-height:48px;border-radius:12px;font-size:14px;font-weight:750}
+#mb-cloud .mb-cloud-form-actions button[data-cloud-action=signin]{background:linear-gradient(110deg,#f3a4c8,#f5d6a1);border-color:transparent;color:#342038;box-shadow:0 6px 16px #d95a9b20}
+#mb-cloud .mb-cloud-form-actions button[data-cloud-action=signup]{background:#fff;border:1px solid #e4d8e7;color:#58465f}
+#mb-cloud .mb-cloud-form-actions button:disabled{opacity:.55;cursor:wait}
+#mb-cloud .mb-cloud-auth-message{min-height:18px;margin:7px 0 0;color:#716477;font-size:12px;line-height:1.5}
+#mb-cloud-userline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mb-cloud-userline strong{overflow-wrap:anywhere}
+#mb-cloud-form[hidden],#mb-cloud-user[hidden],#mb-cloud-panel[hidden]{display:none!important}
+@media(max-width:640px){
+ #market-search{display:flex;flex-wrap:wrap;align-items:center}
+ #mb-cloud{margin-left:auto!important;order:20!important}
+ #mb-cloud-panel{position:fixed;top:calc(env(safe-area-inset-top) + 78px);left:12px;right:12px;width:auto;max-height:calc(100dvh - 100px);overflow:auto;padding:20px}
+ #mb-cloud-form input{min-height:52px;font-size:16px}
+ #mb-cloud .mb-cloud-form-actions button{min-height:50px}
+}
+
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -638,7 +676,7 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button">Sign in</button></div><div id="mb-cloud-panel" hidden><form id="mb-cloud-form"><label>Email<input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form"><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
 <nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav>
 <div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
 
@@ -2860,6 +2898,8 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
       await handleSession(data.session);
       $('mb-cloud-open').addEventListener('click',() => {
         panel.hidden = !panel.hidden;
+        $('mb-cloud-open').setAttribute('aria-expanded',String(!panel.hidden));
+        if (!panel.hidden && !userBox.hidden) $('mb-cloud-message').focus?.();
       });
       form.addEventListener('submit',async event => {
         event.preventDefault();
