@@ -1059,6 +1059,10 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
 <div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
+<script>
+/* Keep the account menu interactive before the heavier workspace and cloud modules start. */
+(()=>{const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");if(!button||!panel)return;button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});})();
+</script>
 <nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav><button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
 <div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
 
@@ -2714,11 +2718,6 @@ ${mbMarketContext()}`;
   const userBox = $('mb-cloud-user'), message = $('mb-cloud-message');
   const importButton = $('mb-cloud-import'), restoreButton = $('mb-cloud-restore');
   const openButton = $('mb-cloud-open');
-  openButton.addEventListener('click',() => {
-    panel.hidden = !panel.hidden;
-    openButton.setAttribute('aria-expanded',String(!panel.hidden));
-    if (!panel.hidden && !userBox.hidden) $('mb-cloud-message').focus?.();
-  });
   const sections = {
     journal: ['mb_journal'],
     chat: ['mb_conversation_v1'],
