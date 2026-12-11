@@ -2554,7 +2554,7 @@ ${mbMarketContext()}`;
    <div class="dk-book" data-book></div>`;
   (rd||ch||panel.firstChild).insertAdjacentElement('afterend',side);m._side=side;
   const d=m._d={type:'market',side:'buy',tab:'pos',_draft:true,_draftLevels:{},_manual:{entry:false,sl:false,tp:false},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
-  const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawDragLevels(m)};
+  const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawTL(m);drawDragLevels(m)};
   draftPlan(m,true);
   $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._manual={entry:false,sl:false,tp:false};d._draft=true;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
   $$('[data-amt]',side).forEach(b=>b.onclick=()=>{d.size.value=b.dataset.amt;buzz(10);sync()});
