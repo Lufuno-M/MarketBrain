@@ -1,26 +1,28 @@
 # MarketBrain cloud workspace foundation
 
-This branch adds the first server-side persistence layer without changing the current single-file trading interface.
+This branch adds the first server-side persistence layer without changing the current trading interface.
 
 ## Stack
 - Vercel: static app hosting and serverless API route.
 - Supabase: PostgreSQL and Supabase Auth.
 - The browser sends a Supabase access token to `/api/account-state`.
-- The API validates that token with Supabase Auth, then accesses only that verified user's rows.
-- The Supabase service-role key is server-only and must never be exposed to browser code.
+- The API validates the token with Supabase Auth and uses that same user's JWT for database access.
+- Row Level Security enforces ownership. No service-role secret is required by this API.
 
 ## Supabase setup
-1. Create a Supabase project in the region closest to the Vercel deployment and keep its database password safe.
-2. Open the project's SQL Editor and run `supabase/migrations/0001_workspace_state.sql`.
+1. Create a Supabase project.
+2. Apply `supabase/migrations/0001_workspace_state.sql`.
 3. In Supabase Authentication, enable email/password sign-in. Configure email confirmation and password recovery before inviting other users.
-4. Copy the project URL and service_role key from Project Settings → API.
+4. Copy the project URL and publishable key from the project's Connect dialog or API Keys settings.
 
 ## Vercel environment
-Add these variables to the MarketBrain Vercel project for Preview and Production:
+Add these variables to MarketBrain for Preview, Production and Development:
 - `SUPABASE_URL`: Supabase project URL.
-- `SUPABASE_SERVICE_ROLE_KEY`: Supabase service_role secret. Never use the anon key here and never prefix it with `VITE_`.
+- `SUPABASE_PUBLISHABLE_KEY`: Supabase publishable key. Use with user-scoped RLS.
+- `VITE_SUPABASE_URL`: same project URL, for browser-side Supabase Auth.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: same publishable key, for browser-side Supabase Auth.
 
-Redeploy after adding variables. This route returns 503 until both values are configured.
+Do not add a service-role or secret key to browser code. Redeploy after changing environment variables.
 
 ## API contract
 - `GET /api/account-state?key=journal` with `Authorization: Bearer <supabase-access-token>`
@@ -28,7 +30,7 @@ Redeploy after adding variables. This route returns 503 until both values are co
 
 Allowed state keys: `journal`, `chat`, `trading-account`, `trading-history`, `alerts`, `preferences`, `market-notes`.
 
-Every request verifies the user token; writes are scoped to that verified user ID. Database RLS independently enforces ownership for direct client access. Requests are capped at 1 MB per state section.
+Every request verifies the user token; database access uses that user's JWT and RLS. Requests are capped at 1 MB per state section.
 
 ## Important migration behavior
 This is a persistence foundation, not yet a live browser sync rollout. Existing localStorage remains untouched. The next integration step is to add sign-in and a one-time, user-confirmed import from the current browser, then switch each workspace section to cloud-first reads/writes with local fallback. Do not automatically overwrite cloud data with local browser data.
