@@ -2222,11 +2222,12 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   if(d.book._h!==h){d.book._h=h;d.book.innerHTML=h}
  }
  function drawTL(m){
-  if(!m.sr)return;const pos=paper.positions[m.k],pe=paper.pending.filter(o=>o.k===m.k),sig=JSON.stringify([pos,pe.map(o=>[o.id,o.px,o.sl,o.tp])]);
+  if(!m.sr)return;const pos=paper.positions[m.k],pe=paper.pending.filter(o=>o.k===m.k),d=m._d,preview=d&&d._draft&&d._armedSide&&!pos&&!pe.length?[d.type,d.side,d.type==='market'?priceOf(m):+d.entry.value,+d.sl.value,+d.tp.value]:null,sig=JSON.stringify([pos,pe.map(o=>[o.id,o.px,o.sl,o.tp]),preview]);
   if(m._tsig===sig)return;m._tsig=sig;(m._tl||[]).forEach(l=>m.sr.removePriceLine(l));m._tl=[];
   const pl=(price,title,color,st)=>price&&m._tl.push(m.sr.createPriceLine({price,title,color,lineWidth:2,lineStyle:st,axisLabelVisible:true}));
   if(pos){pl(pos.avg,(pos.qty<0?'short':'long')+' entry','#1a1325',0);pl(pos.sl,'stop','#df6b73',2);pl(pos.tp,'target','#45b889',2)}
   pe.forEach(o=>{pl(o.px,o.side+' '+o.type,'#8b5cf6',1);pl(o.sl,'stop','#df6b73',3);pl(o.tp,'target','#45b889',3)});
+  if(preview){pl(preview[2],'preview entry','#8b5cf6',2);pl(preview[3],'preview stop','#df6b73',2);pl(preview[4],'preview target','#45b889',2)}
  }
 
  function drawDragLevels(m){
@@ -2234,7 +2235,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   const host=m.el.querySelector('.ch');if(!host)return;
   let layer=m._dragLayer;
   if(!layer){layer=document.createElement('div');layer.className='mb-level-layer';layer.setAttribute('aria-label','Draggable stop loss and take profit levels');host.appendChild(layer);m._dragLayer=layer;
-   layer.addEventListener('pointerdown',e=>{const line=e.target.closest('[data-level]');if(!line)return;e.preventDefault();const key=line.dataset.level;m._dragging={key,line,start:+line.dataset.price};line.setPointerCapture(e.pointerId);});
+   layer.addEventListener('pointerdown',e=>{const line=e.target.closest('[data-level]');if(!line)return;const key=line.dataset.level;if(key==='entry'&&m._d.type==='market')return;e.preventDefault();m._dragging={key,line,start:+line.dataset.price};line.setPointerCapture(e.pointerId);});
    layer.addEventListener('pointermove',e=>{if(!m._dragging)return;const rect=layer.getBoundingClientRect(),y=e.clientY-rect.top,price=m.sr.coordinateToPrice(y);if(!(price>0))return;const v=+price,drag=m._dragging,line=drag.line,d=m._d,key=drag.key;line.dataset.price=String(v);line.style.top=y+'px';line.querySelector('span').textContent=(key==='sl'?'STOP · ':key==='entry'?'ENTRY · ':'TARGET · ')+fmt(v);if(key==='sl'){d.sl.value=String(v);d._manual.sl=true;}else if(key==='tp'){d.tp.value=String(v);d._manual.tp=true;}else if(key==='entry'){d.entry.value=String(v);d._manual.entry=true;const delta=v-drag.start;if(!d._manual.sl)d.sl.value=fmt((+d.sl.value||v)+delta);if(!d._manual.tp)d.tp.value=fmt((+d.tp.value||v)+delta);for(const k of ['sl','tp']){const el=layer.querySelector('[data-level="'+k+'"]'),val=+d[k].value,cy=m.sr.priceToCoordinate(val);if(el&&cy!=null){el.dataset.price=String(val);el.style.top=cy+'px';el.querySelector('span').textContent=(k==='sl'?'STOP · ':'TARGET · ')+fmt(val)}}}d.risk.innerHTML=riskTxt(m);});
    layer.addEventListener('pointerup',()=>{if(!m._dragging)return;const {key,line,start}=m._dragging,v=+line.dataset.price;const pos=paper.positions[m.k],pending=paper.pending.find(o=>o.k===m.k);let ref=pos?pos.avg:pending?pending.px:(m._d.type==='market'?priceOf(m):(+m._d.entry.value||priceOf(m)));let isLong=pos?pos.qty>0:pending?pending.side==='buy':true;const valid=key==='entry'&&pending?(pending.type==='limit'?(pending.side==='buy'?v<priceOf(m):v>priceOf(m)):(pending.side==='buy'?v>priceOf(m):v<priceOf(m))):key==='sl'?(isLong?v<ref:v>ref):(isLong?v>ref:v<ref);
     const inputKey=key==='entry'?'entry':key;
