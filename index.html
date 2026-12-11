@@ -1062,6 +1062,9 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");
  if(button&&panel)button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
  const desk=document.getElementById("demoopen");window.__mbTradingCenterReady=false;window.__mbTradingCenterQueued=false;
+ /* Start cloud dependencies while the rest of the page is still parsing. */
+ window.__mbCloudConfigPromise=fetch('/api/config',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Cloud configuration is not available yet.');return response.json()}).catch(error=>({__error:error}));
+ window.__mbSupabaseModulePromise=import('https://esm.sh/@supabase/supabase-js@2.102.0').catch(error=>({__error:error}));
  if(desk)desk.addEventListener("click",event=>{if(window.__mbTradingCenterReady)return;event.preventDefault();event.stopImmediatePropagation();window.__mbTradingCenterQueued=true;desk.disabled=true;desk.setAttribute("aria-busy","true");desk.textContent="Preparing Trading Center…";desk.setAttribute("aria-label","Trading Center is loading");},true);
 })();
 </script>
@@ -1943,6 +1946,9 @@ function ensureChartLibrary(){
  });
  return chartLibraryPromise;
 }
+/* Fetch the chart engine in the background so the first Trading Center open is not its download. */
+if('requestIdleCallback' in window)requestIdleCallback(()=>ensureChartLibrary().catch(()=>{}),{timeout:1200});
+else setTimeout(()=>ensureChartLibrary().catch(()=>{}),0);
 function toggle(m,force){
  const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m)}
  if(o&&m.lazy&&!m.res&&!m._scanning){m._scanning=true;scan(m).then(()=>{m._scanning=false;if(m.res&&m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._scanning=false})}
@@ -2949,10 +2955,14 @@ ${mbMarketContext()}`;
 
   async function boot() {
     try {
-      const configResponse = await fetch('/api/config',{cache:'no-store'});
-      if (!configResponse.ok) throw new Error('Cloud configuration is not available yet.');
-      const config = await configResponse.json();
-      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.102.0');
+      const [configResult,sdkResult] = await Promise.all([
+        window.__mbCloudConfigPromise || fetch('/api/config',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Cloud configuration is not available yet.');return response.json()}),
+        window.__mbSupabaseModulePromise || import('https://esm.sh/@supabase/supabase-js@2.102.0')
+      ]);
+      if(configResult.__error)throw configResult.__error;
+      if(sdkResult.__error)throw sdkResult.__error;
+      const config=configResult;
+      const { createClient } = sdkResult;
       supabase = createClient(config.url,config.publishableKey,{
         auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
       });
@@ -2968,7 +2978,6 @@ ${mbMarketContext()}`;
       form.addEventListener('submit',async event => {
         event.preventDefault();
         if (busy) return;
-        busy = true;
         const action = event.submitter && event.submitter.dataset.cloudAction || 'signin';
         const emailField = $('mb-cloud-email-input');
         const passwordField = $('mb-cloud-password');
@@ -2977,6 +2986,7 @@ ${mbMarketContext()}`;
         if (!email || !password) { setMessage('Enter your email address and password.'); return; }
         if (!emailField.validity.valid) { setMessage('Enter a valid email address.'); return; }
         if (action === 'signup' && password.length < 8) { setMessage('Use a password with at least 8 characters.'); return; }
+        busy = true;
         const buttons = form.querySelectorAll('button');
         buttons.forEach(button => button.disabled = true);
         try {
