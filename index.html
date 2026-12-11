@@ -259,6 +259,28 @@ body.v-cards .m.open .s.calm{font-size:clamp(25px,3.5vw,42px)}
 #mb-settings{max-width:1180px;margin:0 auto 100px;padding:18px 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:14px;color:var(--mute);font-size:12px;border-top:1px solid #ffffff8a}
 #mb-settings-actions{display:flex;gap:8px;flex-wrap:wrap}
 #mb-settings-actions button{font:inherit;color:var(--mute);font-size:12px;border:1px solid #ffffffa8;background:#ffffff50;border-radius:99px;padding:7px 12px;cursor:pointer;backdrop-filter:blur(14px)}
+
+#mb-cloud{flex:1 1 100%;min-width:min(100%,360px);max-width:560px;order:4;padding:13px 15px;border:1px solid rgba(89,67,103,.14);border-radius:17px;background:rgba(255,255,255,.48);color:var(--ink);backdrop-filter:blur(14px)}
+.mb-cloud-head,.mb-cloud-userline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mb-cloud-head>div{display:grid;gap:3px;min-width:0}
+.mb-cloud-head strong{font-size:13px;font-weight:750}
+#mb-cloud-status{font-size:11px;color:var(--mute)}
+#mb-cloud button{font:inherit;font-size:11px;font-weight:650;color:var(--ink);border:1px solid rgba(89,67,103,.18);background:#ffffffa8;border-radius:99px;padding:7px 12px;cursor:pointer}
+#mb-cloud button:hover{border-color:rgba(233,79,153,.5);background:#fff}
+#mb-cloud-panel{margin-top:12px;padding-top:12px;border-top:1px solid rgba(89,67,103,.12)}
+#mb-cloud-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#mb-cloud-form label{display:grid;gap:5px;color:var(--mute);font-size:10px;font-weight:700;letter-spacing:.04em}
+#mb-cloud-form input{width:100%;min-width:0;border:1px solid rgba(89,67,103,.17);border-radius:10px;background:#ffffffb8;padding:9px 10px;color:var(--ink);font:inherit;font-size:12px;outline:none}
+#mb-cloud-form input:focus{border-color:#e94f99;box-shadow:0 0 0 3px #e94f9918}
+.mb-cloud-form-actions,.mb-cloud-sync-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#mb-cloud .mb-cloud-form-actions button[data-cloud-action=signup],#mb-cloud #mb-cloud-restore{background:transparent}
+#mb-cloud-userline strong{font-size:12px;overflow-wrap:anywhere}
+#mb-cloud-message{margin:9px 0;color:var(--mute);font-size:11px;line-height:1.5}
+#mb-cloud button[hidden]{display:none}
+#mb-cloud-form[hidden],#mb-cloud-user[hidden],#mb-cloud-panel[hidden]{display:none!important}
+.mb-cloud-auth-message{grid-column:1/-1;margin:0;color:var(--mute);font-size:11px;line-height:1.45}
+@media(max-width:640px){#mb-settings{align-items:stretch;flex-direction:column}#mb-cloud{max-width:none}#mb-cloud-form{grid-template-columns:1fr}}
+
 /* News is a compact on-screen ribbon above the chart, never a second page section. */
 .m .f{display:none!important}
 .market-news-dock{margin:2px 0 12px;padding:10px 13px 11px;border:1px solid #ffffffb8;border-radius:16px;background:#ffffff48;box-shadow:inset 0 1px 0 #ffffffd9;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
@@ -542,7 +564,7 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 
 </header>
 <main id="app"></main>
-<footer id="mb-settings"><span>MarketBrain · Local settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and account:</strong> saved in this browser on this device.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>Browser storage is not cloud backup. Clearing site data or changing browsers/devices can remove or separate these records.</p></div></details><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
+<footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. Provider API keys stay in this browser.</p></div></details><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>MarketBrain account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button">Sign in</button></div><div id="mb-cloud-panel" hidden><form id="mb-cloud-form"><label>Email<input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
 <div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
 <div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form"><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -2517,6 +2539,301 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
   }
  }
  cards.forEach(m=>{mount(m);new MutationObserver(()=>mount(m)).observe(m,{childList:true,subtree:true})});
+})();
+</script>
+
+
+<script type="module">
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const status = $('mb-cloud-status'), panel = $('mb-cloud-panel'), form = $('mb-cloud-form');
+  const userBox = $('mb-cloud-user'), message = $('mb-cloud-message');
+  const importButton = $('mb-cloud-import'), restoreButton = $('mb-cloud-restore');
+  const sections = {
+    journal: ['mb_journal'],
+    chat: ['mb_conversation_v1'],
+    'trading-account': ['mb_demo_account_v2'],
+    alerts: ['mb_price_alerts_v1','mb_notification_inbox_v1','mb_notification_prefs_v1','mb_calendar_notified_v1','mb_news_seen_v1'],
+    preferences: ['mb_fib_settings_v1','mb_view','mb_magnet']
+  };
+  const sectionNames = Object.keys(sections);
+  let supabase = null, session = null, active = false, currentUserId = null, busy = false;
+  let nativeSet = null, nativeRemove = null;
+  const timers = new Map();
+
+  function setStatus(text) { status.textContent = text; }
+  function setMessage(text) { message.textContent = text; const authMessage = $('mb-cloud-auth-message'); if (authMessage) authMessage.textContent = text; }
+  function capture(name) {
+    const state = {};
+    for (const key of sections[name]) {
+      const value = localStorage.getItem(key);
+      if (value !== null) state[key] = value;
+    }
+    return state;
+  }
+  function captureAll() {
+    const result = {};
+    for (const name of sectionNames) {
+      const state = capture(name);
+      if (Object.keys(state).length) result[name] = state;
+    }
+    return result;
+  }
+  function hasLocal() { return Object.keys(captureAll()).length > 0; }
+
+  async function api(name, method, state) {
+    if (!session || !session.access_token) throw new Error('Your session has expired. Sign in again.');
+    const url = '/api/account-state' + (method === 'GET' ? '?key=' + encodeURIComponent(name) : '');
+    const response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: method === 'PUT' ? JSON.stringify({key:name,state}) : undefined,
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Cloud request failed (' + response.status + ').');
+    return data;
+  }
+
+  async function readCloud() {
+    const result = {};
+    for (const name of sectionNames) {
+      const data = await api(name,'GET');
+      if (data.state && typeof data.state === 'object') result[name] = data.state;
+    }
+    return result;
+  }
+
+  function restoreLocal(cloud) {
+    active = false;
+    for (const name of sectionNames) {
+      if (!Object.prototype.hasOwnProperty.call(cloud,name)) continue;
+      const state = cloud[name];
+      for (const key of sections[name]) localStorage.removeItem(key);
+      for (const [key,value] of Object.entries(state)) {
+        if (sections[name].includes(key) && typeof value === 'string') localStorage.setItem(key,value);
+      }
+    }
+  }
+
+  async function uploadLocal() {
+    const local = captureAll();
+    for (const name of sectionNames) {
+      if (local[name]) await api(name,'PUT',local[name]);
+    }
+  }
+
+  function activateSync() {
+    active = true;
+    setStatus('Signed in · cloud sync active on this device');
+    setMessage('Changes to your journal, conversation, trading workspace, alerts and preferences will sync to your private account while you are online.');
+  }
+
+  async function chooseWorkspace() {
+    if (busy || !session) return;
+    busy = true;
+    importButton.disabled = true;
+    restoreButton.disabled = true;
+    try {
+      await uploadLocal();
+      activateSync();
+      setMessage('This device’s workspace has been imported. Cloud sync is active.');
+    } catch (error) {
+      setMessage(error.message + ' Your original browser data has not been removed.');
+    } finally {
+      busy = false;
+      importButton.disabled = false;
+      restoreButton.disabled = false;
+    }
+  }
+
+  async function restoreWorkspace() {
+    if (busy || !session) return;
+    busy = true;
+    importButton.disabled = true;
+    restoreButton.disabled = true;
+    try {
+      const cloud = await readCloud();
+      restoreLocal(cloud);
+      activateSync();
+      setMessage('Cloud workspace restored to this device. Your provider API keys remain local to this browser.');
+      setTimeout(() => location.reload(), 650);
+    } catch (error) {
+      setMessage(error.message + ' Your existing browser data has been left untouched.');
+    } finally {
+      busy = false;
+      importButton.disabled = false;
+      restoreButton.disabled = false;
+    }
+  }
+
+  async function inspectWorkspace() {
+    if (!session) return;
+    active = false;
+    setStatus('Signed in · checking workspace');
+    setMessage('Checking your private cloud workspace…');
+    importButton.hidden = true;
+    restoreButton.hidden = true;
+    try {
+      const cloud = await readCloud();
+      const cloudHasData = Object.keys(cloud).length > 0;
+      const localHasData = hasLocal();
+      if (cloudHasData) restoreButton.hidden = false;
+      if (localHasData) importButton.hidden = false;
+      if (cloudHasData && localHasData) {
+        setMessage('This browser and your cloud account both contain workspace data. Choose which copy should be used. Import uploads this device’s data; restore replaces matching local sections with the cloud copy.');
+      } else if (localHasData) {
+        setMessage('Your existing workspace is on this device. Import it to make it available on your other devices.');
+      } else if (cloudHasData) {
+        setMessage('Your cloud workspace is ready. Restore it to this device.');
+      } else {
+        activateSync();
+        setMessage('Your account is ready. Cloud sync will begin as you use MarketBrain.');
+      }
+    } catch (error) {
+      setMessage(error.message);
+      setStatus('Signed in · cloud unavailable');
+    }
+  }
+
+  function scheduleSync(name) {
+    if (!active || !session) return;
+    if (timers.has(name)) clearTimeout(timers.get(name));
+    timers.set(name,setTimeout(async () => {
+      timers.delete(name);
+      try {
+        await api(name,'PUT',capture(name));
+        setStatus('Signed in · cloud synced');
+      } catch (error) {
+        setStatus('Signed in · changes waiting to sync');
+        setMessage(error.message + ' Your local changes are still saved in this browser.');
+      }
+    },1100));
+  }
+
+  function installStorageSync() {
+    if (nativeSet) return;
+    nativeSet = Storage.prototype.setItem;
+    nativeRemove = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function(key,value) {
+      nativeSet.call(this,key,value);
+      if (this === localStorage && active) {
+        const name = sectionNames.find(section => sections[section].includes(String(key)));
+        if (name) scheduleSync(name);
+      }
+    };
+    Storage.prototype.removeItem = function(key) {
+      nativeRemove.call(this,key);
+      if (this === localStorage && active) {
+        const name = sectionNames.find(section => sections[section].includes(String(key)));
+        if (name) scheduleSync(name);
+      }
+    };
+  }
+
+  function showSignedOut() {
+    session = null;
+    currentUserId = null;
+    active = false;
+    userBox.hidden = true;
+    form.hidden = false;
+    $('mb-cloud-open').textContent = 'Sign in';
+    setStatus('Private cloud sync · not connected');
+    importButton.hidden = true;
+    restoreButton.hidden = true;
+  }
+
+  async function handleSession(nextSession) {
+    session = nextSession || null;
+    if (!session || !session.user) {
+      showSignedOut();
+      return;
+    }
+    const changedUser = currentUserId !== session.user.id;
+    currentUserId = session.user.id;
+    form.hidden = true;
+    userBox.hidden = false;
+    $('mb-cloud-open').textContent = 'Account';
+    $('mb-cloud-user-email').textContent = session.user.email || 'Signed-in account';
+    if (changedUser) await inspectWorkspace();
+  }
+
+  async function boot() {
+    try {
+      const configResponse = await fetch('/api/config',{cache:'no-store'});
+      if (!configResponse.ok) throw new Error('Cloud configuration is not available yet.');
+      const config = await configResponse.json();
+      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.102.0');
+      supabase = createClient(config.url,config.publishableKey,{
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      });
+      installStorageSync();
+      supabase.auth.onAuthStateChange((_event,nextSession) => {
+        setTimeout(() => { handleSession(nextSession); },0);
+      });
+      const {data,error} = await supabase.auth.getSession();
+      if (error) throw error;
+      await handleSession(data.session);
+      $('mb-cloud-open').addEventListener('click',() => {
+        panel.hidden = !panel.hidden;
+      });
+      form.addEventListener('submit',async event => {
+        event.preventDefault();
+        if (busy) return;
+        busy = true;
+        const action = event.submitter && event.submitter.dataset.cloudAction || 'signin';
+        const email = $('mb-cloud-email-input').value.trim();
+        const password = $('mb-cloud-password').value;
+        const buttons = form.querySelectorAll('button');
+        buttons.forEach(button => button.disabled = true);
+        try {
+          if (action === 'signup') {
+            const {data,error} = await supabase.auth.signUp({
+              email,password,
+              options:{emailRedirectTo:window.location.origin}
+            });
+            if (error) throw error;
+            if (data.session) {
+              await handleSession(data.session);
+              setMessage('Account created. Your MarketBrain workspace is ready to connect.');
+            } else {
+              setMessage('Account created. Check your email and confirm your address, then return here to sign in.');
+              setStatus('Email confirmation required');
+            }
+          } else {
+            const {data,error} = await supabase.auth.signInWithPassword({email,password});
+            if (error) throw error;
+            await handleSession(data.session);
+            panel.hidden = false;
+          }
+        } catch (error) {
+          setMessage(error.message || 'Authentication failed.');
+        } finally {
+          busy = false;
+          buttons.forEach(button => button.disabled = false);
+        }
+      });
+      $('mb-cloud-signout').addEventListener('click',async () => {
+        active = false;
+        const {error} = await supabase.auth.signOut();
+        if (error) setMessage(error.message);
+        else showSignedOut();
+      });
+      importButton.addEventListener('click',chooseWorkspace);
+      restoreButton.addEventListener('click',restoreWorkspace);
+    } catch (error) {
+      setStatus('Cloud account unavailable');
+      panel.hidden = false;
+      form.hidden = true;
+      setMessage(error.message || 'Could not initialize MarketBrain cloud accounts.');
+      $('mb-cloud-open').textContent = 'Cloud unavailable';
+    }
+  }
+
+  boot();
 })();
 </script>
 
