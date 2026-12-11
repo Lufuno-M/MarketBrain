@@ -2211,7 +2211,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   d.px.textContent=p?fmt(p):'—';
   d.eq.innerHTML=`<div class="dk-equity-main"><small>Workspace equity</small><strong>${R(equity())}</strong></div><div class="dk-equity-metrics"><span><small>Available</small><b>${R(avail())}</b></span><span><small>Open P/L</small><b class="${un>=0?'up':'dn'}">${RS(un)}</b></span><span><small>Realised</small><b class="${realised()>=0?'up':'dn'}">${RS(realised())}</b></span></div>`;
   const bt=d.type==='market'?'':' '+d.type;
-  d.sellK.innerHTML=`Sell${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;d.buyK.innerHTML=`Buy${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;
+  d.sellK.innerHTML=`${d._armedSide==='sell'?'Confirm Sell':'Sell'}${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;d.buyK.innerHTML=`${d._armedSide==='buy'?'Confirm Buy':'Buy'}${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;
   d.risk.innerHTML=riskTxt(m);
   const np=Object.keys(paper.positions).length,no=paper.pending.length;
   $$('[data-bt]',d.tabs).forEach(b=>{const k=b.dataset.bt;b.classList.toggle('on',k===d.tab);b.textContent=k==='pos'?'Positions'+(np?' '+np:''):k==='ord'?'Orders'+(no?' '+no:''):'History'});
@@ -2235,7 +2235,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   let layer=m._dragLayer;
   if(!layer){layer=document.createElement('div');layer.className='mb-level-layer';layer.setAttribute('aria-label','Draggable stop loss and take profit levels');host.appendChild(layer);m._dragLayer=layer;
    layer.addEventListener('pointerdown',e=>{const line=e.target.closest('[data-level]');if(!line)return;e.preventDefault();const key=line.dataset.level;m._dragging={key,line,start:+line.dataset.price};line.setPointerCapture(e.pointerId);});
-   layer.addEventListener('pointermove',e=>{if(!m._dragging)return;const rect=layer.getBoundingClientRect(),y=e.clientY-rect.top,price=m.sr.coordinateToPrice(y);if(!(price>0))return;const v=+price,drag=m._dragging,line=drag.line,d=m._d,key=drag.key;line.dataset.price=String(v);line.style.top=y+'px';line.querySelector('span').textContent=(key==='sl'?'STOP · ':key==='entry'?'ENTRY · ':'TARGET · ')+fmt(v);if(key==='sl'){d.sl.value=String(v);d._manual.sl=true;}else if(key==='tp){d.tp.value=String(v);d._manual.tp=true;}else if(key==='entry'){d.entry.value=String(v);d._manual.entry=true;const delta=v-drag.start;if(!d._manual.sl)d.sl.value=fmt((+d.sl.value||v)+delta);if(!d._manual.tp)d.tp.value=fmt((+d.tp.value||v)+delta);for(const k of ['sl','tp']){const el=layer.querySelector('[data-level="'+k+'"]'),val=+d[k].value,cy=m.sr.priceToCoordinate(val);if(el&&cy!=null){el.dataset.price=String(val);el.style.top=cy+'px';el.querySelector('span').textContent=(k==='sl'?'STOP · ':'TARGET · ')+fmt(val)}}}d.risk.innerHTML=riskTxt(m);});
+   layer.addEventListener('pointermove',e=>{if(!m._dragging)return;const rect=layer.getBoundingClientRect(),y=e.clientY-rect.top,price=m.sr.coordinateToPrice(y);if(!(price>0))return;const v=+price,drag=m._dragging,line=drag.line,d=m._d,key=drag.key;line.dataset.price=String(v);line.style.top=y+'px';line.querySelector('span').textContent=(key==='sl'?'STOP · ':key==='entry'?'ENTRY · ':'TARGET · ')+fmt(v);if(key==='sl'){d.sl.value=String(v);d._manual.sl=true;}else if(key==='tp'){d.tp.value=String(v);d._manual.tp=true;}else if(key==='entry'){d.entry.value=String(v);d._manual.entry=true;const delta=v-drag.start;if(!d._manual.sl)d.sl.value=fmt((+d.sl.value||v)+delta);if(!d._manual.tp)d.tp.value=fmt((+d.tp.value||v)+delta);for(const k of ['sl','tp']){const el=layer.querySelector('[data-level="'+k+'"]'),val=+d[k].value,cy=m.sr.priceToCoordinate(val);if(el&&cy!=null){el.dataset.price=String(val);el.style.top=cy+'px';el.querySelector('span').textContent=(k==='sl'?'STOP · ':'TARGET · ')+fmt(val)}}}d.risk.innerHTML=riskTxt(m);});
    layer.addEventListener('pointerup',()=>{if(!m._dragging)return;const {key,line,start}=m._dragging,v=+line.dataset.price;const pos=paper.positions[m.k],pending=paper.pending.find(o=>o.k===m.k);let ref=pos?pos.avg:pending?pending.px:(m._d.type==='market'?priceOf(m):(+m._d.entry.value||priceOf(m)));let isLong=pos?pos.qty>0:pending?pending.side==='buy':true;const valid=key==='entry'&&pending?(pending.type==='limit'?(pending.side==='buy'?v<priceOf(m):v>priceOf(m)):(pending.side==='buy'?v>priceOf(m):v<priceOf(m))):key==='sl'?(isLong?v<ref:v>ref):(isLong?v>ref:v<ref);
     const inputKey=key==='entry'?'entry':key;
     if(!valid&&(pos||pending)){line.dataset.price=String(start);const msg=m._side.querySelector('[data-msg]');msg.className='dk-msg bad';msg.textContent=key==='entry'?'Entry price is on the wrong side of the market for this order type.':key==='sl'?'Stop loss must be beyond the entry in the loss direction.':'Take profit must be beyond the entry in the profit direction.';m._d[inputKey].value=String(start);}
@@ -2555,12 +2555,14 @@ ${mbMarketContext()}`;
   const d=m._d={type:'market',side:'buy',tab:'pos',_draft:true,_draftLevels:{},_manual:{entry:false,sl:false,tp:false},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
   const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawDragLevels(m)};
   draftPlan(m,true);
-  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._manual={entry:false,sl:false,tp:false};d._draft=true;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
+  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._manual={entry:false,sl:false,tp:false};d._draft=true;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
   $$('[data-amt]',side).forEach(b=>b.onclick=()=>{d.size.value=b.dataset.amt;buzz(10);sync()});
   d.entry.addEventListener('input',()=>{d._manual.entry=true;const oldSL=+d.sl.value,oldTP=+d.tp.value;const p=priceOf(m),bars=(m.c||[]).slice(-14),ranges=bars.map(x=>+(x.h??x.high??0)- +(x.l??x.low??0)).filter(x=>x>0),atr=ranges.length?ranges.reduce((a,b)=>a+b,0)/ranges.length:p*.0012,risk=Math.max(atr*1.35,p*.0007,p<1?.00005:.0001),buy=d.side==='buy',e=+d.entry.value;if(!d._manual.sl)d.sl.value=fmt(e+(buy?-risk:risk));if(!d._manual.tp)d.tp.value=fmt(e+(buy?risk*2:-risk*2));sync()});
   d.size.addEventListener('input',sync);d.sl.addEventListener('input',()=>{d._manual.sl=true;sync()});d.tp.addEventListener('input',()=>{d._manual.tp=true;sync()});
   $('[data-side]',side).forEach(b=>b.onclick=()=>{
-   const sd=b.dataset.side;d.side=sd;const amt=+d.size.value,sl=+d.sl.value||null,tp=+d.tp.value||null;
+   const sd=b.dataset.side;
+   if(d._armedSide!==sd){d.side=sd;d._armedSide=sd;d._draft=true;d._manual={entry:false,sl:false,tp:false};draftPlan(m,true);msg.className='dk-msg';msg.textContent='Adjust the projected prices on the chart, then confirm.';sync();return;}
+   d.side=sd;const amt=+d.size.value,sl=+d.sl.value||null,tp=+d.tp.value||null;
    const err=d.type==='market'?place(m,sd,amt,sl,tp):queue(m,d.type,sd,+d.entry.value,amt,sl,tp);
    msg.classList.toggle('bad',!!err);msg.classList.toggle('success',!err);
    if(err){msg.textContent=err;}
@@ -2571,7 +2573,7 @@ ${mbMarketContext()}`;
     const price=d.type==='market'?fmt(priceOf(m)):fmt(+d.entry.value);
     const storage=lastPersistOK?'Saved on this device in this browser.':'Browser storage is unavailable; this action may not survive a refresh.';
     msg.innerHTML=`<div class="dk-confirm"><span class="dk-confirm-mark" aria-hidden="true">✓</span><div><strong>${action}</strong><span>${esc(cap(sd))} · ${esc(m.k)} · ${esc(R(amt))}</span><span>${d.type==='market'?'Fill':'Entry'} price · ${esc(price)}</span><small>Reference · ${esc(reference)}</small><small>${esc(storage)}</small></div></div>`;
-    buzz([30,40,30]);d._draft=false;d._draftLevels=null;d.tab=d.type==='market'?'pos':'ord';
+    buzz([30,40,30]);d._draft=false;d._armedSide=null;d._draftLevels=null;d.tab=d.type==='market'?'pos':'ord';
    }
    renderAll();
   });
