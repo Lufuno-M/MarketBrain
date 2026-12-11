@@ -550,6 +550,65 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 .mb-alert-status{font-size:12px;color:#827687;line-height:1.5;margin:10px 0 0}
 @media(max-width:620px){#mb-alerts{padding:0;align-items:flex-end}#mb-alert-panel{max-height:92vh;border-radius:22px 22px 0 0;padding:18px 15px}.mb-alert-form{grid-template-columns:1fr 1fr}.mb-alert-form label:first-child{grid-column:1/-1}.mb-alert-form button{grid-column:1/-1;min-height:44px}}
 
+
+/* MarketBrain product hierarchy pass: account, markets, candle and execution */
+#market-search{position:relative;align-items:center;gap:9px}
+#mb-cloud{position:relative;flex:0 0 auto;order:0;min-width:0;width:auto;max-width:none;margin:0;padding:0;border:0;background:transparent;backdrop-filter:none;z-index:35}
+#mb-cloud .mb-cloud-head{gap:0}
+#mb-cloud .mb-cloud-head>div{display:none}
+#mb-cloud #mb-cloud-open{min-height:42px;padding:10px 17px;border:1px solid #ffffffd0;background:linear-gradient(110deg,#fff,#fff8fc);box-shadow:0 5px 18px #3b1d5a12;font-size:14px;font-weight:700}
+#mb-cloud #mb-cloud-open::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:#b6a9b9;vertical-align:middle}
+#mb-cloud:has(#mb-cloud-user:not([hidden])) #mb-cloud-open::before{background:#35a878;box-shadow:0 0 0 3px #35a87820}
+#mb-cloud-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(390px,calc(100vw - 28px));margin:0;padding:16px;border:1px solid #ffffffd9;border-radius:18px;background:#fffdfef2;box-shadow:0 18px 55px #29133324;backdrop-filter:blur(24px);z-index:50}
+#mb-cloud-form{grid-template-columns:1fr}
+#mb-cloud-form label{font-size:12px}
+#mb-cloud-form input{font-size:15px;min-height:44px}
+#mb-cloud button{font-size:13px;min-height:38px}
+#mb-cloud .mb-cloud-form-actions button{padding:9px 14px}
+#mb-settings{display:grid!important;grid-template-columns:1fr auto;align-items:center!important}
+#mb-settings #mb-cloud{display:none!important}
+.market-filters{display:flex;gap:8px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 1px 9px}
+.market-filters::-webkit-scrollbar{display:none}
+.market-filters .chip{flex:0 0 auto;white-space:nowrap}
+.market-filters .chip[data-f="Core"]{font-weight:750}
+.c-rd{margin:12px 0!important}
+.candle-readout{padding:15px 16px;border:1px solid #ffffffd9;border-radius:18px;background:linear-gradient(135deg,#ffffffd9,#fff9fcbd);box-shadow:inset 0 1px 0 #fff,0 8px 24px #3b1d5a0c;color:var(--ink)}
+.candle-readout-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.candle-readout-head>div{display:grid;gap:4px}
+.candle-readout-head>div strong{font-size:16px;font-weight:750;letter-spacing:-.02em}
+.candle-readout-head>div span{font-size:12px;color:var(--mute)}
+.candle-direction{padding:7px 11px;border-radius:99px;font-size:12px}
+.candle-direction.up{background:#e6f6ef;color:#18774e}
+.candle-direction.down{background:#f0ebff;color:#6244a3}
+.candle-ohlc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.candle-ohlc>div{display:grid;gap:5px;padding:10px 11px;border-radius:12px;background:#ffffffa8}
+.candle-ohlc small,.candle-readout-foot{font-size:11px;color:var(--mute)}
+.candle-ohlc strong{font-size:clamp(13px,1.8vw,17px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.candle-readout-foot{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.candle-readout-foot b{color:var(--ink);font-weight:700}
+.account-foot{display:none!important}
+.account-market-field{max-width:none!important}
+.account-market-select{min-width:0}
+.account-market-select select{font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.dk-type button,.dk-tabs button,.dk-keys button,.dk-amt button{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
+.dk-type button:active,.dk-tabs button:active,.dk-keys button:active,.dk-amt button:active{transform:scale(.98)}
+.dk-type button:focus-visible,.dk-tabs button:focus-visible,.dk-keys button:focus-visible,.dk-amt button:focus-visible,.dk-lv input:focus-visible{outline:3px solid #e94f9940;outline-offset:2px}
+.dk-lv input{min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.dk-keys button{min-height:64px!important;font-size:16px!important}
+.dk-keys button small{display:block;margin-top:4px;font-size:12px;opacity:.78}
+@media(max-width:700px){
+ #market-search{display:flex;flex-wrap:wrap;align-items:center}
+ #mb-cloud-panel{position:fixed;top:calc(env(safe-area-inset-top) + 74px);right:12px;width:min(390px,calc(100vw - 24px))}
+ .candle-readout{padding:12px}
+ .candle-readout-head>div strong{font-size:14px}
+ .candle-ohlc{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .candle-readout-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .account-market-field{width:100%;padding:12px}
+ .account-market-select select{font-size:14px!important}
+ .dk-keys{display:grid!important;grid-template-columns:1fr 1fr!important}
+ .dk-keys button{min-height:68px!important}
+}
+
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -558,13 +617,13 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button">Sign in</button></div><div id="mb-cloud-panel" hidden><form id="mb-cloud-form"><label>Email<input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
 <nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav>
 <div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
 
 </header>
 <main id="app"></main>
-<footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. Provider API keys stay in this browser.</p></div></details><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>MarketBrain account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button">Sign in</button></div><div id="mb-cloud-panel" hidden><form id="mb-cloud-form"><label>Email<input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
+<footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. Provider API keys stay in this browser.</p></div></details><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
 <div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
 <div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form"><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -1433,7 +1492,7 @@ function toggle(m,force){
   const nyd=(t,o)=>new Date(t*1000).toLocaleString('en-US',Object.assign({timeZone:'America/New_York'},o));
   m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{background:{color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12},grid:{vertLines:{color:'rgba(255,255,255,.045)'},horzLines:{color:'rgba(255,255,255,.06)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
   m.sr=m.chart.addCandlestickSeries({upColor:'#45b889',downColor:'#df6b73',borderVisible:false,wickUpColor:'#45b889',wickDownColor:'#df6b73',priceFormat:{type:'price',precision:pr,minMove:1/10**pr},priceLineColor:'#aeb7c4',priceLineStyle:0});
-  m.show_=b=>{if(!b)return;const t=b.t||b.time*1000,o=b.o??b.open,h=b.h??b.high,l=b.l??b.low,c=b.c??b.close,Z=m.c[m.c.length-1].c;rd.innerHTML=`<b>${m.tf===1440?nice(day(t/1000)):ny(t)}</b> · open ${fmt(o)} · high ${fmt(h)} · low ${fmt(l)} · close ${fmt(c)} · body ${c>=o?'up':'down'} ${dst(m,c-o)} · range ${dst(m,h-l)} · ${same(Z,c)?'this is the latest close':'close is '+dst(m,Z-c)+(c<Z?' below':' above')+' the latest close'}`};
+  m.show_=b=>{if(!b)return;const t=b.t||b.time*1000,o=b.o??b.open,h=b.h??b.high,l=b.l??b.low,c=b.c??b.close,Z=m.c[m.c.length-1].c,up=c>=o,latest=same(Z,c),when=m.tf===1440?nice(day(t/1000)):ny(t);rd.innerHTML=`<div class="candle-readout"><div class="candle-readout-head"><div><strong>${when}</strong><span>${m.tf===1440?'Daily candle · UTC date':'New York session time'}</span></div><b class="candle-direction ${up?'up':'down'}">${up?'Bullish close':'Bearish close'}</b></div><div class="candle-ohlc"><div><small>Open</small><strong>${fmt(o)}</strong></div><div><small>High</small><strong>${fmt(h)}</strong></div><div><small>Low</small><strong>${fmt(l)}</strong></div><div><small>Close</small><strong>${fmt(c)}</strong></div></div><div class="candle-readout-foot"><span>Body <b>${up?'+' : '−'}${dst(m,Math.abs(c-o))}</b></span><span>Full range <b>${dst(m,h-l)}</b></span><span>${latest?'Latest completed candle':'Compared with latest close'} <b>${latest?'Current':(c<Z?'Below ':'Above ')+fmt(Z)}</b></span></div></div>`};
   m.chart.subscribeCrosshairMove(p=>{const b=p.time&&p.seriesData.get(m.sr);m.show_(b||m.c[m.c.length-1])});
   MB.attach(m);
   m.chart.subscribeClick(p=>{if(!p.time)return;m.sel=day(p.time);m.el.querySelector('input[type=date]').value=m.sel;jrender(m,false)});
@@ -1465,10 +1524,11 @@ for(const m of live){
  el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(!m.lazy)scan(m);else m.s.textContent='Open to load this instrument.';
 }
 const groups=[...new Set(live.map(m=>m.g))];
-bar.insertAdjacentHTML('afterbegin',['All',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
+const coreGroups=new Set(['Forex','FX','Indices','Crypto','Commodities']);
+bar.insertAdjacentHTML('afterbegin',['Core','All markets',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
 bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  bar.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('[data-g]').forEach(e=>e.style.display=(b.dataset.f==='All'||e.dataset.g===b.dataset.f)?'':'none');
+ document.querySelectorAll('[data-g]').forEach(e=>e.style.display=(b.dataset.f==='All markets'||(b.dataset.f==='Core'&&coreGroups.has(e.dataset.g))||e.dataset.g===b.dataset.f)?'':'none');
  if(view==='focus')focus(0);
 });
 document.getElementById('go').onclick=()=>{
@@ -1722,7 +1782,6 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  account.innerHTML=`<div class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
   <div class="account-head"><div><h2 id="account-title">Trading Center</h2><p>Your account, positions, risk and the market behind each decision.</p></div><button type="button" class="account-close" aria-label="Close Trading Center">×</button></div>
   <div class="account-summary" id="account-summary"></div>
-  <div class="account-foot" id="account-ledger-note">Workspace ledger · saved on this device · not connected to a broker.</div>
   <div class="account-market-field"><label for="account-market">MARKET</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
   <div class="account-workspace">
    <section class="account-chart-column"><div class="account-chart-title"><strong data-account-chart-title>Chart</strong></div><div id="account-chart-controls"></div><div id="account-chart-slot"></div><div id="account-readout-slot"></div></section>
