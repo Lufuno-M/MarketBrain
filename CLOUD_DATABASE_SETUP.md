@@ -40,3 +40,26 @@ This is a persistence foundation, not yet a live browser sync rollout. Existing 
 - No one-time local data import or cross-device sync UI yet.
 - No durable usage quotas for AI or provider APIs.
 - Configure Supabase Auth email templates, redirect URLs, password recovery, backups and spend monitoring before public onboarding.
+
+## Account and first cloud connection
+
+The app now includes email/password account creation and sign-in in the footer's MarketBrain account section. The first successful sign-in checks both local and cloud workspace state.
+
+- If this browser has local workspace data and the cloud is empty, choose **Import this device to cloud**.
+- If cloud data already exists, choose **Restore cloud to this device** or **Import this device to cloud** deliberately. Restore replaces matching local workspace sections; provider API keys are never imported.
+- After either choice, changes to the journal, AI conversation, trading workspace, alerts and selected preferences sync automatically while the browser is online.
+- If a request fails, local changes remain in this browser; sign in again and choose import to retry.
+
+## Supabase Auth URL configuration
+
+Before creating accounts, open [MarketBrain Auth URL Configuration](https://supabase.com/dashboard/project/qiqdoppgndhvgeyaanac/auth/url-configuration) and set:
+
+- Site URL: `https://marketbrain.co.za`
+- Additional Redirect URLs:
+  - `https://marketbrain.co.za/**`
+  - `https://www.marketbrain.co.za/**`
+  - `https://marketbrain-git-feature-cloud-dat-327889-lufunomulaudzi225-2301.vercel.app/**`
+
+The preview redirect is for testing this branch. Keep the production domain as the primary Site URL. Email confirmation is enabled by default on hosted Supabase projects; confirm the email before signing in if the project asks you to.
+
+For production onboarding, configure a custom SMTP provider in Supabase Auth. The built-in email sender is intended for testing and is rate-limited.
