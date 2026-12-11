@@ -17,10 +17,10 @@ module.exports = async function handler(req,res) {
   const rootUrl = process.env.SUPABASE_URL;
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!rootUrl || !publishableKey) return send(res,503,{error:'Cloud storage is not configured yet.'});
-  const tokenMatch = String(req.headers.authorization || '').match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) return send(res,401,{error:'Sign in to sync your workspace.'});
   try {
-    const root = rootUrl.replace(/\\/+$/,'');
+    const root = rootUrl.replace(/\/+$/,'');
     const authHeaders = { apikey:publishableKey, Authorization:'Bearer '+tokenMatch[1] };
     const userResponse = await fetch(root+'/auth/v1/user',{headers:authHeaders});
     if (!userResponse.ok) return send(res,401,{error:'Your session is invalid or expired. Please sign in again.'});
