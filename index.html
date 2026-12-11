@@ -668,6 +668,11 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
  #mb-cloud .mb-cloud-form-actions button{min-height:50px}
 }
 
+
+.mb-data-status{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin:8px 0 0;padding:7px 11px;border:1px solid #e7d5e0;border-radius:999px;background:#ffffffa8;color:#71536a;font:600 11px inherit;cursor:pointer;white-space:nowrap;transition:border-color .18s,background .18s}
+.mb-data-status:hover{border-color:#d98bb3;background:#fff}
+.mb-data-status.is-connected{color:#4d705f;border-color:#cfe2d7;background:#f7fcf8}
+@media(max-width:640px){.mb-data-status{min-height:36px;margin-top:6px}}
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -676,8 +681,8 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form"><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
-<nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
+<nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav><button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
 <div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
 
 </header>
@@ -1261,6 +1266,9 @@ keyBtn('tdkey','Paste your Twelve Data API key. It is stored only in this browse
 keyBtn('aikey','Paste a Google Gemini key (AIza… or AQ…) or Anthropic key (sk-ant-…). Stored only in this browser. Leave empty to remove it.','mb_ai_key',false);
 const settingsActions=document.getElementById('mb-settings-actions');['tdkey','aikey'].forEach((id,i)=>{const b=document.getElementById(id);if(b){b.textContent=i?'Connect AI assistant':'Connect market data';settingsActions.appendChild(b)}});
 
+const dataStatus=document.getElementById('mb-data-status');
+function paintDataStatus(){if(!dataStatus)return;const connected=!!(localStorage.getItem('mb_td_key')||'').trim();dataStatus.textContent=connected?'Twelve Data · key added':'Connect Twelve Data';dataStatus.classList.toggle('is-connected',connected);dataStatus.title=connected?'A Twelve Data API key is saved in this browser. Click to replace or remove it.':'Add your Twelve Data API key to load forex, indices and volatility data.'}
+paintDataStatus();dataStatus?.addEventListener('click',()=>document.getElementById('tdkey')?.click());
 const live=MARKETS.filter(m=>m.on!==false);
 const MARKET_VISITS_KEY='mb_market_visits_v1',marketVisits=store.get(MARKET_VISITS_KEY,{});
 const marketGroupOrder=[...new Set(live.map(m=>m.g))];
@@ -1271,7 +1279,7 @@ let group='',n=0;
 for(const m of initialOrder){
  if(m.g!==group){group=m.g;app.insertAdjacentHTML('beforeend',`<h2 data-g="${group}">${group}</h2>`);}
  m.tf=15;m.rd={};m.pinned=false;m.show={gap:false,fib:false};m.lines=[];m.hist=[];m.big=new Set();
- const el=m.el=document.createElement('section');el.className='m';el.dataset.g=m.g;el.style.setProperty('--c',HUES[n++%HUES.length]);
+ const el=m.el=document.createElement('section');el.className='m';el.dataset.g=m.g;el.dataset.market=m.k;el.style.setProperty('--c',HUES[n++%HUES.length]);
  el.innerHTML=`<button aria-expanded="false"><div class="n"><i class="dot"></i>${m.k} · ${m.name}</div><div class="s w">Reading the last few hours…</div><div class="sc"></div><span class="x">+</span></button><div class="p"><div>
  <div class="tf">${TFS.map(t=>`<button class="chip${t[1]===15?' on':''}" data-tf="${t[1]}">${t[0]}</button>`).join('')}<button class="chip" data-readall hidden>Read the other timeframes</button></div>
  <div class="ch"></div><p class="rd"></p>
@@ -1583,11 +1591,18 @@ for(const m of live){
  el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(!m.lazy)scan(m);else m.s.textContent='Open to load this instrument.';
 }
 const groups=[...new Set(live.map(m=>m.g))];
-const coreGroups=new Set(['Forex and gold','Indices','Crypto','Commodities']);
+// Core is a deliberate shortlist of liquid, widely followed instruments. The full catalogue remains available under All markets.
+const coreMarkets=new Set(['EURUSD','GBPUSD','XAUUSD','BTC','ETH','SPX500','US30','NAS100','VIX','VXN']);
 bar.insertAdjacentHTML('afterbegin',['Core','All markets',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
 bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  bar.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('[data-g]').forEach(e=>e.style.display=(b.dataset.f==='All markets'||(b.dataset.f==='Core'&&coreGroups.has(e.dataset.g))||e.dataset.g===b.dataset.f)?'':'none');
+ const filter=b.dataset.f;
+ document.querySelectorAll('#app [data-g]').forEach(e=>{
+  const heading=e.tagName==='H2';
+  const groupCards=[...document.querySelectorAll('#app section[data-g="'+e.dataset.g+'"]')];
+  const show=filter==='All markets'||(filter==='Core'?(heading?groupCards.some(m=>coreMarkets.has(m.dataset.market)):coreMarkets.has(e.dataset.market)):e.dataset.g===filter);
+  e.style.display=show?'':'none';
+ });
  if(view==='focus')focus(0);
 });
 bar.querySelector('[data-f="Core"]').click();
@@ -2918,8 +2933,13 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
         if (busy) return;
         busy = true;
         const action = event.submitter && event.submitter.dataset.cloudAction || 'signin';
-        const email = $('mb-cloud-email-input').value.trim();
-        const password = $('mb-cloud-password').value;
+        const emailField = $('mb-cloud-email-input');
+        const passwordField = $('mb-cloud-password');
+        const email = emailField.value.trim();
+        const password = passwordField.value;
+        if (!email || !password) { setMessage('Enter your email address and password.'); return; }
+        if (!emailField.validity.valid) { setMessage('Enter a valid email address.'); return; }
+        if (action === 'signup' && password.length < 8) { setMessage('Use a password with at least 8 characters.'); return; }
         const buttons = form.querySelectorAll('button');
         buttons.forEach(button => button.disabled = true);
         try {
