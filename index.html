@@ -609,6 +609,27 @@ header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
  .dk-keys button{min-height:68px!important}
 }
 
+
+/* Trading ticket: make state, balance and input feedback unmistakable */
+.dk-eq{display:grid!important;grid-template-columns:1fr;gap:12px!important;padding:17px!important;border:1px solid var(--mb-line)!important;border-radius:18px!important;background:linear-gradient(135deg,#fff,#fff8fc)!important}
+.dk-equity-main{display:grid;gap:3px}
+.dk-equity-main small,.dk-equity-metrics small{font-size:11px;color:var(--mb-muted);letter-spacing:.035em}
+.dk-equity-main strong{font-size:clamp(25px,3vw,34px);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.dk-equity-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dk-equity-metrics>span{display:grid;gap:4px;min-width:0;padding:9px 10px;border-radius:11px;background:#f8f5f9}
+.dk-equity-metrics b{font-size:clamp(11px,1.3vw,14px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dk-equity-metrics .up{color:#18774e}.dk-equity-metrics .dn{color:#a43c54}
+.dk-seg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;padding:5px!important;border:1px solid var(--mb-line)!important;border-radius:14px!important;background:#f5f1f6!important}
+.dk-seg button{min-width:0;min-height:42px;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:var(--mb-muted)!important;font-weight:700!important;cursor:pointer}
+.dk-seg button.on{background:#fff!important;border-color:#e8bfd3!important;color:#8c315f!important;box-shadow:0 3px 10px #3b1d5a12!important}
+.dk-seg button:hover{background:#ffffffb8!important}
+.dk-f{display:grid!important;gap:7px!important;font-size:13px!important;font-weight:650!important;color:var(--mb-text)!important}
+.dk-f input{width:100%;min-width:0;min-height:48px;padding:11px 13px!important;border:1px solid var(--mb-line)!important;border-radius:12px!important;background:#fff!important;color:var(--mb-text)!important;font:inherit!important;font-size:15px!important;font-variant-numeric:tabular-nums}
+.dk-f input:focus{border-color:#d65a9b!important;outline:3px solid #e94f9918!important}
+.dk-risk{min-height:42px;padding:11px 13px!important;border-radius:12px!important;background:#f8f5f9!important;color:var(--mb-muted)!important;font-size:13px!important;line-height:1.5!important}
+.dk-keys button{cursor:pointer;touch-action:manipulation}
+@media(max-width:700px){.dk-equity-metrics{gap:5px}.dk-equity-metrics>span{padding:8px 7px}.dk-equity-metrics b{font-size:11px}.dk-equity-main strong{font-size:29px}}
+
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -1732,7 +1753,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  function drawDesk(m){
   const d=m._d,p=priceOf(m),pos=paper.positions[m.k],un=unreal(paper.positions);
   d.px.textContent=p?fmt(p):'—';
-  d.eq.innerHTML=`<small>Workspace equity</small><strong>${R(equity())}</strong><small>Available ${R(avail())} · Open <span class="${un>=0?'up':'dn'}">${RS(un)}</span> · Realised <span class="${realised()>=0?'up':'dn'}">${RS(realised())}</span></small>`;
+  d.eq.innerHTML=`<div class="dk-equity-main"><small>Workspace equity</small><strong>${R(equity())}</strong></div><div class="dk-equity-metrics"><span><small>Available</small><b>${R(avail())}</b></span><span><small>Open P/L</small><b class="${un>=0?'up':'dn'}">${RS(un)}</b></span><span><small>Realised</small><b class="${realised()>=0?'up':'dn'}">${RS(realised())}</b></span></div>`;
   const bt=d.type==='market'?'':' '+d.type;
   d.sellK.innerHTML=`Sell${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;d.buyK.innerHTML=`Buy${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;
   d.risk.innerHTML=riskTxt(m);
