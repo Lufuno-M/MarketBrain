@@ -1057,7 +1057,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 (()=>{const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");if(!button||!panel)return;button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});})();
 </script>
 <nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav><button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
-<div class="hdr-brokers" id="hdr-brokers" aria-label="Chart platform"><a class="bk-btn" href="https://www.tradingview.com/" data-broker="TradingView" data-url="https://www.tradingview.com/"><img class="bi" data-n="TradingView" src="https://www.google.com/s2/favicons?domain=tradingview.com&amp;sz=64" alt="" width="22" height="22"><span>TradingView</span></a></div>
+
 
 </header>
 <main id="app"></main>
@@ -1947,7 +1947,7 @@ function toggle(m,force){
   // The library's crosshair only feeds the readout below. The visible crosshair, the magnet and the drawings are the page's own overlay (MB).
   const pr=m.res.last.c<10?5:m.res.last.c<1000?3:2,CM=LightweightCharts.CrosshairMode.Normal,ln={visible:false,labelVisible:false};
   const nyd=(t,o)=>new Date(t*1000).toLocaleString('en-US',Object.assign({timeZone:'America/New_York'},o));
-  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{background:{color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12},grid:{vertLines:{color:'rgba(255,255,255,.045)'},horzLines:{color:'rgba(255,255,255,.06)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
+  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,attributionLogo:true,layout:{background:{color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12},grid:{vertLines:{color:'rgba(255,255,255,.045)'},horzLines:{color:'rgba(255,255,255,.06)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
   m.sr=m.chart.addCandlestickSeries({upColor:'#45b889',downColor:'#df6b73',borderVisible:false,wickUpColor:'#45b889',wickDownColor:'#df6b73',priceFormat:{type:'price',precision:pr,minMove:1/10**pr},priceLineColor:'#aeb7c4',priceLineStyle:0});
   m.show_=b=>{if(!b)return;const t=b.t||b.time*1000,o=b.o??b.open,h=b.h??b.high,l=b.l??b.low,c=b.c??b.close,Z=m.c[m.c.length-1].c,up=c>=o,latest=same(Z,c),when=m.tf===1440?nice(day(t/1000)):ny(t);rd.innerHTML=`<div class="candle-readout"><div class="candle-readout-head"><div><strong>${when}</strong><span>${m.tf===1440?'Daily candle · UTC date':'New York session time'}</span></div><b class="candle-direction ${up?'up':'down'}">${up?'Bullish close':'Bearish close'}</b></div><div class="candle-ohlc"><div><small>Open</small><strong>${fmt(o)}</strong></div><div><small>High</small><strong>${fmt(h)}</strong></div><div><small>Low</small><strong>${fmt(l)}</strong></div><div><small>Close</small><strong>${fmt(c)}</strong></div></div><div class="candle-readout-foot"><span>Body <b>${up?'+' : '−'}${dst(m,Math.abs(c-o))}</b></span><span>Full range <b>${dst(m,h-l)}</b></span><span>${latest?'Latest completed candle':'Compared with latest close'} <b>${latest?'Current':(c<Z?'Below ':'Above ')+fmt(Z)}</b></span></div></div>`};
   m.chart.subscribeCrosshairMove(p=>{const b=p.time&&p.seriesData.get(m.sr);m.show_(b||m.c[m.c.length-1])});
@@ -2193,6 +2193,19 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
 
  /* ---- the trade desk: ticket and account in one place ---- */
  const TYPES=[['market','Market'],['limit','Limit'],['stop','Stop']];
+ function draftPlan(m,reset=false){
+  const d=m&&m._d,p=m&&priceOf(m);if(!d||!p||!d._draft)return;
+  d._manual=d._manual||{entry:false,sl:false,tp:false};
+  const bars=(m.c||[]).slice(-14),ranges=bars.map(x=>{const h=+(x.h??x.high??0),l=+(x.l??x.low??0);return h>l?h-l:0}).filter(x=>x>0);
+  const atr=ranges.length?ranges.reduce((a,b)=>a+b,0)/ranges.length:p*.0012;
+  const risk=Math.max(atr*1.35,p*.0007,p<1?.00005:.0001),offset=Math.max(atr*.55,p*.00035,p<1?.00003:.00005);
+  const buy=(d.side||'buy')==='buy';
+  const entry=d.type==='market'?p:d.type==='limit'?p+(buy?-offset:offset):p+(buy?offset:-offset);
+  if(reset||(!d._manual.entry&&d.type!=='market'))d.entry.value=fmt(entry);
+  const e=d.type==='market'?p:(+d.entry.value||entry);
+  if(reset||!d._manual.sl)d.sl.value=fmt(e+(buy?-risk:risk));
+  if(reset||!d._manual.tp)d.tp.value=fmt(e+(buy?risk*2:-risk*2));
+ }
  function drawDesk(m){
   const d=m._d,p=priceOf(m),pos=paper.positions[m.k],un=unreal(paper.positions);
   d.px.textContent=p?fmt(p):'—';
@@ -2222,13 +2235,13 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   let layer=m._dragLayer;
   if(!layer){layer=document.createElement('div');layer.className='mb-level-layer';layer.setAttribute('aria-label','Draggable stop loss and take profit levels');host.appendChild(layer);m._dragLayer=layer;
    layer.addEventListener('pointerdown',e=>{const line=e.target.closest('[data-level]');if(!line)return;e.preventDefault();const key=line.dataset.level;m._dragging={key,line,start:+line.dataset.price};line.setPointerCapture(e.pointerId);});
-   layer.addEventListener('pointermove',e=>{if(!m._dragging)return;const rect=layer.getBoundingClientRect(),y=e.clientY-rect.top,price=m.sr.coordinateToPrice(y);if(!(price>0))return;const v=+price;const line=m._dragging.line;line.dataset.price=String(v);line.style.top=y+'px';line.querySelector('span').textContent=(m._dragging.key==='sl'?'STOP · ':m._dragging.key==='entry'?'ENTRY · ':'TARGET · ')+fmt(v);const d=m._d;if(m._dragging.key==='sl')d.sl.value=String(v);else if(m._dragging.key==='tp')d.tp.value=String(v);else if(m._dragging.key==='entry')d.entry.value=String(v);d.risk.innerHTML=riskTxt(m);});
+   layer.addEventListener('pointermove',e=>{if(!m._dragging)return;const rect=layer.getBoundingClientRect(),y=e.clientY-rect.top,price=m.sr.coordinateToPrice(y);if(!(price>0))return;const v=+price,drag=m._dragging,line=drag.line,d=m._d,key=drag.key;line.dataset.price=String(v);line.style.top=y+'px';line.querySelector('span').textContent=(key==='sl'?'STOP · ':key==='entry'?'ENTRY · ':'TARGET · ')+fmt(v);if(key==='sl'){d.sl.value=String(v);d._manual.sl=true;}else if(key==='tp){d.tp.value=String(v);d._manual.tp=true;}else if(key==='entry'){d.entry.value=String(v);d._manual.entry=true;const delta=v-drag.start;if(!d._manual.sl)d.sl.value=fmt((+d.sl.value||v)+delta);if(!d._manual.tp)d.tp.value=fmt((+d.tp.value||v)+delta);for(const k of ['sl','tp']){const el=layer.querySelector('[data-level="'+k+'"]'),val=+d[k].value,cy=m.sr.priceToCoordinate(val);if(el&&cy!=null){el.dataset.price=String(val);el.style.top=cy+'px';el.querySelector('span').textContent=(k==='sl'?'STOP · ':'TARGET · ')+fmt(val)}}}d.risk.innerHTML=riskTxt(m);});
    layer.addEventListener('pointerup',()=>{if(!m._dragging)return;const {key,line,start}=m._dragging,v=+line.dataset.price;const pos=paper.positions[m.k],pending=paper.pending.find(o=>o.k===m.k);let ref=pos?pos.avg:pending?pending.px:(m._d.type==='market'?priceOf(m):(+m._d.entry.value||priceOf(m)));let isLong=pos?pos.qty>0:pending?pending.side==='buy':true;const valid=key==='entry'&&pending?(pending.type==='limit'?(pending.side==='buy'?v<priceOf(m):v>priceOf(m)):(pending.side==='buy'?v>priceOf(m):v<priceOf(m))):key==='sl'?(isLong?v<ref:v>ref):(isLong?v>ref:v<ref);
     const inputKey=key==='entry'?'entry':key;
     if(!valid&&(pos||pending)){line.dataset.price=String(start);const msg=m._side.querySelector('[data-msg]');msg.className='dk-msg bad';msg.textContent=key==='entry'?'Entry price is on the wrong side of the market for this order type.':key==='sl'?'Stop loss must be beyond the entry in the loss direction.':'Take profit must be beyond the entry in the profit direction.';m._d[inputKey].value=String(start);}
     else if(pos){pos[key]=v;persist();m._d[inputKey].value=String(v);}
     else if(pending){pending[key==='entry'?'px':key]=v;persist();m._d[inputKey].value=String(v);}
-    else {m._d[inputKey].value=String(v);if(m._d._draft){m._d._draftLevels=m._d._draftLevels||{};m._d._draftLevels[key]=v;}}
+    else {m._d[inputKey].value=String(v);if(m._d._draft){m._d._draftLevels=m._d._draftLevels||{};m._d._draftLevels[key]=v;m._d._manual=m._d._manual||{};m._d._manual[key]=true;}}
     m._dragging=null;renderAll();drawDragLevels(m);
    });
    layer.addEventListener('pointercancel',()=>{m._dragging=null;drawDragLevels(m)});
@@ -2237,7 +2250,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   const rows=[];
   if(pos){if(pos.sl)rows.push({key:'sl',price:pos.sl,label:'STOP',color:'stop'});if(pos.tp)rows.push({key:'tp',price:pos.tp,label:'TARGET',color:'target'});}
   else if(pending){rows.push({key:'entry',price:pending.px,label:'ENTRY',color:'entry'});if(pending.sl)rows.push({key:'sl',price:pending.sl,label:'STOP',color:'stop'});if(pending.tp)rows.push({key:'tp',price:pending.tp,label:'TARGET',color:'target'});}
-  else if(m._d&&m._d._draft){const d=m._d,levels=d._draftLevels||{};if(d.type!=='market'&&(+d.entry.value||priceOf(m)))rows.push({key:'entry',price:+d.entry.value||priceOf(m),label:'ENTRY',color:'entry'});if(+d.sl.value||levels.sl)rows.push({key:'sl',price:+d.sl.value||levels.sl,label:'STOP',color:'stop'});if(+d.tp.value||levels.tp)rows.push({key:'tp',price:+d.tp.value||levels.tp,label:'TARGET',color:'target'});}
+  else if(m._d&&m._d._draft){const d=m._d;const entry=d.type==='market'?priceOf(m):(+d.entry.value||priceOf(m));if(entry)rows.push({key:'entry',price:entry,label:'ENTRY',color:'entry'});if(+d.sl.value)rows.push({key:'sl',price:+d.sl.value,label:'STOP',color:'stop'});if(+d.tp.value)rows.push({key:'tp',price:+d.tp.value,label:'TARGET',color:'target'});}
   
   layer.innerHTML=rows.map(r=>{const y=m.sr.priceToCoordinate(r.price);if(y==null||!isFinite(y))return '';return `<button type="button" class="mb-level-line ${r.color}" data-level="${r.key}" data-price="${r.price}" style="top:${y}px" aria-label="Drag ${r.label} level at ${fmt(r.price)}"><span>${r.label} · ${fmt(r.price)}</span><i></i></button>`}).join('');
  }
@@ -2311,7 +2324,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  function renderAll(){
   levels();let amb='';
   for(const m of live){
-   if(!m._d)continue;drawDesk(m);drawTL(m);drawDragLevels(m);invite(m);
+   if(!m._d)continue;if(m._d._draft&&!m._d._manual.entry&&m._d.type==='market')draftPlan(m,false);drawDesk(m);drawTL(m);drawDragLevels(m);invite(m);
    const pos=paper.positions[m.k],p=priceOf(m);
    if(pos&&p&&m.el.classList.contains('open')){
     const pl=pnl(m,pos,p),tw=l=>{const sp=l-pos.avg;return sp?(p-pos.avg)/sp:0};
@@ -2326,14 +2339,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   if(o&&o.id!==seenId){seenId=o.id;const m=mOf(o.symbol);if(o.realisedZar&&m&&m._w){m._w.ctx={real:o.realisedZar,why:o.why||'',at:Date.parse(o.at)||Date.now()};call.textContent=o.symbol+' closed '+RS(o.realisedZar)+'. Write it down?';call.hidden=false;dock.style.setProperty('--wc',o.realisedZar>=0?'#3fbf7f':'#ef6878');wb.classList.add('call')}}
  }
 
- /* ---- brokers ---- */
- addEventListener('error',ev=>{const i=ev.target;if(i&&i.tagName==='IMG'&&i.classList&&i.classList.contains('bi')){const f=document.createElement('i');f.className='bi-fb';f.textContent=(i.dataset.n||'?')[0];i.replaceWith(f)}},true);
- const consent=document.createElement('div');consent.id='broker-consent';consent.innerHTML=`<div class="broker-panel" role="dialog" aria-modal="true"><h3 id="bc-t">Continue</h3><p class="broker-copy">Opens the provider's own site in a new tab.</p><div class="broker-actions"><button type="button" data-cancel>Cancel</button><button type="button" class="continue" data-continue>Continue</button></div></div>`;
- document.body.appendChild(consent);let bt=null;const bc=()=>{consent.classList.remove('show');bt=null};
- consent.querySelector('[data-cancel]').onclick=bc;consent.addEventListener('click',e=>{if(e.target===consent)bc()});
- consent.querySelector('[data-continue]').onclick=()=>{if(bt)window.open(bt,'_blank','noopener');bc()};
- document.addEventListener('click',e=>{const a=e.target.closest('[data-broker][data-url]');if(!a)return;e.preventDefault();bt=a.dataset.url;$('#bc-t',consent).textContent='Continue to '+a.dataset.broker;consent.classList.add('show')});
- const tvb=$('.hdr-brokers [data-broker="TradingView"]');/* TradingView stays visible as the sole chart-platform link. */
+ /* ---- chart attribution is retained in the chart itself; no external platform launcher in the MarketBrain header. ---- */
 
  /* ---- header: next releases ---- */
  const nwb=$('#nwopen');if(nwb){const h=document.createElement('div');h.id='nextup';nwb.replaceWith(h)}
@@ -2546,13 +2552,15 @@ ${mbMarketContext()}`;
    <div class="dk-tabs" data-tabs><button type="button" data-bt="pos"></button><button type="button" data-bt="ord"></button><button type="button" data-bt="his"></button></div>
    <div class="dk-book" data-book></div>`;
   (rd||ch||panel.firstChild).insertAdjacentElement('afterend',side);m._side=side;
-  const d=m._d={type:'market',tab:'pos',_draft:true,_draftLevels:{},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
+  const d=m._d={type:'market',side:'buy',tab:'pos',_draft:true,_draftLevels:{},_manual:{entry:false,sl:false,tp:false},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
   const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawDragLevels(m)};
-  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';if(d.type!=='market')d.entry.value=String(priceOf(m)||'');m._placingLevel=null;msg.textContent='';sync()});
+  draftPlan(m,true);
+  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._manual={entry:false,sl:false,tp:false};d._draft=true;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
   $$('[data-amt]',side).forEach(b=>b.onclick=()=>{d.size.value=b.dataset.amt;buzz(10);sync()});
-  [d.entry,d.size,d.sl,d.tp].forEach(i=>i.addEventListener('input',sync));
-  $$('[data-side]',side).forEach(b=>b.onclick=()=>{
-   const sd=b.dataset.side,amt=+d.size.value,sl=+d.sl.value||null,tp=+d.tp.value||null;
+  d.entry.addEventListener('input',()=>{d._manual.entry=true;const oldSL=+d.sl.value,oldTP=+d.tp.value;const p=priceOf(m),bars=(m.c||[]).slice(-14),ranges=bars.map(x=>+(x.h??x.high??0)- +(x.l??x.low??0)).filter(x=>x>0),atr=ranges.length?ranges.reduce((a,b)=>a+b,0)/ranges.length:p*.0012,risk=Math.max(atr*1.35,p*.0007,p<1?.00005:.0001),buy=d.side==='buy',e=+d.entry.value;if(!d._manual.sl)d.sl.value=fmt(e+(buy?-risk:risk));if(!d._manual.tp)d.tp.value=fmt(e+(buy?risk*2:-risk*2));sync()});
+  d.size.addEventListener('input',sync);d.sl.addEventListener('input',()=>{d._manual.sl=true;sync()});d.tp.addEventListener('input',()=>{d._manual.tp=true;sync()});
+  $('[data-side]',side).forEach(b=>b.onclick=()=>{
+   const sd=b.dataset.side;d.side=sd;const amt=+d.size.value,sl=+d.sl.value||null,tp=+d.tp.value||null;
    const err=d.type==='market'?place(m,sd,amt,sl,tp):queue(m,d.type,sd,+d.entry.value,amt,sl,tp);
    msg.classList.toggle('bad',!!err);msg.classList.toggle('success',!err);
    if(err){msg.textContent=err;}
@@ -2563,7 +2571,7 @@ ${mbMarketContext()}`;
     const price=d.type==='market'?fmt(priceOf(m)):fmt(+d.entry.value);
     const storage=lastPersistOK?'Saved on this device in this browser.':'Browser storage is unavailable; this action may not survive a refresh.';
     msg.innerHTML=`<div class="dk-confirm"><span class="dk-confirm-mark" aria-hidden="true">✓</span><div><strong>${action}</strong><span>${esc(cap(sd))} · ${esc(m.k)} · ${esc(R(amt))}</span><span>${d.type==='market'?'Fill':'Entry'} price · ${esc(price)}</span><small>Reference · ${esc(reference)}</small><small>${esc(storage)}</small></div></div>`;
-    buzz([30,40,30]);d.sl.value='';d.tp.value='';d._draft=false;d._draftLevels=null;d.tab=d.type==='market'?'pos':'ord';
+    buzz([30,40,30]);d._draft=false;d._draftLevels=null;d.tab=d.type==='market'?'pos':'ord';
    }
    renderAll();
   });
