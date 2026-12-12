@@ -74,7 +74,7 @@ async function readPrice(admin: any, alert: any, keyCache: Map<string, string | 
   return price;
 }
 
-async function claimEvent(admin: any, userId: string, eventKey: string, kind: "calendar" | "news") {
+async function claimEvent(admin: any, userId: string, eventKey: string, kind: "calendar" | "news" | "surge") {
   const { data, error } = await admin.from("mb_push_events")
     .upsert({ user_id: userId, event_key: eventKey, kind }, { onConflict: "user_id,event_key", ignoreDuplicates: true })
     .select("id").maybeSingle();
@@ -99,19 +99,92 @@ async function sendUserPush(admin: any, userId: string, payload: Record<string, 
   }
   return sent;
 }
+async function claimDeviceEvent(admin: any, deviceId: string, eventKey: string, kind: "calendar" | "news" | "surge") {
+ const {data,error}=await admin.from("mb_push_device_events").upsert({device_id:deviceId,event_key:eventKey,kind},{onConflict:"device_id,event_key",ignoreDuplicates:true}).select("id").maybeSingle();
+ if(error)throw error; return !!data;
+}
+async function sendDevicePush(admin: any, deviceId: string, payload: Record<string, unknown>) {
+ const {data:rows,error}=await admin.from("mb_push_subscriptions").select("id,endpoint,p256dh,auth").eq("device_id",deviceId);
+ if(error)throw error; let sent=0;
+ for(const row of rows||[]){try{await webpush.sendNotification({endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},JSON.stringify(payload),{TTL:300});sent++;}catch(problem){const code=Number((problem as any)?.statusCode||0);if(code===404||code===410)await admin.from("mb_push_subscriptions").delete().eq("id",row.id);}}
+ return sent;
+}
 function parseGdeltDate(value: unknown) {
   const text = String(value || "");
   if (!/^\d{8}T\d{6}Z$/.test(text)) return NaN;
   return Date.parse(text.slice(0,4)+"-"+text.slice(4,6)+"-"+text.slice(6,8)+"T"+text.slice(9,11)+":"+text.slice(11,13)+":"+text.slice(13,15)+"Z");
 }
+async function runMarketSurges(admin: any) {
+  const { data: subscriptions, error } = await admin.from("mb_push_subscriptions").select("user_id,device_id");
+  if (error || !subscriptions?.length) return { surgeSent: 0, surgeChecks: 0 };
+  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id).filter(Boolean))];
+  const deviceIds = [...new Set(subscriptions.map((row: any) => row.device_id).filter(Boolean))];
+  const { data: preferenceRows, error: prefError } = userIds.length
+    ? await admin.from("mb_push_preferences").select("user_id,surges_enabled").in("user_id", userIds)
+    : { data: [], error: null };
+  if (prefError) throw prefError;
+  const eligible = userIds.filter((id: string) => preferenceRows?.find((row: any) => row.user_id === id)?.surges_enabled !== false);
+  const { data: devicePrefs, error: devicePrefError } = deviceIds.length
+    ? await admin.from("mb_push_device_preferences").select("device_id,surges_enabled").in("device_id", deviceIds)
+    : { data: [], error: null };
+  if (devicePrefError) throw devicePrefError;
+  const eligibleDevices = deviceIds.filter((id: string) => devicePrefs?.find((row: any) => row.device_id === id)?.surges_enabled !== false);
+  if (!eligible.length && !eligibleDevices.length) return { surgeSent: 0, surgeChecks: 0 };
+  const markets = [
+    { symbol: "BTCUSDT", label: "Bitcoin", threshold: 1.25 },
+    { symbol: "ETHUSDT", label: "Ethereum", threshold: 1.5 },
+    { symbol: "SOLUSDT", label: "Solana", threshold: 2.0 },
+    { symbol: "BNBUSDT", label: "BNB", threshold: 1.5 },
+    { symbol: "XRPUSDT", label: "XRP", threshold: 2.0 }
+  ];
+  let surgeSent = 0, surgeChecks = 0;
+  for (const market of markets) {
+    try {
+      const params = new URLSearchParams({ symbol: market.symbol, interval: "5m", limit: "2" });
+      const response = await fetch("https://api.binance.com/api/v3/klines?" + params, { signal: AbortSignal.timeout(8000) });
+      const candles = await response.json().catch(() => []);
+      if (!response.ok || !Array.isArray(candles) || candles.length < 2) continue;
+      const previous = Number(candles[0]?.[4]), current = Number(candles[1]?.[4]);
+      const candleAt = Number(candles[1]?.[0]);
+      if (!(previous > 0) || !(current > 0) || !Number.isFinite(candleAt)) continue;
+      const change = ((current - previous) / previous) * 100;
+      surgeChecks++;
+      if (Math.abs(change) < market.threshold) continue;
+      const direction = change > 0 ? "surged" : "dropped";
+      const eventKey = "surge:" + market.symbol + ":" + candleAt + ":" + direction;
+      const payload = {
+        title: market.label + (change > 0 ? " price surge" : " sharp drop"),
+        body: market.label + " moved " + (change > 0 ? "+" : "") + change.toFixed(2) + "% over the previous 5-minute candle.",
+        url: "/#markets", tag: eventKey
+      };
+      for (const userId of eligible) {
+        if (!await claimEvent(admin, userId, eventKey, "surge")) continue;
+        surgeSent += await sendUserPush(admin, userId, payload);
+      }
+      for (const deviceId of eligibleDevices) {
+        if (!await claimDeviceEvent(admin, deviceId, eventKey, "surge")) continue;
+        surgeSent += await sendDevicePush(admin, deviceId, payload);
+      }
+    } catch (error) { console.error("market surge check failed", market.symbol, String((error as Error)?.message || error).slice(0, 120)); }
+  }
+  return { surgeSent, surgeChecks };
+}
+
 async function runCalendarAndNews(admin: any) {
-  const { data: subscriptions, error: subError } = await admin.from("mb_push_subscriptions").select("user_id");
+  const { data: subscriptions, error: subError } = await admin.from("mb_push_subscriptions").select("user_id,device_id");
   if (subError || !subscriptions?.length) return { calendarSent: 0, newsSent: 0 };
-  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id))];
-  const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
-    .select("user_id,calendar_enabled,news_enabled").in("user_id", userIds);
+  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id).filter(Boolean))];
+  const deviceIds = [...new Set(subscriptions.map((row: any) => row.device_id).filter(Boolean))];
+  const { data: preferenceRows, error: prefError } = userIds.length
+    ? await admin.from("mb_push_preferences").select("user_id,calendar_enabled,news_enabled").in("user_id", userIds)
+    : { data: [], error: null };
   if (prefError) throw prefError;
   const prefs = new Map((preferenceRows || []).map((row: any) => [row.user_id, row]));
+  const { data: devicePrefs, error: devicePrefError } = deviceIds.length
+    ? await admin.from("mb_push_device_preferences").select("device_id,calendar_enabled,news_enabled").in("device_id", deviceIds)
+    : { data: [], error: null };
+  if (devicePrefError) throw devicePrefError;
+  const devicePreferenceMap = new Map((devicePrefs || []).map((row: any) => [row.device_id, row]));
   const now = Date.now();
   let calendarSent = 0, newsSent = 0;
 
@@ -127,15 +200,21 @@ async function runCalendarAndNews(admin: any) {
         if (!Number.isFinite(at) || mins <= 0 || mins > 30) continue;
         const base = [event.country,event.title,event.date].join("|");
         const lead = mins <= 5 ? 5 : 30;
+        const eventKey = "calendar:" + base + ":" + lead;
+        const payload = {
+          title: String(event.country) + " · " + String(event.title),
+          body: "High-impact economic release in about " + Math.max(1,Math.round(mins)) + " minutes.",
+          url: "/#news", tag: eventKey
+        };
         for (const userId of userIds) {
           if (prefs.get(userId)?.calendar_enabled === false) continue;
-          if (!await claimEvent(admin,userId,"calendar:"+base+":"+lead,"calendar")) continue;
-          calendarSent += await sendUserPush(admin,userId,{
-            title: String(event.country)+" · "+String(event.title),
-            body: lead === 5 ? "High-impact economic release is due in about "+Math.max(1,Math.round(mins))+" minutes."
-              : "High-impact economic release in about "+Math.max(1,Math.round(mins))+" minutes.",
-            url:"/#news",tag:"calendar:"+base+":"+lead
-          });
+          if (!await claimEvent(admin,userId,eventKey,"calendar")) continue;
+          calendarSent += await sendUserPush(admin,userId,payload);
+        }
+        for (const deviceId of deviceIds) {
+          if (devicePreferenceMap.get(deviceId)?.calendar_enabled === false) continue;
+          if (!await claimDeviceEvent(admin,deviceId,eventKey,"calendar")) continue;
+          calendarSent += await sendDevicePush(admin,deviceId,payload);
         }
       }
     }
@@ -151,24 +230,26 @@ async function runCalendarAndNews(admin: any) {
         .map((item: any) => ({...item,seenAt:parseGdeltDate(item.seendate)}))
         .filter((item: any) => Number.isFinite(item.seenAt) && now-item.seenAt >= 0 && now-item.seenAt <= 10*60000)
         .sort((a: any,b: any)=>b.seenAt-a.seenAt).slice(0,2);
-      for (const userId of userIds) {
-        if (prefs.get(userId)?.news_enabled === false) continue;
-        for (const article of articles) {
-          if (!await claimEvent(admin,userId,"news:"+String(article.url),"news")) continue;
-          newsSent += await sendUserPush(admin,userId,{
-            title:"Market news",
-            body:String(article.title).slice(0,170),
-            url:String(article.url),
-            tag:"news:"+String(article.url)
-          });
+      for (const article of articles) {
+        const eventKey = "news:" + String(article.url);
+        const payload = { title:"Market news", body:String(article.title).slice(0,170), url:String(article.url), tag:eventKey };
+        for (const userId of userIds) {
+          if (prefs.get(userId)?.news_enabled === false) continue;
+          if (!await claimEvent(admin,userId,eventKey,"news")) continue;
+          newsSent += await sendUserPush(admin,userId,payload);
+        }
+        for (const deviceId of deviceIds) {
+          if (devicePreferenceMap.get(deviceId)?.news_enabled === false) continue;
+          if (!await claimDeviceEvent(admin,deviceId,eventKey,"news")) continue;
+          newsSent += await sendDevicePush(admin,deviceId,payload);
         }
       }
     }
   } catch (error) { console.error("market news feed unavailable",String((error as Error)?.message||error).slice(0,120)); }
   await admin.from("mb_push_events").delete().lt("created_at",new Date(now-30*86400000).toISOString());
+  await admin.from("mb_push_device_events").delete().lt("created_at",new Date(now-30*86400000).toISOString());
   return { calendarSent, newsSent };
 }
-
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
   const url = Deno.env.get("SUPABASE_URL") || PROJECT_URL;
@@ -235,6 +316,7 @@ Deno.serve(async (req: Request) => {
       console.error("price alert check failed", alert.market_key, String((problem as Error)?.message || problem).slice(0, 160));
     }
   }
+  const surges = await runMarketSurges(admin);
   const other = await runCalendarAndNews(admin);
-  return json({ ok: true, checked, fired, sent, skipped, calendarSent: other.calendarSent, newsSent: other.newsSent });
+  return json({ ok: true, checked, fired, sent, skipped, surgeSent: surges.surgeSent, surgeChecks: surges.surgeChecks, calendarSent: other.calendarSent, newsSent: other.newsSent });
 });

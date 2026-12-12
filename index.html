@@ -538,34 +538,35 @@ button:disabled{cursor:not-allowed;opacity:.48;transform:none!important}
 /* Supporting copy remains separate from the reflective wordmark. */
 header p#tagline{color:#000!important;font-weight:600;letter-spacing:-.025em}
 
-/* MarketBrain notifications — native to the existing terminal surface. */
+/* MarketBrain push alerts — compact, device-first controls. */
 #dock #alerts-open{background:#fff;border:1px solid #e7dce7;box-shadow:0 5px 18px rgba(40,25,48,.08);position:relative}
-#alerts-open .alert-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:99px;background:#24152a;color:#fff;font-size:11px}
+#alerts-open .alert-count{display:none!important}
 #mb-alerts{position:fixed;inset:0;z-index:120;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(32,20,38,.24);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #mb-alerts.show{display:flex}
-#mb-alert-panel{width:min(720px,100%);max-height:min(82vh,860px);overflow:auto;border:1px solid #fff;border-radius:24px;background:rgba(255,255,255,.97);box-shadow:0 24px 80px rgba(35,20,43,.2);padding:22px}
+#mb-alert-panel{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;border:1px solid #fff;border-radius:24px;background:rgba(255,255,255,.98);box-shadow:0 24px 80px rgba(35,20,43,.2);padding:22px}
 .mb-alert-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .mb-alert-head h2{margin:0;color:#24152a;font-size:22px;letter-spacing:-.03em}
 .mb-alert-head p{margin:5px 0 0;color:#766a7b;font-size:13px;line-height:1.5}
 .mb-alert-head button,.mb-alert-actions button,.mb-alert-form button{border:1px solid #e7dce7;border-radius:999px;background:#fff;color:#24152a;padding:9px 14px;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
-.mb-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.mb-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
 .mb-alert-actions .primary,.mb-alert-form .primary{background:#24152a;color:#fff;border-color:#24152a}
-.mb-alert-form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:8px;align-items:end;padding:14px 0;border-top:1px solid #eee7ef;border-bottom:1px solid #eee7ef}
+.mb-push-state{display:flex;align-items:center;gap:11px;margin-top:18px;padding:13px 14px;border:1px solid #eee7ef;border-radius:15px;background:#fcfafc}
+.mb-push-state>div{display:grid;gap:3px}.mb-push-state strong{font-size:13px;color:#24152a}.mb-push-state small{font-size:12px;color:#827687;line-height:1.4}
+.mb-push-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#b7acba}.mb-push-dot[data-state="on"]{background:#26966a;box-shadow:0 0 0 4px #26966a1c}.mb-push-dot[data-state="blocked"]{background:#c65b63}
+.mb-alert-options{display:grid;gap:0;margin:4px 0 16px;border-top:1px solid #eee7ef}
+.mb-alert-options label{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid #eee7ef;color:#24152a;font-size:13px}
+.mb-alert-options input{width:17px;height:17px;accent-color:#24152a;flex:0 0 17px}
+.mb-alert-options label span{display:grid;gap:3px}.mb-alert-options strong{font-size:13px}.mb-alert-options small{font-size:12px;color:#827687}
+.mb-custom-alerts{border-top:1px solid #eee7ef;padding-top:13px}.mb-custom-alerts summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#51465b;font-size:13px;font-weight:650;list-style:none}.mb-custom-alerts summary::-webkit-details-marker{display:none}.mb-custom-alerts summary span{font-size:11px;font-weight:500;color:#827687}
+.mb-alert-form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:8px;align-items:end;padding:14px 0}
 .mb-alert-form label{display:grid;gap:5px;color:#766a7b;font-size:11px;font-weight:700}
 .mb-alert-form input,.mb-alert-form select{width:100%;min-width:0;height:42px;border:1px solid #e6dfe8;border-radius:11px;background:#fff;padding:0 10px;color:#24152a;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-.mb-alert-options{display:flex;flex-wrap:wrap;gap:14px;margin:13px 0;color:#62566a;font-size:13px}
-.mb-alert-options label{display:flex;align-items:center;gap:6px}
-.mb-alert-section{margin-top:17px}
-.mb-alert-section h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#766a7b}
 .mb-alert-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebf1}
-.mb-alert-row strong{display:block;color:#24152a;font-size:14px}
-.mb-alert-row small{display:block;margin-top:3px;color:#827687;font-size:12px;line-height:1.4}
+.mb-alert-row strong{display:block;color:#24152a;font-size:13px}.mb-alert-row small{display:block;margin-top:3px;color:#827687;font-size:12px;line-height:1.4}
 .mb-alert-row button{border:1px solid #e6dfe8;border-radius:999px;background:#fff;padding:7px 10px;color:#6c5c70;font-size:12px;cursor:pointer}
-.mb-alert-empty{padding:13px 0;color:#827687;font-size:13px}
-.mb-alert-status{font-size:12px;color:#827687;line-height:1.5;margin:10px 0 0}
+.mb-alert-empty{padding:12px 0;color:#827687;font-size:13px}
+.mb-alert-status{font-size:12px;color:#827687;line-height:1.5;margin:13px 0 0}
 @media(max-width:620px){#mb-alerts{padding:0;align-items:flex-end}#mb-alert-panel{max-height:92vh;border-radius:22px 22px 0 0;padding:18px 15px}.mb-alert-form{grid-template-columns:1fr 1fr}.mb-alert-form label:first-child{grid-column:1/-1}.mb-alert-form button{grid-column:1/-1;min-height:44px}}
-
-
 /* MarketBrain product hierarchy pass: account, markets, candle and execution */
 #market-search{position:relative;align-items:center;gap:9px}
 #mb-cloud{position:relative;flex:0 0 auto;order:0;min-width:0;width:auto;max-width:none;margin:0;padding:0;border:0;background:transparent;backdrop-filter:none;z-index:35}
@@ -1176,7 +1177,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <main id="app"></main>
 <footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. New provider keys are encrypted in your account and used server-side. Older keys remain in this browser until you explicitly move them in Account Center.</p></div></details><div id="mb-settings-actions" hidden></div></footer>
 <div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
-<div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form" novalidate><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status" aria-live="polite">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
+<div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market alerts</h2><p>Useful market changes, delivered to your device.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-push-state"><span class="mb-push-dot" id="mb-push-dot"></span><div><strong id="mb-push-state-title">Push notifications are off</strong><small id="mb-push-state-copy">Enable push once to receive updates when MarketBrain is closed.</small></div></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable push notifications</button><button id="mb-alert-test" type="button">Send test push</button></div><div class="mb-alert-options"><label><input id="mb-push-surges" type="checkbox" checked><span><strong>Crypto price surges</strong><small>Unusual moves and sharp drops across major crypto markets</small></span></label><label><input id="mb-push-news" type="checkbox" checked><span><strong>Market news</strong><small>Important breaking headlines</small></span></label><label><input id="mb-push-calendar" type="checkbox" checked><span><strong>Upcoming events</strong><small>High-impact economic releases</small></span></label></div><details class="mb-custom-alerts"><summary>Custom price levels <span>Optional</span></summary><form class="mb-alert-form" id="mb-price-form" novalidate><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Rises above</option><option value="below">Falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Save price alert</button></form><div class="mb-alert-section"><div id="mb-price-list"></div></div></details><p class="mb-alert-status" id="mb-alert-status" aria-live="polite">Push notifications require permission from your device.</p></section></div>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
 <script>
 /* Rotate the short line beneath the wordmark on every page load. Avoid repeating the last line on consecutive refreshes. */
