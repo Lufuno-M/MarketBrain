@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "MarketBrain",
+  "short_name": "MarketBrain",
+  "description": "Market context and trading workspace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7fb",
+  "theme_color": "#fff7fb",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icons/marketbrain.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
