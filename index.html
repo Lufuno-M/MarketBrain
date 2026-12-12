@@ -1121,6 +1121,21 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 .mb-td-rate-settings button{min-height:40px;padding:8px 12px;border:1px solid rgba(89,67,103,.16);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .mb-td-rate-settings small{font-size:11px;line-height:1.45;color:var(--mute)}
 @media(max-width:520px){.mb-provider-statuses{grid-template-columns:1fr}.mb-provider-actions{display:grid;grid-template-columns:1fr 1fr}.mb-provider-actions #mb-provider-save{grid-column:1/-1}}
+/* Mobile account drawer and app installation entry */
+#mb-cloud-panel .mb-cloud-panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+#mb-cloud-panel .mb-cloud-panel-heading{margin:0;min-width:0}
+#mb-cloud-close{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;border:1px solid #e8dce9;border-radius:12px;background:#fff;color:#514258;font-size:25px;line-height:1;display:grid;place-items:center;cursor:pointer}
+#mb-cloud-close:active{transform:scale(.96)}
+@media(max-width:640px){#mb-cloud-panel{z-index:140;top:calc(env(safe-area-inset-top) + 70px);max-height:calc(100dvh - env(safe-area-inset-top) - 86px);overscroll-behavior:contain}#mb-get-app{white-space:nowrap}}
+#mb-install-dialog{width:min(440px,calc(100vw - 28px));max-height:min(80dvh,620px);margin:auto;padding:22px;border:1px solid #ffffffdf;border-radius:22px;background:#fffdfef7;color:#241b2a;box-shadow:0 24px 80px #21152c38;backdrop-filter:blur(24px)}
+#mb-install-dialog::backdrop{background:#21152c70;backdrop-filter:blur(5px)}
+#mb-install-dialog .mb-install-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#mb-install-dialog h2{margin:0;font-size:20px;letter-spacing:-.03em}
+#mb-install-dialog p{font-size:14px;line-height:1.55;color:#65586b;margin:10px 0}
+#mb-install-dialog ol{padding-left:21px;margin:12px 0;color:#3f3446;font-size:14px;line-height:1.7}
+#mb-install-dialog button{min-height:42px;border:1px solid #e6d9e7;border-radius:12px;padding:9px 13px;background:#fff;color:#392d40;font:inherit;font-weight:650}
+#mb-install-dialog #mb-install-close{width:38px;padding:0;font-size:22px}
+#mb-install-dialog .mb-install-primary{background:linear-gradient(110deg,#f3a4c8,#f5d6a1);border-color:transparent;color:#342038}
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -1129,7 +1144,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><button class="chip" id="mb-get-app" type="button" aria-haspopup="dialog">Get the app</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-top"><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><button id="mb-cloud-close" type="button" aria-label="Close Account Center" title="Close">×</button></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
 <section id="mb-provider-settings" class="mb-provider-settings" hidden aria-label="Provider connections">
  <div class="mb-provider-heading"><strong>Provider connections</strong><span>Keys are encrypted in your private account and used by MarketBrain's server.</span></div>
  <div id="mb-provider-statuses" class="mb-provider-statuses" aria-live="polite"></div>
@@ -1151,7 +1166,29 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 /* Account button and Trading Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
 (()=>{
  const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");
+ const closeAccount=()=>{if(panel)panel.hidden=true;if(button)button.setAttribute("aria-expanded","false");};
  if(button&&panel)button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
+ document.getElementById("mb-cloud-close")?.addEventListener("click",closeAccount);
+ document.addEventListener("pointerdown",event=>{if(panel&&!panel.hidden&&!event.target.closest("#mb-cloud"))closeAccount();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeAccount();document.getElementById("mb-install-dialog")?.close();}});
+ let deferredInstallPrompt=null;
+ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;});
+ const installButton=document.getElementById("mb-get-app"),installDialog=document.getElementById("mb-install-dialog");
+ const installSteps=document.getElementById("mb-install-steps"),installAction=document.getElementById("mb-install-action"),installStatus=document.getElementById("mb-install-status");
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const isAndroid=/android/i.test(navigator.userAgent);
+ function openInstallGuide(){
+  if(!installDialog||!installSteps)return;
+  if(deferredInstallPrompt){installSteps.innerHTML="<p>Your browser can install MarketBrain directly. It will be added to your Home Screen or app list.</p>";installAction.hidden=false;installStatus.textContent="";}
+  else if(isIOS){installSteps.innerHTML="<ol><li>Open this page in <strong>Safari</strong> (not an in-app browser).</li><li>Tap the <strong>Share</strong> button.</li><li>Scroll down and choose <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol><p>Open MarketBrain from its new Home Screen icon. Push notifications on iPhone work from the Home Screen version.</p>";installAction.hidden=true;installStatus.textContent="Safari is required for iPhone Home Screen installation.";}
+  else if(isAndroid){installSteps.innerHTML="<ol><li>Open the browser menu (three dots) in Chrome.</li><li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Confirm the installation.</li></ol><p>If you are inside another app, first open this page in Chrome.</p>";installAction.hidden=true;installStatus.textContent="Use Chrome browser menu to install MarketBrain.";}
+  else{installSteps.innerHTML="<ol><li>Open your browser menu.</li><li>Choose <strong>Install MarketBrain</strong> or <strong>Add to Home Screen</strong>, if available.</li></ol>";installAction.hidden=true;installStatus.textContent="Installation options depend on your browser.";}
+  if(typeof installDialog.showModal==="function")installDialog.showModal();else installDialog.setAttribute("open","");
+ }
+ installButton?.addEventListener("click",openInstallGuide);
+ document.getElementById("mb-install-close")?.addEventListener("click",()=>installDialog?.close());
+ installAction?.addEventListener("click",async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installAction.hidden=true;installStatus.textContent=choice?.outcome==="accepted"?"MarketBrain is being installed.":"You can install MarketBrain later from your browser menu.";});
+ window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installStatus)installStatus.textContent="MarketBrain has been installed on this device.";if(installAction)installAction.hidden=true;});
  const desk=document.getElementById("demoopen");window.__mbTradingCenterReady=false;window.__mbTradingCenterQueued=false;
  /* Cloud config: served from a long-lived cache, remembered in this browser, refreshed quietly in the background. */
  const CFG_KEY='mb_cloud_cfg_v1';let cfgP=null,sdkP=null;
@@ -3492,4 +3529,5 @@ ${mbMarketContext()}`;
   navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(error=>console.warn('MarketBrain app worker registration failed',error));
  }
 })();
-</script></body></html>
+</script><dialog id="mb-install-dialog" aria-labelledby="mb-install-title"><div class="mb-install-head"><h2 id="mb-install-title">Get MarketBrain</h2><button id="mb-install-close" type="button" aria-label="Close">×</button></div><p id="mb-install-intro">Add MarketBrain to your phone for a quicker, app-like experience and push notifications.</p><div id="mb-install-steps"></div><p id="mb-install-status" role="status" aria-live="polite"></p><button id="mb-install-action" class="mb-install-primary" type="button" hidden>Install MarketBrain</button></dialog>
+</body></html>
