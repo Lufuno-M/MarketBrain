@@ -1841,7 +1841,9 @@ function paintDataStatus(){
  const connected=cloud==='connected'||(!cloud&&local),queue=window.__mbTdQueue||{queued:0,active:false};
  const wait=queue.blockedUntil>Date.now()?Math.ceil((queue.blockedUntil-Date.now())/1000):0;
  const waiting=queue.queued||0;
- dataStatus.textContent=queue.active?'Twelve Data · loading'+(waiting?' · '+waiting+' waiting':''):wait?'Twelve Data · cooldown '+wait+'s':waiting?'Twelve Data · '+waiting+' waiting':connected?'Twelve Data · connected':cloud==='invalid_key'?'Twelve Data · key rejected':cloud==='rate_limited'?'Twelve Data · rate limited':'Connect Twelve Data';
+ const busy=!!queue.active||waiting>0||wait>0;
+ dataStatus.hidden=connected&&!busy;
+ dataStatus.textContent=queue.active?'Twelve Data · loading'+(waiting?' · '+waiting+' waiting':''):wait?'Twelve Data · cooldown '+wait+'s':waiting?'Twelve Data · '+waiting+' waiting':cloud==='invalid_key'?'Twelve Data · key rejected':cloud==='rate_limited'?'Twelve Data · rate limited':'Connect Twelve Data';
  dataStatus.classList.toggle('is-connected',connected);
  dataStatus.title=waiting||queue.active?'Market requests are processed one at a time to respect your Twelve Data request limit. '+waiting+' request(s) are waiting their turn.':'Manage Twelve Data in Account Center.';
 }
