@@ -1,4 +1,4 @@
-const CACHE="marketbrain-shell-v3";
+const CACHE="marketbrain-shell-v4";
 const SHELL=["/","/manifest.webmanifest","/icons/marketbrain.svg","/notifications.js","/vendor/supabase-js-2.102.0.js","/vendor/lightweight-charts-4.2.0.standalone.production.js"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.allSettled(SHELL.map(url=>cache.add(url)));await self.skipWaiting();})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
