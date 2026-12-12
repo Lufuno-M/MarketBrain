@@ -41,15 +41,25 @@
  modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))closePanel()});
  symbol.innerHTML=live.filter(m=>m.on!==false).map(m=>'<option value="'+esc(m.k)+'">'+esc(m.k+' · '+m.name)+'</option>').join('');
- form.addEventListener('submit',e=>{
+ form.addEventListener('submit',async e=>{
   e.preventDefault();const m=byKey(symbol.value),v=Number(target.value);
   if(!m||!Number.isFinite(v)||v<=0){status.textContent='Choose an instrument and enter a valid target price.';return}
-  alerts.unshift({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:m.k,direction:direction.value,target:v,lastPrice:null,fired:false,created:Date.now()});
-  saveAlerts();target.value='';render();status.textContent=m.src==='t'&&!TWELVE_KEY?'Price alert saved, but connect your Twelve Data key before this instrument can be monitored.':'Price alert saved in this browser. It will be checked while this page is open.';
+  const id=crypto.randomUUID(),source=({b:'binance',d:'deriv',t:'twelvedata'})[m.src];
+  const alert={id,k:m.k,sym:m.sym,source,direction:direction.value,target:v,lastPrice:null,fired:false,created:Date.now()};
+  alerts.unshift(alert);saveAlerts();target.value='';render();
+  const cloudTD=window.__mbProviderState?.twelvedata?.status==='connected';
+  status.textContent=m.src==='t'&&!TWELVE_KEY&&!cloudTD?'Price alert saved on this device. Connect Twelve Data to monitor it.':'Price alert saved on this device.';
+  if(window.__mbProviderInvoke){
+   try{const result=await window.__mbProviderInvoke({action:'price-alert-save',alert:{id,market_key:m.k,label:m.name,symbol:m.sym,source,direction:direction.value,target:v}});status.textContent=result.message||'Price alert saved for background monitoring.';}
+   catch(error){status.textContent='Saved on this device only. Sign in to enable background monitoring. '+(error.message||'');}
+  }
  });
- priceList.addEventListener('click',e=>{
+ priceList.addEventListener('click',async e=>{
   const b=e.target.closest('[data-remove-alert]');if(!b)return;
-  alerts=alerts.filter(a=>a.id!==b.dataset.removeAlert);saveAlerts();render();
+  const id=b.dataset.removeAlert;alerts=alerts.filter(a=>a.id!==id);saveAlerts();render();
+  if(window.__mbProviderInvoke&&/^[0-9a-f-]{36}$/i.test(id)){
+   try{await window.__mbProviderInvoke({action:'price-alert-remove',id});}catch(error){status.textContent='Removed locally; account sync could not be confirmed.';}
+  }
  });
  inboxList.addEventListener('click',e=>{
   const b=e.target.closest('[data-read-notice]');if(!b)return;
@@ -97,6 +107,11 @@
   }
   if(m.src==='d'){
    const r=await derivRequest({ticks:m.sym});const p=Number(r.tick&&r.tick.quote||r.data&&r.data.tick&&r.data.tick.quote);if(Number.isFinite(p))return p;throw Error('Deriv did not return a tick');
+  }
+  if(window.__mbProviderState?.twelvedata?.status==='connected'&&window.__mbProviderInvoke){
+   const result=await window.__mbProviderInvoke({action:'twelve-price',symbol:m.sym});
+   if(!result.ok||!Number.isFinite(Number(result.price)))throw Error(result.error||'Twelve Data price unavailable');
+   return Number(result.price);
   }
   if(!TWELVE_KEY)throw Error('Connect your Twelve Data key to monitor '+m.k);
   const r=await fetch('https://api.twelvedata.com/price?symbol='+encodeURIComponent(m.sym)+'&apikey='+encodeURIComponent(TWELVE_KEY),{cache:'no-store'});
