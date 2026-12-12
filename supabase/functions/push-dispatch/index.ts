@@ -168,13 +168,20 @@ async function runMarketSurges(admin: any) {
 }
 
 async function runCalendarAndNews(admin: any) {
-  const { data: subscriptions, error: subError } = await admin.from("mb_push_subscriptions").select("user_id");
+  const { data: subscriptions, error: subError } = await admin.from("mb_push_subscriptions").select("user_id,device_id");
   if (subError || !subscriptions?.length) return { calendarSent: 0, newsSent: 0 };
-  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id))];
-  const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
-    .select("user_id,calendar_enabled,news_enabled,surges_enabled").in("user_id", userIds);
+  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id).filter(Boolean))];
+  const deviceIds = [...new Set(subscriptions.map((row: any) => row.device_id).filter(Boolean))];
+  const { data: preferenceRows, error: prefError } = userIds.length
+    ? await admin.from("mb_push_preferences").select("user_id,calendar_enabled,news_enabled").in("user_id", userIds)
+    : { data: [], error: null };
   if (prefError) throw prefError;
   const prefs = new Map((preferenceRows || []).map((row: any) => [row.user_id, row]));
+  const { data: devicePrefs, error: devicePrefError } = deviceIds.length
+    ? await admin.from("mb_push_device_preferences").select("device_id,calendar_enabled,news_enabled").in("device_id", deviceIds)
+    : { data: [], error: null };
+  if (devicePrefError) throw devicePrefError;
+  const devicePreferenceMap = new Map((devicePrefs || []).map((row: any) => [row.device_id, row]));
   const now = Date.now();
   let calendarSent = 0, newsSent = 0;
 
@@ -190,15 +197,21 @@ async function runCalendarAndNews(admin: any) {
         if (!Number.isFinite(at) || mins <= 0 || mins > 30) continue;
         const base = [event.country,event.title,event.date].join("|");
         const lead = mins <= 5 ? 5 : 30;
+        const eventKey = "calendar:" + base + ":" + lead;
+        const payload = {
+          title: String(event.country) + " · " + String(event.title),
+          body: "High-impact economic release in about " + Math.max(1,Math.round(mins)) + " minutes.",
+          url: "/#news", tag: eventKey
+        };
         for (const userId of userIds) {
           if (prefs.get(userId)?.calendar_enabled === false) continue;
-          if (!await claimEvent(admin,userId,"calendar:"+base+":"+lead,"calendar")) continue;
-          calendarSent += await sendUserPush(admin,userId,{
-            title: String(event.country)+" · "+String(event.title),
-            body: lead === 5 ? "High-impact economic release is due in about "+Math.max(1,Math.round(mins))+" minutes."
-              : "High-impact economic release in about "+Math.max(1,Math.round(mins))+" minutes.",
-            url:"/#news",tag:"calendar:"+base+":"+lead
-          });
+          if (!await claimEvent(admin,userId,eventKey,"calendar")) continue;
+          calendarSent += await sendUserPush(admin,userId,payload);
+        }
+        for (const deviceId of deviceIds) {
+          if (devicePreferenceMap.get(deviceId)?.calendar_enabled === false) continue;
+          if (!await claimDeviceEvent(admin,deviceId,eventKey,"calendar")) continue;
+          calendarSent += await sendDevicePush(admin,deviceId,payload);
         }
       }
     }
@@ -214,24 +227,26 @@ async function runCalendarAndNews(admin: any) {
         .map((item: any) => ({...item,seenAt:parseGdeltDate(item.seendate)}))
         .filter((item: any) => Number.isFinite(item.seenAt) && now-item.seenAt >= 0 && now-item.seenAt <= 10*60000)
         .sort((a: any,b: any)=>b.seenAt-a.seenAt).slice(0,2);
-      for (const userId of userIds) {
-        if (prefs.get(userId)?.news_enabled === false) continue;
-        for (const article of articles) {
-          if (!await claimEvent(admin,userId,"news:"+String(article.url),"news")) continue;
-          newsSent += await sendUserPush(admin,userId,{
-            title:"Market news",
-            body:String(article.title).slice(0,170),
-            url:String(article.url),
-            tag:"news:"+String(article.url)
-          });
+      for (const article of articles) {
+        const eventKey = "news:" + String(article.url);
+        const payload = { title:"Market news", body:String(article.title).slice(0,170), url:String(article.url), tag:eventKey };
+        for (const userId of userIds) {
+          if (prefs.get(userId)?.news_enabled === false) continue;
+          if (!await claimEvent(admin,userId,eventKey,"news")) continue;
+          newsSent += await sendUserPush(admin,userId,payload);
+        }
+        for (const deviceId of deviceIds) {
+          if (devicePreferenceMap.get(deviceId)?.news_enabled === false) continue;
+          if (!await claimDeviceEvent(admin,deviceId,eventKey,"news")) continue;
+          newsSent += await sendDevicePush(admin,deviceId,payload);
         }
       }
     }
   } catch (error) { console.error("market news feed unavailable",String((error as Error)?.message||error).slice(0,120)); }
   await admin.from("mb_push_events").delete().lt("created_at",new Date(now-30*86400000).toISOString());
+  await admin.from("mb_push_device_events").delete().lt("created_at",new Date(now-30*86400000).toISOString());
   return { calendarSent, newsSent };
 }
-
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
   const url = Deno.env.get("SUPABASE_URL") || PROJECT_URL;
