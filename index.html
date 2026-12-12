@@ -1625,25 +1625,9 @@ async function callAI(_key,sys,msgs,onDelta){
    throw new Error('Connect OpenAI GPT in Account Center to enable replies.');
   }
   return await window.__mbProviderStream({action:'ai',provider:'openai',system:sys,messages:msgs},onDelta);
- }
- if(window.__mbProviderState?.[chosen]?.status==='connected'&&window.__mbProviderInvoke){
-  const result=await window.__mbProviderInvoke({action:'ai',provider:chosen,system:sys,messages:msgs});
-  if(!result.ok)throw new Error(result.error||'The AI provider could not answer.');
-  return result.text;
- }
- if(!key)throw new Error('Connect an AI provider in Account Center.');
- const gm=/^(AIza|AQ\.)/.test(key),H={'content-type':'application/json'};let r;
- if(gm)r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{...H,'x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(x=>({role:x.role==='user'?'user':'model',parts:[{text:x.text}]})),generationConfig:{maxOutputTokens:4096,temperature:.55}})});
- else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{...H,'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:1200,system:sys,messages:msgs.map(x=>({role:x.role,content:x.text}))})});
- const j=await r.json();
- if(!r.ok)throw(j.error&&(j.error.message||j.error))||'Request failed ('+r.status+')';
- const t=gm?(j.candidates?.[0]?.content?.parts||[]).map(b=>b.text||'').join('\n'):(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
- if(!t)throw 'The AI service returned no text. Check the key, model access, and limits.';return t;
 }
 
-
-// Deriv public market-data adapter (read-only; no visitor login required).
-/* ---- network layer ----
+/* ---- network layer/* ---- network layer ----
    One place for timeouts, retries, shared in-flight requests, short memory caching,
    Twelve Data credit pacing and a single shared Deriv socket. Nothing here changes what MarketBrain reads. */
 const NET=(()=>{
@@ -1932,7 +1916,7 @@ async function ask(m,q){
  const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
  if(!key&&!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
- try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7),(()=>{let streamed=false;return delta=>{if(!streamed){w.textContent='';streamed=true;}w.textContent+=delta;}})());m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
+ try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI('',sysFor(m,win),m.hist.slice(-7),(()=>{let streamed=false;return delta=>{if(!streamed){w.textContent='';streamed=true;}w.textContent+=delta;}})());m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
 }
 /* ---- marks: the crosshair, the magnet, and your own drawings, on one overlay ---- */
