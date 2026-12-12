@@ -8,6 +8,13 @@
 <link rel="dns-prefetch" href="//api.twelvedata.com">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#fff7fb">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MarketBrain">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="/icons/marketbrain.svg">
+<link rel="apple-touch-icon" href="/icons/marketbrain.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MarketBrain">
 <meta property="og:title" content="MarketBrain — Market Context, Without Signals">
@@ -1121,12 +1128,12 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="mb-install-app" type="button" hidden>Install app</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
 <section id="mb-provider-settings" class="mb-provider-settings" hidden aria-label="Provider connections">
  <div class="mb-provider-heading"><strong>Provider connections</strong><span>Keys are encrypted in your private account and used by MarketBrain's server.</span></div>
  <div id="mb-provider-statuses" class="mb-provider-statuses" aria-live="polite"></div>
  <label for="mb-provider-choice">Provider</label>
- <select id="mb-provider-choice"><option value="twelvedata">Twelve Data · Market data</option><option value="google">Google Gemini · AI and chart images</option><option value="anthropic">Anthropic · AI assistant</option></select>
+ <select id="mb-provider-choice"><option value="openai">OpenAI GPT · AI and chart images</option><option value="twelvedata">Twelve Data · Market data</option><option value="google">Google Gemini · AI and chart images</option><option value="anthropic">Anthropic · AI assistant</option></select>
  <label for="mb-provider-key">API key</label>
  <input id="mb-provider-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste provider key · never shown again">
  <div id="mb-td-rate-settings" class="mb-td-rate-settings">
@@ -1614,7 +1621,7 @@ THE USER'S JOURNAL NOTES on ${m.k} (their words, not facts):
 ${es}`;
 }
 async function callAI(key,sys,msgs){
- const chosen=localStorage.getItem('mb_ai_provider')||'google';
+ const chosen=localStorage.getItem('mb_ai_provider')||'openai';
  if(window.__mbProviderState?.[chosen]?.status==='connected'&&window.__mbProviderInvoke){
   const result=await window.__mbProviderInvoke({action:'ai',provider:chosen,system:sys,messages:msgs});
   if(!result.ok)throw new Error(result.error||'The AI provider could not answer.');
@@ -1916,9 +1923,9 @@ function say(m,who,text){const d=document.createElement('div');d.className='msg 
 async function ask(m,q){
  q=q.trim();if(!q||!m.res)return;
  say(m,'u',q);
- const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'google';
+ const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'openai';
  const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
- if(!key&&!cloudAI){say(m,'a','Connect Google Gemini or Anthropic in Account Center to enable typed questions. The quick questions work without an AI key.');return}
+ if(!key&&!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
  try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7));m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
@@ -2754,7 +2761,7 @@ ${mbMarketContext()}`;
   if(mbGreetingStarted)return;mbGreetingStarted=true;
   if(mbChat.length){mbChat.slice(-12).forEach(x=>mbBubble(x.role==='user'?'user':'assistant',x.text));}
   if(localStorage.getItem(MB_GREETING_KEY)===new Date().toISOString().slice(0,10))return;
-  const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'google';
+  const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'openai';
   const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
   if(!key&&!cloudAI){mbBubble('assistant',mbWelcome()+' Connect an AI provider in Account Center to enable live replies.');return}
   const pending=mbBubble('assistant','Getting the market conversation ready…');pending.classList.add('pending');
@@ -2764,9 +2771,9 @@ ${mbMarketContext()}`;
  const mbReadImage=f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(f)});
  const mbSend=async()=>{
   const q=input.value.trim();if(!q&&!mbImage)return;
-  const key=localStorage.getItem('mb_ai_key')||'',chosenAI=localStorage.getItem('mb_ai_provider')||'google';
+  const key=localStorage.getItem('mb_ai_key')||'',chosenAI=localStorage.getItem('mb_ai_provider')||'openai';
   const cloudAI=window.__mbProviderState?.[chosenAI]?.status==='connected';
-  if(!key&&!cloudAI){mbBubble('assistant','Connect Google Gemini or Anthropic in Account Center to enable replies.');return}
+  if(!key&&!cloudAI){mbBubble('assistant','Connect OpenAI GPT in Account Center to enable replies.');return}
   const imageData=mbImage,preview=imageData&&imageData.url;
   mbBubble('user',q||'Please read this chart screenshot.',preview);
   const userText=q+(imageData?'\n[The user attached a chart screenshot for visual analysis.]':'');
@@ -2776,7 +2783,11 @@ ${mbMarketContext()}`;
    let answer;
    if(imageData){
     const base64=imageData.url.split(',')[1],history=mbChat.slice(-12).map(x=>({role:x.role,text:x.text}));
-    if(window.__mbProviderState?.google?.status==='connected'&&window.__mbProviderInvoke){
+    if(window.__mbProviderState?.openai?.status==='connected'&&window.__mbProviderInvoke){
+     const result=await window.__mbProviderInvoke({action:'ai-image',provider:'openai',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}});
+     if(!result.ok)throw new Error(result.error||'GPT could not read the screenshot.');
+     answer=result.text;
+    }else if(window.__mbProviderState?.google?.status==='connected'&&window.__mbProviderInvoke){
      const result=await window.__mbProviderInvoke({action:'ai-image',provider:'google',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}});
      if(!result.ok)throw new Error(result.error||'Gemini could not read the screenshot.');
      answer=result.text;
@@ -3254,7 +3265,7 @@ ${mbMarketContext()}`;
   const tdRateSettings = $('mb-td-rate-settings');
   const tdRateInput = $('mb-td-rpm');
   const providerButtons = ['mb-provider-save','mb-provider-test','mb-provider-remove','mb-provider-import-legacy'].map(id => $(id)).filter(Boolean);
-  const providerNames = { twelvedata:'Twelve Data', google:'Google Gemini', anthropic:'Anthropic' };
+  const providerNames = { openai:'OpenAI GPT', twelvedata:'Twelve Data', google:'Google Gemini', anthropic:'Anthropic' };
   let providerBusy = false, providerLoadUser = null;
   function providerMessageText(text) { if (providerMessage) providerMessage.textContent = text; }
   function renderProviderStatuses(connections = []) {
@@ -3262,7 +3273,7 @@ ${mbMarketContext()}`;
     const state = Object.fromEntries(connections.map(row => [row.provider, row]));
     window.__mbProviderState = state;
     providerStatuses.replaceChildren();
-    for (const provider of ['twelvedata','google','anthropic']) {
+    for (const provider of ['openai','twelvedata','google','anthropic']) {
       const row = state[provider] || {};
       const status = row.status || 'disconnected';
       const labels = {connected:'Connected',saved:'Saved · test required',invalid_key:'Invalid key',rate_limited:'Rate limited',error:'Needs attention',disconnected:'Disconnected'};
@@ -3271,9 +3282,8 @@ ${mbMarketContext()}`;
       item.append(name,value); providerStatuses.append(item);
     }
     const aiChoice = localStorage.getItem('mb_ai_provider');
-    if ((!aiChoice || state[aiChoice]?.status !== 'connected') && ['google','anthropic'].some(p => state[p]?.status === 'connected')) {
-      localStorage.setItem('mb_ai_provider', ['google','anthropic'].find(p => state[p]?.status === 'connected'));
-    }
+    if (state.openai?.status === 'connected') localStorage.setItem('mb_ai_provider','openai');
+    else if (!aiChoice) localStorage.setItem('mb_ai_provider','openai');
     const legacy = !!(localStorage.getItem('mb_td_key') || localStorage.getItem('mb_ai_key'));
     const legacyBox = $('mb-provider-legacy'); if (legacyBox) legacyBox.hidden = !legacy;
     window.dispatchEvent(new CustomEvent('mb-provider-state', { detail: state }));
@@ -3317,7 +3327,7 @@ ${mbMarketContext()}`;
       if (action === 'save') {
         const key = providerKey.value.trim();
         if (!key) { providerMessageText('Paste the provider key first.'); return; }
-        if (provider === 'google' || provider === 'anthropic') localStorage.setItem('mb_ai_provider', provider);
+        if (['openai','google','anthropic'].includes(provider)) localStorage.setItem('mb_ai_provider', provider);
         providerMessageText('Saving securely and testing the provider…');
         const result = await providerAction({ action:'save', provider, key });
         providerKey.value = '';
@@ -3343,7 +3353,7 @@ ${mbMarketContext()}`;
   $('mb-provider-test')?.addEventListener('click', () => runProviderAction('test'));
   $('mb-provider-remove')?.addEventListener('click', () => runProviderAction('remove'));
   $('mb-provider-choice')?.addEventListener('change', () => {
-    if (['google','anthropic'].includes(providerChoice.value)) localStorage.setItem('mb_ai_provider', providerChoice.value);
+    if (['openai','google','anthropic'].includes(providerChoice.value)) localStorage.setItem('mb_ai_provider', providerChoice.value);
     if (tdRateSettings) tdRateSettings.hidden = providerChoice.value !== 'twelvedata';
   });
   if (tdRateInput) tdRateInput.value = String(Math.max(1,Math.min(120,+localStorage.getItem('mb_td_rpm')||8)));
@@ -3358,7 +3368,7 @@ ${mbMarketContext()}`;
     if (providerBusy) return;
     const pending = [];
     const td = localStorage.getItem('mb_td_key'); if (td) pending.push(['twelvedata',td,'mb_td_key']);
-    const ai = localStorage.getItem('mb_ai_key'); if (ai) pending.push([/^(sk-ant-|sk-ant_)/.test(ai)?'anthropic':'google',ai,'mb_ai_key']);
+    const ai = localStorage.getItem('mb_ai_key'); if (ai) pending.push([/^sk-ant[-_]/.test(ai)?'anthropic':/^(AIza|AQ\.)/.test(ai)?'google':'openai',ai,'mb_ai_key']);
     if (!pending.length) { providerMessageText('No older browser keys were found.'); return; }
     if (!window.confirm('Move the existing browser keys into this signed-in account? They will be encrypted and removed from this browser after transfer.')) return;
     providerBusy = true; providerButtons.forEach(b => b.disabled = true);
@@ -3468,4 +3478,24 @@ ${mbMarketContext()}`;
 </script>
 
 <script src="/notifications.js"></script>
-</body></html>
+<script>
+(()=> {
+ const installButton=document.getElementById('mb-install-app');
+ let installPrompt=null;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(installButton&&!standalone()){
+  installButton.hidden=false;
+  addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.textContent='Install app';});
+  installButton.addEventListener('click',async()=>{
+   if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;return;}
+   if(isiOS){alert('To install MarketBrain: tap Share in Safari, then choose Add to Home Screen. Open MarketBrain from its new Home Screen icon to enable background push notifications.');return;}
+   installButton.textContent='Use your browser menu to install MarketBrain';
+  });
+  addEventListener('appinstalled',()=>{installButton.hidden=true;});
+ }
+ if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(error=>console.warn('MarketBrain app worker registration failed',error));
+ }
+})();
+</script></body></html>
