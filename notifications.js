@@ -104,6 +104,7 @@
   if(!prefs.calendar||calendarBusy)return;calendarBusy=true;
   try{
    let cached=read('mb_ff3',null),data=cached&&Date.now()-cached.t<18e5?cached.d:null;
+   if(!data&&window.__mbEcon){try{data=await window.__mbEcon()}catch(e){}}
    if(!data){const r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{cache:'no-store'});if(!r.ok)throw Error('Calendar feed unavailable');data=await r.json();if(!Array.isArray(data))throw Error('Calendar returned an unexpected response');write('mb_ff3',{t:Date.now(),d:data})}
    calendarData=data;const now=Date.now();
    for(const x of data){
