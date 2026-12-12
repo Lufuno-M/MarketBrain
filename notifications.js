@@ -31,7 +31,7 @@
   if(inbox.some(x=>x.id===id))return;
   const item={id,title,body,at:Date.now(),read:false,url:url||''};
   inbox.unshift(item);inbox=inbox.slice(0,50);saveInbox();render();
-  if('Notification'in window&&Notification.permission==='granted'){
+  if('Notification'in window&&Notification.permission==='granted'&&!window.__mbPushRegistered){
    try{const n=new Notification(title,{body,tag:id,icon:'/favicon.ico'});n.onclick=()=>{window.focus();if(url)window.open(url,'_blank','noopener');n.close()}}catch(e){}
   }
  }
@@ -65,8 +65,14 @@
   const b=e.target.closest('[data-read-notice]');if(!b)return;
   const item=inbox.find(x=>x.id===b.dataset.readNotice);if(item)item.read=true;saveInbox();render();
  });
- $('#mb-calendar-toggle').addEventListener('change',e=>{prefs.calendar=e.target.checked;savePrefs()});
- $('#mb-news-toggle').addEventListener('change',e=>{prefs.news=e.target.checked;savePrefs()});
+ $('#mb-calendar-toggle').addEventListener('change',e=>{
+  prefs.calendar=e.target.checked;savePrefs();
+  if(window.__mbProviderInvoke)window.__mbProviderInvoke({action:'push-preferences',preferences:prefs}).catch(()=>{});
+ });
+ $('#mb-news-toggle').addEventListener('change',e=>{
+  prefs.news=e.target.checked;savePrefs();
+  if(window.__mbProviderInvoke)window.__mbProviderInvoke({action:'push-preferences',preferences:prefs}).catch(()=>{});
+ });
  const PUSH_VAPID_PUBLIC_KEY='BNpl3hAKzi2_yZevO6C4o2Qxid-4oxx4bHPGXFoLLgiVRwiMq4R0jYFvhVdzAfrZZlpnGPBfswqdPu49OfsTtck';
  function pushKeyBytes(value){
   const pad='='.repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
@@ -87,6 +93,8 @@
    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC_KEY)});
    if(!window.__mbProviderInvoke)throw new Error('Sign in to your MarketBrain account before registering this device.');
    const saved=await window.__mbProviderInvoke({action:'push-subscribe',subscription:subscription.toJSON()});
+   await window.__mbProviderInvoke({action:'push-preferences',preferences:prefs});
+   window.__mbPushRegistered=true;
    status.textContent=saved.message||'Background push is enabled for this device.';
    $('#mb-alert-permission').textContent='Push enabled on this device';
   }catch(e){status.textContent='Could not enable background push: '+(e.message||String(e))}
@@ -176,6 +184,7 @@
   await checkPrices();
  }
  render();
+ if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{window.__mbPushRegistered=!!sub;}).catch(()=>{});
  const supported='Notification'in window;
  if(!supported)$('#mb-alert-permission').textContent='Browser notifications unavailable';
  else if(Notification.permission==='granted')$('#mb-alert-permission').textContent='Browser notifications enabled';
@@ -185,5 +194,5 @@
  setInterval(checkCalendar,5*60000);
  setInterval(checkNews,10*60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkPrices();checkCalendar();checkNews()}});
- status.textContent='In-app alerts run while MarketBrain is open. Background push can deliver server-sent updates after this device is registered; scheduled market monitoring is being connected separately.';
+ status.textContent='Price alerts, high-impact calendar events and market news are checked by the server every minute for signed-in devices with push enabled.';
 })();
