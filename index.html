@@ -1620,8 +1620,11 @@ ${ev}
 THE USER'S JOURNAL NOTES on ${m.k} (their words, not facts):
 ${es}`;
 }
-async function callAI(key,sys,msgs){
+async function callAI(key,sys,msgs,onDelta){
  const chosen=localStorage.getItem('mb_ai_provider')||'openai';
+ if(chosen==='openai'&&window.__mbProviderState?.openai?.status==='connected'&&window.__mbProviderStream){
+  return await window.__mbProviderStream({action:'ai',provider:'openai',system:sys,messages:msgs},onDelta);
+ }
  if(window.__mbProviderState?.[chosen]?.status==='connected'&&window.__mbProviderInvoke){
   const result=await window.__mbProviderInvoke({action:'ai',provider:chosen,system:sys,messages:msgs});
   if(!result.ok)throw new Error(result.error||'The AI provider could not answer.');
@@ -1927,7 +1930,7 @@ async function ask(m,q){
  const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
  if(!key&&!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
- try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7));m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
+ try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7),delta=>{w.textContent=delta});m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
 }
 /* ---- marks: the crosshair, the magnet, and your own drawings, on one overlay ---- */
@@ -2799,7 +2802,7 @@ ${mbMarketContext()}`;
      const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Gemini request failed ('+response.status+').');
      answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n');if(!answer)throw new Error('Gemini returned no readable answer.');
     }
-   }else answer=await callAI(key,mbSystem(),mbChat.slice(-12).map(x=>({role:x.role,text:x.text})));
+   }else answer=await callAI(key,mbSystem(),mbChat.slice(-12).map(x=>({role:x.role,text:x.text})),delta=>{pending.textContent+=delta;pending.classList.remove('pending')});
    pending.textContent=answer;pending.classList.remove('pending');mbChat.push({role:'assistant',text:answer});mbSave();
   }catch(e){pending.textContent='I could not complete that reply. '+(e.message||String(e));pending.classList.remove('pending');}
  };
@@ -3307,6 +3310,42 @@ ${mbMarketContext()}`;
     return data;
   }
   window.__mbProviderInvoke = providerAction;
+  window.__mbProviderStream = async function(payload, onDelta) {
+    const client = await ensureClient();
+    const { data: sessionData } = await client.auth.getSession();
+    const session = sessionData?.session;
+    if (!session?.access_token) throw new Error('Sign in to use your connected OpenAI account.');
+    const config = await window.__mbCloudConfig();
+    const response = await fetch(config.url.replace(/\\/+$/,'') + '/functions/v1/provider-gateway', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':config.publishableKey,'Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({...payload,stream:true})
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(()=>({}));
+      throw new Error(error.error || 'The AI request failed ('+response.status+').');
+    }
+    if (!response.body) throw new Error('The AI stream was not available.');
+    const reader=response.body.getReader(),decoder=new TextDecoder();
+    let buffer='',full='';
+    const consume=block=>{
+      const dataLine=block.split(/\\r?\\n/).find(line=>line.startsWith('data:'));
+      if(!dataLine)return;
+      const raw=dataLine.slice(5).trim();if(!raw||raw==='[DONE]')return;
+      let event;try{event=JSON.parse(raw)}catch(_){return}
+      if(event.type==='response.output_text.delta'&&typeof event.delta==='string'){full+=event.delta;if(onDelta)onDelta(event.delta);}
+      if(event.type==='error'||event.type==='response.failed')throw new Error(event.message||event.error?.message||'OpenAI could not complete the response.');
+    };
+    while(true){
+      const {value,done}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const blocks=buffer.split(/\\r?\\n\\r?\\n/);buffer=blocks.pop()||'';
+      for(const block of blocks)consume(block);
+    }
+    if(buffer.trim())consume(buffer);
+    if(!full)throw new Error('OpenAI returned an empty response.');
+    return full;
+  };
   async function refreshProviderConnections(force = false) {
     if (!session || !session.user || (!force && providerLoadUser === session.user.id)) return;
     providerLoadUser = session.user.id;
