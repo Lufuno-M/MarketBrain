@@ -4,6 +4,8 @@
 <title>MarketBrain — Market Context, Without Signals</title>
 <meta name="description" content="MarketBrain helps traders catch up on forex, indices and crypto markets. Understand what changed, what stayed unresolved, and what matters next — without predictions or trade signals.">
 <link rel="canonical" href="https://marketbrain.co.za/">
+<link rel="preconnect" href="https://api.binance.com" crossorigin>
+<link rel="dns-prefetch" href="//api.twelvedata.com">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#fff7fb">
 <meta property="og:type" content="website">
@@ -1055,16 +1057,27 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Loading account…</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin" disabled>Loading account…</button><button type="submit" data-cloud-action="signup" disabled>Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account</strong><span id="mb-cloud-status">Private cloud sync · not connected</span></div><button id="mb-cloud-open" type="button" aria-expanded="false" aria-controls="mb-cloud-panel">Account <span aria-hidden="true">⌄</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
 <script>
-/* Queue early Trading Center clicks until its workspace is ready. */
+/* Account button and Trading Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
 (()=>{
  const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");
  if(button&&panel)button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
  const desk=document.getElementById("demoopen");window.__mbTradingCenterReady=false;window.__mbTradingCenterQueued=false;
- /* Start cloud dependencies while the rest of the page is still parsing. */
- window.__mbCloudConfigPromise=fetch('/api/config',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Cloud configuration is not available yet.');return response.json()}).catch(error=>({__error:error}));
- window.__mbSupabaseModulePromise=import('https://esm.sh/@supabase/supabase-js@2.102.0').catch(error=>({__error:error}));
+ /* Cloud config: served from a long-lived cache, remembered in this browser, refreshed quietly in the background. */
+ const CFG_KEY='mb_cloud_cfg_v1';let cfgP=null,sdkP=null;
+ window.__mbCloudConfig=()=>cfgP||(cfgP=(()=>{
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(CFG_KEY))}catch(e){}
+  const net=fetch('/api/config').then(r=>{if(!r.ok)throw new Error('Cloud configuration is not available yet.');return r.json()}).then(c=>{
+   if(!c||!c.url||!c.publishableKey)throw new Error('Cloud configuration is incomplete.');
+   try{localStorage.setItem(CFG_KEY,JSON.stringify({url:c.url,publishableKey:c.publishableKey}))}catch(e){}return c});
+  if(cached&&cached.url&&cached.publishableKey){net.catch(()=>{});return Promise.resolve(cached)}
+  return net.catch(e=>{cfgP=null;throw e});
+ })());
+ /* The sign-in library is part of this site (same origin, cached for a year) and is fetched on demand, never on the way to first paint. */
+ window.__mbCloudSdk=()=>sdkP||(sdkP=import('/vendor/supabase-js-2.102.0.js').catch(e=>{sdkP=null;throw e}));
+ window.__mbStoredSession=(()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));return v&&v.user?{email:v.user.email||''}:{email:''}}}}catch(e){}return null})();
+ window.__mbAuthReturn=/[#?&](access_token|refresh_token|code|error_code)=/.test(location.hash+location.search);
  if(desk)desk.addEventListener("click",event=>{if(window.__mbTradingCenterReady)return;event.preventDefault();event.stopImmediatePropagation();window.__mbTradingCenterQueued=true;desk.disabled=true;desk.setAttribute("aria-busy","true");desk.textContent="Preparing Trading Center…";desk.setAttribute("aria-label","Trading Center is loading");},true);
 })();
 </script>
@@ -1076,7 +1089,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. Provider API keys stay in this browser.</p></div></details><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
 <div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
 <div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form" novalidate><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status" aria-live="polite">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
 <script>
 /* Rotate the short line beneath the wordmark on every page load. Avoid repeating the last line on consecutive refreshes. */
 (function(){
@@ -1349,6 +1362,8 @@ function setSentence(m,s){
 }
 // Re-deal every card's sentence together so no two cards share an opener or body.
 function refreshSentences(){const used=freshUsed();for(const x of live){if(x.res)setSentence(x,build(x,used))}}
+let sentenceTimer=0;
+function scheduleSentences(){if(sentenceTimer)return;sentenceTimer=setTimeout(()=>{sentenceTimer=0;refreshSentences()},150)}
 
 function gapStateLabel(r){
  const n=r.near;if(!n)return 'No open gap was detected in the loaded candles.';
@@ -1523,27 +1538,85 @@ async function callAI(key,sys,msgs){
 
 
 // Deriv public market-data adapter (read-only; no visitor login required).
-const DERIV_PUBLIC_WS='wss://api.derivws.com/trading/v1/options/ws/public';
-let derivSymbolsPromise=null,derivRequestId=0,derivActive=0,derivWaiting=[];
-function derivRequest(payload){
- return new Promise((resolve,reject)=>{
-  const start=()=>{
-   derivActive++;let ws,done=false;const req=++derivRequestId;
-   const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);try{ws&&ws.close()}catch(_){}derivActive=Math.max(0,derivActive-1);const next=derivWaiting.shift();if(next)next();err?reject(err):resolve(value)};
-   const timer=setTimeout(()=>finish(new Error('Deriv market-data request timed out.')),12000);
-   try{ws=new WebSocket(DERIV_PUBLIC_WS)}catch(e){finish(e);return}
-   ws.onopen=()=>{try{ws.send(JSON.stringify({...payload,req_id:req}))}catch(e){finish(e)}};
-   ws.onmessage=e=>{let data;try{data=JSON.parse(e.data)}catch(_){return}
-    if(data.req_id!==req&&data.echo_req?.req_id!==req)return;
-    if(data.error)finish(new Error(data.error.message||'Deriv rejected the market-data request.'));
-    else finish(null,data);
-   };
-   ws.onerror=()=>finish(new Error('Could not connect to Deriv market data.'));
-   ws.onclose=()=>{if(!done)finish(new Error('Deriv closed the market-data connection.'))};
-  };
-  if(derivActive<4)start();else derivWaiting.push(start);
- });
-}
+/* ---- network layer ----
+   One place for timeouts, retries, shared in-flight requests, short memory caching,
+   Twelve Data credit pacing and a single shared Deriv socket. Nothing here changes what MarketBrain reads. */
+const NET=(()=>{
+ const inflight=new Map(),mem=new Map(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function fetchJSON(url,{timeout=10000,retries=1}={}){
+  let last;
+  for(let a=0;a<=retries;a++){
+   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),timeout);
+   try{const r=await fetch(url,{signal:ac.signal});clearTimeout(t);if(r.status>=500&&a<retries){last=new Error('HTTP '+r.status);await sleep(350*(a+1));continue}return r}
+   catch(e){clearTimeout(t);last=e;if(a<retries){await sleep(350*(a+1));continue}throw last}
+  }
+  throw last;
+ }
+ /* Callers asking for the same thing at the same moment share one request; results can be held briefly. */
+ function shared(key,ttl,run){
+  const hit=mem.get(key);if(ttl>0&&hit&&Date.now()-hit.at<ttl)return Promise.resolve(hit.v);
+  if(inflight.has(key))return inflight.get(key);
+  const p=run().then(v=>{if(ttl>0)mem.set(key,{at:Date.now(),v});return v}).finally(()=>inflight.delete(key));
+  inflight.set(key,p);return p;
+ }
+ /* Twelve Data's free plan allows about 8 credits a minute. Requests wait their turn instead of failing in a burst. */
+ const TD_RPM=Math.max(1,+localStorage.getItem('mb_td_rpm')||8),tdStamps=[],tdQ=[];let tdTimer=null,tdBlockedUntil=0,tdSeq=0;
+ function tdPump(){
+  if(tdTimer||!tdQ.length)return;
+  const now=Date.now();while(tdStamps.length&&now-tdStamps[0]>61000)tdStamps.shift();
+  const wait=Math.max(tdBlockedUntil-now,tdStamps.length>=TD_RPM?61000-(now-tdStamps[0]):0);
+  if(wait>0){tdTimer=setTimeout(()=>{tdTimer=null;tdPump()},wait+40);return}
+  tdQ.sort((a,b)=>a.pri-b.pri||a.seq-b.seq);
+  const job=tdQ.shift();tdStamps.push(Date.now());
+  job.run().then(job.resolve,job.reject);
+  tdPump();
+ }
+ const tdLimited=j=>!!j&&(j.code===429||/run out of API credits|rate limit|too many requests/i.test(String(j.message||'')));
+ /* pri: 0 = the person is looking at it, 5 = background scan. One automatic retry if the plan says "slow down". */
+ function td(url,pri=5){
+  const attempt=n=>new Promise((resolve,reject)=>{
+   tdQ.push({pri,seq:++tdSeq,resolve,reject,run:async()=>{
+    const r=await fetchJSON(url,{timeout:15000,retries:0}),j=await r.json().catch(()=>({}));
+    if(tdLimited(j)||r.status===429){tdBlockedUntil=Date.now()+62000;if(n<1)return attempt(n+1);throw 'ratelimit'}
+    return j}});
+   tdPump();
+  });
+  return attempt(0);
+ }
+ /* Deriv: one socket, many requests. The old code opened and closed a new socket per request. */
+ const DERIV_WS='wss://api.derivws.com/trading/v1/options/ws/public',pending=new Map();
+ let ws=null,wsOpening=null,wsId=0,idleT=null;
+ function derivOpen(){
+  if(ws&&ws.readyState===1)return Promise.resolve(ws);
+  if(wsOpening)return wsOpening;
+  wsOpening=new Promise((resolve,reject)=>{
+   let s,timer;
+   const fail=err=>{clearTimeout(timer);if(ws===s)ws=null;wsOpening=null;for(const p of pending.values()){clearTimeout(p.timer);p.reject(err)}pending.clear();reject(err)};
+   try{s=new WebSocket(DERIV_WS)}catch(e){return fail(e)}
+   timer=setTimeout(()=>{try{s.close()}catch(_){}fail(new Error('Could not connect to Deriv market data.'))},10000);
+   s.onopen=()=>{clearTimeout(timer);ws=s;wsOpening=null;resolve(s)};
+   s.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
+    const id=d.req_id!=null?d.req_id:d.echo_req&&d.echo_req.req_id,p=pending.get(id);if(!p)return;
+    pending.delete(id);clearTimeout(p.timer);
+    d.error?p.reject(new Error(d.error.message||'Deriv rejected the market-data request.')):p.resolve(d)};
+   s.onerror=()=>{};
+   s.onclose=()=>fail(new Error('Deriv closed the market-data connection.'));
+  });
+  return wsOpening;
+ }
+ async function deriv(payload){
+  const s=await derivOpen();
+  return new Promise((resolve,reject)=>{
+   const id=++wsId,timer=setTimeout(()=>{pending.delete(id);reject(new Error('Deriv market-data request timed out.'))},12000);
+   pending.set(id,{resolve,reject,timer});
+   try{s.send(JSON.stringify({...payload,req_id:id}))}catch(e){pending.delete(id);clearTimeout(timer);reject(e)}
+   clearTimeout(idleT);idleT=setTimeout(()=>{if(!pending.size&&ws){try{ws.close()}catch(_){}}},90000);
+  });
+ }
+ return{fetchJSON,shared,td,deriv};
+})();
+function derivRequest(payload){return NET.deriv(payload)}
+let derivSymbolsPromise=null;
 async function getDerivSymbols(){
  if(!derivSymbolsPromise)derivSymbolsPromise=derivRequest({active_symbols:'brief'}).then(r=>{
   const rows=r.active_symbols||r.data?.active_symbols;
@@ -1552,45 +1625,60 @@ async function getDerivSymbols(){
  }).catch(e=>{derivSymbolsPromise=null;throw e});
  return derivSymbolsPromise;
 }
-async function getDerivCandles(m,tf){
- const symbols=await getDerivSymbols();
- if(!symbols.some(x=>x.symbol===m.sym))throw 'unsupported';
- const granularity=tf===1440?86400:tf*60;
- const r=await derivRequest({ticks_history:m.sym,end:'latest',count:tf===1440?365:300,style:'candles',granularity});
- const rows=r.candles||r.data?.candles;
- if(!Array.isArray(rows)||!rows.length)throw 'feed';
- return rows.map(x=>({t:Number(x.epoch||x.open_time)*1000,o:+x.open,h:+x.high,l:+x.low,c:+x.close}))
-  .filter(x=>Number.isFinite(x.t)&&[x.o,x.h,x.l,x.c].every(Number.isFinite));
+/* how long a candle request may be reused, so opening, switching and refreshing do not repeat identical calls */
+const CANDLE_TTL={1:10e3,5:20e3,15:40e3,30:60e3,60:90e3,1440:3e5};
+async function getDerivCandles(m,tf,opts){
+ return NET.shared('d:'+m.sym+':'+tf,opts&&opts.fresh?0:(CANDLE_TTL[tf]||4e4),async()=>{
+  const symbols=await getDerivSymbols();
+  if(!symbols.some(x=>x.symbol===m.sym))throw 'unsupported';
+  const granularity=tf===1440?86400:tf*60;
+  const r=await derivRequest({ticks_history:m.sym,end:'latest',count:tf===1440?365:300,style:'candles',granularity});
+  const rows=r.candles||r.data?.candles;
+  if(!Array.isArray(rows)||!rows.length)throw 'feed';
+  return rows.map(x=>({t:Number(x.epoch||x.open_time)*1000,o:+x.open,h:+x.high,l:+x.low,c:+x.close}))
+   .filter(x=>Number.isFinite(x.t)&&[x.o,x.h,x.l,x.c].every(Number.isFinite));
+ });
 }
-
-async function getDaily(m){
+/* priority: the market the person has open is served before background scans */
+const tdPri=m=>m&&m.el&&m.el.classList.contains('open')?0:5;
+async function tdSeries(m,params,pri){
+ const j=await NET.td(`https://api.twelvedata.com/time_series?${params}&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`,pri);
+ if(!j.values){if(/symbol|not found|not supported/i.test(String(j.message||'')))throw 'unsupported';throw 'feed'}
+ return j.values;
+}
+async function getDaily(m,opts){
  const ck='mb_d_'+m.k,c=store.get(ck,null),today=new Date().toISOString().slice(0,10);
- if(c&&(m.src==='t'?c.day===today:Date.now()-c.at<18e5))return c.d;
+ if(c&&!(opts&&opts.fresh)&&(m.src==='t'?c.day===today:Date.now()-c.at<18e5))return c.d;
  try{
   let d;
-  if(m.src==='b'){const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${m.sym}&interval=1d&limit=365`);if(!r.ok)throw 0;d=(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));}else if(m.src==='d'){d=await getDerivCandles(m,1440);}
-  else{if(!TWELVE_KEY)throw 'nokey';const j=await(await fetch(`https://api.twelvedata.com/time_series?interval=1day&outputsize=365&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`)).json();if(!j.values){if(/symbol|not found|not supported/i.test(String(j.message||'')))throw 'unsupported';throw 0;}
-   d=j.values.map(x=>({t:Date.parse(x.datetime.slice(0,10)+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).reverse();}
+  if(m.src==='b'){d=await NET.shared('b:'+m.sym+':1440',CANDLE_TTL[1440],async()=>{const r=await NET.fetchJSON(`https://api.binance.com/api/v3/klines?symbol=${m.sym}&interval=1d&limit=365`);if(!r.ok)throw 0;return(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}))})}
+  else if(m.src==='d'){d=await getDerivCandles(m,1440,opts)}
+  else{if(!TWELVE_KEY)throw 'nokey';const v=await tdSeries(m,'interval=1day&outputsize=365',tdPri(m));
+   d=v.map(x=>({t:Date.parse(x.datetime.slice(0,10)+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).reverse()}
   store.set(ck,{day:today,at:Date.now(),d});return d;
  }catch(e){if(c)return c.d;throw e}
 }
-async function getCandles(m,tf){
- if(tf===1440)return getDaily(m);
+async function getCandles(m,tf,opts){
+ if(tf===1440)return getDaily(m,opts);
  const T=TFS.find(t=>t[1]===tf);
- if(m.src==='d')return getDerivCandles(m,tf);
- if(m.src==='b'){
-  const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${m.sym}&interval=${T[2]}&limit=300`);
-  if(!r.ok)throw'feed';return(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
- }
- const ck='mb_'+m.k+tf;
- try{const c=JSON.parse(localStorage.getItem(ck));if(c&&Date.now()-c.at<9e5)return c.d}catch(e){}
+ if(m.src==='d')return getDerivCandles(m,tf,opts);
+ if(m.src==='b')return NET.shared('b:'+m.sym+':'+T[2],opts&&opts.fresh?0:CANDLE_TTL[tf]||4e4,async()=>{
+  const r=await NET.fetchJSON(`https://api.binance.com/api/v3/klines?symbol=${m.sym}&interval=${T[2]}&limit=300`);
+  if(!r.ok)throw 'feed';return(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
+ });
+ const ck='mb_'+m.k+tf;let stale=null;
+ try{const c=JSON.parse(localStorage.getItem(ck));if(c&&c.d){stale=c;if(!(opts&&opts.fresh)&&Date.now()-c.at<9e5)return c.d}}catch(e){}
  if(!TWELVE_KEY)throw'nokey';
- const j=await(await fetch(`https://api.twelvedata.com/time_series?interval=${T[3]}&outputsize=300&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`)).json();
- if(!j.values){if(/symbol|not found|not supported/i.test(String(j.message||'')))throw 'unsupported';throw'feed';}
- const d=j.values.map(x=>({t:Date.parse(x.datetime.replace(' ','T')+'Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).reverse();
- try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),d}))}catch(e){}
- return d;
+ return NET.shared('t:'+m.sym+':'+tf,0,async()=>{
+  try{
+   const v=await tdSeries(m,`interval=${T[3]}&outputsize=300`,tdPri(m));
+   const d=v.map(x=>({t:Date.parse(x.datetime.replace(' ','T')+'Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).reverse();
+   try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),d}))}catch(e){}
+   return d;
+  }catch(e){if(stale&&e!=='unsupported')return stale.d;throw e}
+ });
 }
+
 
 /* ---- which timeframe has the most going on ----
    Each timeframe is judged against its own usual candle size, so the 1m does not win for ticking constantly.
@@ -1896,13 +1984,17 @@ const MB=(()=>{
  });
  addEventListener('keyup',e=>{if(e.key==='Alt')live.forEach(x=>{if(x.dr){x.dr.free=false;x.dr.dirty=true}})});
  // the overlay follows the chart: redraw whenever the scale, the pan, the size or the data moves
- (function loop(){
-  for(const m of live){const d=m.dr;if(!d||!m.chart||!m.c||!m.c.length||!m.el.classList.contains('open'))continue;
+ let looping=false;
+ function loop(){
+  let any=false;
+  for(const m of live){const d=m.dr;if(!d||!m.chart||!m.c||!m.c.length||!m.el.classList.contains('open'))continue;any=true;
    const vr=m.chart.timeScale().getVisibleLogicalRange(),ref=m.c[m.c.length-1];
    const sig=[d.el.clientWidth,d.el.clientHeight,vr&&vr.from.toFixed(3),vr&&vr.to.toFixed(3),m.sr.priceToCoordinate(ref.c),m.sr.priceToCoordinate(ref.c*1.01),m.c.length,ref.t,m.tf,m.chart.priceScale('right').width()].join('|');
    if(d.dirty||sig!==d.sig){d.sig=sig;d.dirty=false;render(m)}}
-  requestAnimationFrame(loop)})();
- return{attach,fibLevels,fibLabel,fibMeaning,touch:m=>{if(m.dr){m.dr.pend=null;m.dr.ghost=null;m.dr.dirty=true}}};
+  if(any&&!document.hidden)requestAnimationFrame(loop);else looping=false}
+ const wake=()=>{if(!looping){looping=true;requestAnimationFrame(loop)}};
+ document.addEventListener('visibilitychange',wake);
+ return{attach:m=>{attach(m);wake()},wake,fibLevels,fibLabel,fibMeaning,touch:m=>{if(m.dr){m.dr.pend=null;m.dr.ghost=null;m.dr.dirty=true}}};
 })();
 
 function draw(m){
@@ -1923,7 +2015,7 @@ function jrender(m,updateMarkers=true){
 function paint(m){
  const el=m.el,mo=m.res.mo,mv=mo.k!=='still';
  // every card's sentence is dealt together, so no two cards say the same thing
- refreshSentences();
+ m.el.classList.contains('open')?refreshSentences():scheduleSentences();
  el.classList.toggle('up',mv&&mo.up);el.classList.toggle('dn',mv&&!mo.up);el.classList.toggle('strong',mo.k==='strong');
  ensureSeen(m,m.tf,m.res);chips(m);setScope(m);ctx(m);
 
@@ -1932,25 +2024,45 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Add your Twelve Data key using the Data key button in the header.':m.src==='t'?'No data came back for this market. Check the key, or this market may need a paid Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Add your Twelve Data key using the Data key button in the header.':e==='ratelimit'?'Twelve Data is catching its breath (the free plan allows about 8 requests a minute). This market will load when you open it again.':m.src==='t'?'No data came back for this market. Check the key, or this market may need a paid Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data to load this market.</a>';}
 }
 let chartLibraryPromise=null;
+const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
+function loadScript(src){return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.async=true;el.onload=()=>window.LightweightCharts?resolve():reject(new Error('Chart library did not initialise'));el.onerror=()=>{el.remove();reject(new Error('Chart library could not be loaded'))};document.head.appendChild(el)})}
 function ensureChartLibrary(){
  if(window.LightweightCharts)return Promise.resolve();
  if(chartLibraryPromise)return chartLibraryPromise;
- chartLibraryPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';script.async=true;
-  script.onload=()=>window.LightweightCharts?resolve():reject(new Error('Chart library did not initialise'));
-  script.onerror=()=>{chartLibraryPromise=null;reject(new Error('Chart library could not be loaded'))};
-  document.head.appendChild(script);
- });
+ chartLibraryPromise=CHART_LIB_URLS.reduce((p,u)=>p.catch(()=>loadScript(u)),Promise.reject()).catch(e=>{chartLibraryPromise=null;throw e});
  return chartLibraryPromise;
 }
-/* Fetch the chart engine while market data is being prepared, not after the user opens the Trading Center. */
-ensureChartLibrary().catch(()=>{});
+/* The chart engine is fetched when the browser is idle, or the moment someone shows intent to open a market or the Trading Center. */
+{const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,400),warm=()=>ensureChartLibrary().catch(()=>{});
+ idle(warm);
+ ['pointerover','touchstart','focusin'].forEach(ev=>document.addEventListener(ev,e=>{if(window.LightweightCharts)return;const t=e.target;if(t&&t.closest&&t.closest('#app section.m,#demoopen'))warm()},{passive:true}));}
+/* Markets are read when they are on screen (or when money is riding on them), not all at once at startup. */
+const heldKeys=(()=>{try{const a=JSON.parse(localStorage.getItem('mb_demo_account_v2')||'null')||{};return new Set([...Object.keys(a.positions||{}),...(a.pending||[]).map(o=>o&&o.k)])}catch(e){return new Set()}})();
+function runScan(m){
+ if(m._scanning)return m._scanPromise;
+ m._scanStarted=true;m._scanning=true;
+ return m._scanPromise=scan(m).catch(()=>{}).finally(()=>{m._scanning=false});
+}
+const scanQueue=[];let scanActive=0;
+function pumpScans(){
+ while(scanActive<4&&scanQueue.length){
+  const m=scanQueue.shift();if(m.res||m._scanning)continue;
+  scanActive++;runScan(m).finally(()=>{scanActive--;pumpScans()});
+ }
+}
+function scanIfWanted(m){
+ if(m._scanStarted||m._scanQueued)return;
+ const held=heldKeys.has(m.k);
+ if(m.lazy&&!held)return;
+ if(m.el.style.display==='none'&&!held)return;
+ m._scanQueued=true;held?scanQueue.unshift(m):scanQueue.push(m);pumpScans();
+}
 function toggle(m,force){
- const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m)}
- if(o&&m.lazy&&!m.res&&!m._scanning){m._scanning=true;scan(m).then(()=>{m._scanning=false;if(m.res&&m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._scanning=false})}
+ const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m);MB.wake()}
+ if(o&&!m.res&&!m._scanning){runScan(m).then(()=>{if(m.res&&m.el.classList.contains('open'))toggle(m,true)})}
  if(o&&m.res){const k=m.res.mo.k;if(k==='strong')buzz([40,70,40]);else if(k==='moving')buzz(25);}
  if(o&&m.res&&!m.chart&&!window.LightweightCharts){
   if(!m._chartLibraryLoading){m._chartLibraryLoading=true;ensureChartLibrary().then(()=>{m._chartLibraryLoading=false;if(m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._chartLibraryLoading=false;m.s.textContent='The chart could not be loaded. Try opening this market again.';});}
@@ -1992,8 +2104,9 @@ for(const m of live){
  el.querySelector('.el').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const e=J.find(x=>x.id===b.closest('.en').dataset.id);if(!e)return;
   if(b.dataset.a==='edit'){m.editing=e.id;ta.value=e.text;dt.value=e.date;m.sel=e.date;sv.textContent='Save changes';cn.hidden=false;jrender(m);ta.focus()}
   if(b.dataset.a==='del'&&confirm('Delete this entry?')){J=J.filter(x=>x!==e);saveJ();jrender(m)}};
- el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(!m.lazy)scan(m);else m.s.textContent='Open to load this instrument.';
+ el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(m.lazy)m.s.textContent='Open to load this instrument.';
 }
+let view='cards',fi=0,tid=null,wk=0;
 const groups=[...new Set(live.map(m=>m.g))];
 // Core is a deliberate shortlist of liquid, widely followed instruments. The full catalogue remains available under All markets.
 const coreMarkets=new Set(['EURUSD','GBPUSD','XAUUSD','BTC','ETH','SPX500','US30','NAS100','VIX','VXN']);
@@ -2007,6 +2120,7 @@ bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
   const show=filter==='All markets'||(filter==='Core'?(heading?groupCards.some(m=>coreMarkets.has(m.dataset.market)):coreMarkets.has(e.dataset.market)):e.dataset.g===filter);
   e.style.display=show?'':'none';
  });
+ live.forEach(scanIfWanted);
  if(view==='focus')focus(0);
 });
 bar.querySelector('[data-f="Core"]').click();
@@ -2035,7 +2149,6 @@ setInterval(()=>live.forEach(m=>{if(m.res&&m.el.classList.contains('open'))ctx(m
 
 /* ---- screens: Cards, Wall, Focus, and a walk where the page presses its own buttons ---- */
 const vis=()=>live.filter(m=>m.el.style.display!=='none');
-let view='cards',fi=0,tid=null,wk=0;
 const VB=document.getElementById('vb'),LB=document.getElementById('lb');
 function focus(i,t=0){
  const v=vis();if(!v.length)return;fi=(i+v.length)%v.length;const m=v[fi];
@@ -2168,9 +2281,10 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   if(econP)return econP;
   let st=null;try{st=JSON.parse(localStorage.getItem('mb_ff3'))}catch(e){}
   if(st&&Date.now()-st.t<18e5){econP=Promise.resolve(st.d);setTimeout(()=>{econP=null},18e5-(Date.now()-st.t));return econP}
-  econP=fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json').then(r=>{if(!r.ok)throw Error('cal');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('cal');try{localStorage.setItem('mb_ff3',JSON.stringify({t:Date.now(),d}))}catch(e){}setTimeout(()=>{econP=null},18e5);return d}).catch(e=>{econP=null;if(st&&st.d)return st.d;throw e});
+  econP=NET.fetchJSON('https://nfs.faireconomy.media/ff_calendar_thisweek.json').then(r=>{if(!r.ok)throw Error('cal');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('cal');try{localStorage.setItem('mb_ff3',JSON.stringify({t:Date.now(),d}))}catch(e){}setTimeout(()=>{econP=null},18e5);return d}).catch(e=>{econP=null;if(st&&st.d)return st.d;throw e});
   return econP;
  }
+ window.__mbEcon=econ;
  const evFor=(m,d)=>{const cs=cursOf(m),now=Date.now();return(d||[]).filter(x=>cs.includes(x.country)&&(x.impact==='High'||x.impact==='Medium')).map(x=>({...x,t:Date.parse(x.date)})).filter(x=>isFinite(x.t)&&x.t>now-216e5&&x.t<now+2592e5).sort((a,b)=>a.t-b.t)};
  const cd=t=>{const d=t-Date.now(),mn=Math.round(Math.abs(d)/6e4),h=Math.floor(mn/60),dd=Math.floor(h/24),s=dd>=1?dd+'d '+(h%24)+'h':h>=1?h+'h '+(mn%60)+'m':Math.max(mn,1)+'m';return d>0?'in '+s:s+' ago'};
  const agoT=t=>{if(!isFinite(t))return '';const h=(Date.now()-t)/36e5;return h<1?Math.max(1,Math.round(h*60))+'m':Math.round(h)+'h'};
@@ -2190,7 +2304,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  const GD={last:0,chain:Promise.resolve()};
  function gdelt(q){
   const run=async()=>{const w=Math.max(0,GD.last+5300-Date.now());if(w)await new Promise(r=>setTimeout(r,w));GD.last=Date.now();
-   const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?'+new URLSearchParams({query:q,mode:'ArtList',format:'json',maxrecords:'40',sort:'DateDesc',timespan:'2d'}));
+   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;try{r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?'+new URLSearchParams({query:q,mode:'ArtList',format:'json',maxrecords:'40',sort:'DateDesc',timespan:'2d'}),{signal:ac.signal})}finally{clearTimeout(to)}
    const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw Error('busy')}return j.articles||[]};
   const p=GD.chain.then(run,run);GD.chain=p.catch(()=>{});return p;
  }
@@ -2294,6 +2408,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   m._accountChartHome=null;
  }
  async function showAccountMarket(m){
+  ensureBuilt(m);
   if(!m||!m._side)return;
   const previous=mOf(accountMarket.value);if(previous&&previous!==m)restoreAccountChart(previous);
   accountMarket.value=m.k;accountSlot.replaceChildren(m._side);
@@ -2343,10 +2458,11 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   if(window.__mbTradingCenterQueued){window.__mbTradingCenterQueued=false;setTimeout(goDesk,0)}
  }
 
+ const wanted=m=>m.el.classList.contains('open')||(account.classList.contains('show')&&accountMarket.value===m.k);
  function renderAll(){
   levels();let amb='';
   for(const m of live){
-   if(!m._d)continue;if(m._d._draft&&(!m._d._hasPlan||(m._d.type==='market'&&!m._d._manual.sl&&!m._d._manual.tp)))draftPlan(m,false);drawDesk(m);drawTL(m);drawDragLevels(m);invite(m);
+   if(!m._d||!wanted(m))continue;if(m._d._draft&&(!m._d._hasPlan||(m._d.type==='market'&&!m._d._manual.sl&&!m._d._manual.tp)))draftPlan(m,false);drawDesk(m);drawTL(m);drawDragLevels(m);invite(m);
    const pos=paper.positions[m.k],p=priceOf(m);
    if(pos&&p&&m.el.classList.contains('open')){
     const pl=pnl(m,pos,p),tw=l=>{const sp=l-pos.avg;return sp?(p-pos.avg)/sp:0};
@@ -2556,7 +2672,8 @@ ${mbMarketContext()}`;
  document.addEventListener('paste',e=>{const m=live.find(x=>x.el.classList.contains('writing'));if(!m)return;const f=[...(e.clipboardData?e.clipboardData.files:[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();take(m,f)}});
 
  /* ---- build each market: chart, desk, then the stage that asks you something ---- */
- live.forEach(m=>{
+ function buildMarket(m){
+  if(m._built)return;m._built=true;
   const panel=m._panel=m.el.querySelector('.p>div');if(!panel)return;m._st={};
   const tfs=panel.querySelectorAll(':scope>.tf'),ch=panel.querySelector(':scope>.ch'),rd=panel.querySelector(':scope>.rd');
   if(tfs[0])tfs[0].classList.add('c-tf');if(tfs[1])tfs[1].classList.add('c-tg');if(ch)ch.classList.add('c-ch');if(rd)rd.classList.add('c-rd');
@@ -2577,11 +2694,11 @@ ${mbMarketContext()}`;
   const d=m._d={type:'market',side:'buy',tab:'pos',_draft:true,_draftLevels:{},_manual:{entry:false,sl:false,tp:false},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
   const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawTL(m);drawDragLevels(m)};
   draftPlan(m,true);
-  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._hasPlan=false;d._manual={entry:false,sl:false,tp:false};d._draft=true;$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
+  $$('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._hasPlan=false;d._manual={entry:false,sl:false,tp:false};d._draft=true;$$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
   $$('[data-amt]',side).forEach(b=>b.onclick=()=>{d.size.value=b.dataset.amt;buzz(10);sync()});
   d.entry.addEventListener('input',()=>{d._manual.entry=true;const oldSL=+d.sl.value,oldTP=+d.tp.value;const p=priceOf(m),bars=(m.c||[]).slice(-14),ranges=bars.map(x=>+(x.h??x.high??0)- +(x.l??x.low??0)).filter(x=>x>0),atr=ranges.length?ranges.reduce((a,b)=>a+b,0)/ranges.length:p*.0012,risk=Math.max(atr*1.35,p*.0007,p<1?.00005:.0001),buy=d.side==='buy',e=+d.entry.value;if(!d._manual.sl)d.sl.value=fmt(e+(buy?-risk:risk));if(!d._manual.tp)d.tp.value=fmt(e+(buy?risk*2:-risk*2));sync()});
   d.size.addEventListener('input',sync);d.sl.addEventListener('input',()=>{d._manual.sl=true;sync()});d.tp.addEventListener('input',()=>{d._manual.tp=true;sync()});
-  $('[data-side]',side).forEach(b=>b.onclick=()=>{
+  $$('[data-side]',side).forEach(b=>b.onclick=()=>{
    const sd=b.dataset.side;
    if(d._armedSide!==sd){d.side=sd;d._armedSide=sd;d._draft=true;d._hasPlan=false;d._manual={entry:false,sl:false,tp:false};draftPlan(m,true);msg.className='dk-msg';msg.textContent='Adjust the projected prices on the chart, then confirm.';sync();return;}
    d.side=sd;const amt=+d.size.value,sl=+d.sl.value||null,tp=+d.tp.value||null;
@@ -2633,13 +2750,20 @@ ${mbMarketContext()}`;
   w.save.onclick=()=>save(m);
   $('.el',m.el).addEventListener('click',ev=>{const b=ev.target.closest('[data-a=edit]');if(!b)return;ev.stopImmediatePropagation();const e=J.find(x=>x.id===b.closest('.en').dataset.id);if(e)openW(m,e)},true);
   invite(m);
- });
+ }
+ function ensureBuilt(m){if(m&&!m._built)buildMarket(m)}
+ /* Markets on screen, and any with money riding on them, are built now. The rest are built while the browser is idle, or the moment one is opened. */
+ live.forEach(m=>{if(m.el.style.display!=='none'||heldKeys.has(m.k))buildMarket(m)});
+ {const rest=live.filter(m=>!m._built),idleSlice=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(()=>f(null),60);
+  const slice=dl=>{let n=0;while(rest.length&&n<3&&(n===0||!dl||dl.timeRemaining()>4)){ensureBuilt(rest.shift());n++}if(rest.length)idleSlice(slice)};
+  if(rest.length)idleSlice(slice)}
 
  /* ---- hooks into the page ---- */
  const basePaint=paint;
  paint=function(m){basePaint(m);if(m._openJournalWhenReady&&m.el.classList.contains('open')&&m.res){m._openJournalWhenReady=false;openW(m)}};
  const oldToggle=toggle;
  toggle=function(m,force){
+  if(force!==false)ensureBuilt(m);
   oldToggle(m,force);
   if(!m.el.classList.contains('open')){closeW(m);m._openJournalWhenReady=false;return}
   if(m._side){drawDesk(m);renderAll();setTimeout(()=>drawTL(m),400);
@@ -2665,18 +2789,16 @@ ${mbMarketContext()}`;
   const b=ev.target.closest('[data-shot]');if(!b)return;const win=window.open('about:blank','_blank');
   try{const bl=await getShot(b.dataset.shot);if(!bl)throw 0;win.location=URL.createObjectURL(bl)}catch(e){if(win)win.close();alert('That screenshot is not in this browser anymore.')}
  });
- setInterval(()=>document.querySelectorAll('.m .s').forEach(s=>{if(/Data key button/.test(s.textContent))s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data to load this market.</a>'}),1500);
  document.addEventListener('click',e=>{if(e.target.closest('.mb-conn')){e.preventDefault();e.stopPropagation();const b=$('#tdkey');b&&b.click()}},true);
  live.forEach(m=>{try{jrender(m)}catch(e){}});
- renderAll();setInterval(renderAll,5000);
- // Load chart code after the first screen has settled, not while the browser is parsing the page.
- setTimeout(()=>ensureChartLibrary().catch(()=>{}),1200);
- setInterval(()=>{drawNext();live.forEach(m=>{if(m._loaded)drawCal(m)})},30000);
+ renderAll();setInterval(()=>{if(!document.hidden)renderAll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
+ setInterval(()=>{if(document.hidden)return;drawNext();live.forEach(m=>{if(m._loaded)drawCal(m)})},30000);
  setInterval(async()=>{
   if(document.hidden)return;
   const a=live.find(x=>x.el.classList.contains('open')&&paper.positions[x.k])||live.find(x=>x.el.classList.contains('open')&&x.src==='b');
   if(!a||a.tf===1440)return;
-  try{if(a.src==='t')localStorage.removeItem('mb_'+a.k+a.tf);setRd(a,a.tf,await getCandles(a,a.tf));use(a,a.tf);paint(a);renderAll()}catch(e){}
+  if(a.src==='t'&&(closedNow(a)||Date.now()-(a.lastUpdated||0)<12e4))return;
+  try{setRd(a,a.tf,await getCandles(a,a.tf,{fresh:true}));use(a,a.tf);paint(a);renderAll()}catch(e){}
  },60000);
 })();
 </script>
@@ -2725,7 +2847,7 @@ ${mbMarketContext()}`;
    desk.insertBefore(heading,desk.firstChild);
   }
  }
- cards.forEach(m=>{mount(m);new MutationObserver(()=>mount(m)).observe(m,{childList:true,subtree:true})});
+ cards.forEach(m=>{mount(m);if(m.dataset.mbWorkspace==='1')return;const mo=new MutationObserver(()=>{mount(m);if(m.dataset.mbWorkspace==='1')mo.disconnect()});mo.observe(m,{childList:true,subtree:true})});
 })();
 </script>
 
@@ -2737,9 +2859,7 @@ ${mbMarketContext()}`;
   const userBox = $('mb-cloud-user'), message = $('mb-cloud-message');
   const importButton = $('mb-cloud-import'), restoreButton = $('mb-cloud-restore');
   const openButton = $('mb-cloud-open');
-  setStatus('Loading account…');
   const authButtons = form ? [...form.querySelectorAll('button')] : [];
-  authButtons.forEach(button => button.disabled = true);
   const sections = {
     journal: ['mb_journal'],
     chat: ['mb_conversation_v1'],
@@ -2749,11 +2869,12 @@ ${mbMarketContext()}`;
   };
   const sectionNames = Object.keys(sections);
   let supabase = null, session = null, active = false, currentUserId = null, busy = false;
-  let nativeSet = null, nativeRemove = null;
+  let nativeSet = null, nativeRemove = null, clientPromise = null;
   const timers = new Map();
 
   function setStatus(text) { status.textContent = text; }
   function setMessage(text) { message.textContent = text; const authMessage = $('mb-cloud-auth-message'); if (authMessage) authMessage.textContent = text; }
+  function setAuthButtons(disabled) { authButtons.forEach(button => button.disabled = disabled); }
   function capture(name) {
     const state = {};
     for (const key of sections[name]) {
@@ -2772,16 +2893,12 @@ ${mbMarketContext()}`;
   }
   function hasLocal() { return Object.keys(captureAll()).length > 0; }
 
-  async function api(name, method, state) {
+  async function api(method, { query = '', body } = {}) {
     if (!session || !session.access_token) throw new Error('Your session has expired. Sign in again.');
-    const url = '/api/account-state' + (method === 'GET' ? '?key=' + encodeURIComponent(name) : '');
-    const response = await fetch(url, {
+    const response = await fetch('/api/account-state' + query, {
       method,
-      headers: {
-        Authorization: 'Bearer ' + session.access_token,
-        'Content-Type': 'application/json'
-      },
-      body: method === 'PUT' ? JSON.stringify({key:name,state}) : undefined,
+      headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store'
     });
     const data = await response.json().catch(() => ({}));
@@ -2789,11 +2906,13 @@ ${mbMarketContext()}`;
     return data;
   }
 
+  /* One request reads every section; one request writes any number of them. */
   async function readCloud() {
+    const data = await api('GET', { query: '?keys=' + sectionNames.map(encodeURIComponent).join(',') });
     const result = {};
-    const rows = await Promise.all(sectionNames.map(async name => ({name,data:await api(name,'GET')})));
-    for (const {name,data} of rows) {
-      if (data.state && typeof data.state === 'object') result[name] = data.state;
+    for (const name of sectionNames) {
+      const row = data.states && data.states[name];
+      if (row && row.state && typeof row.state === 'object') result[name] = row.state;
     }
     return result;
   }
@@ -2812,9 +2931,7 @@ ${mbMarketContext()}`;
 
   async function uploadLocal() {
     const local = captureAll();
-    for (const name of sectionNames) {
-      if (local[name]) await api(name,'PUT',local[name]);
-    }
+    if (Object.keys(local).length) await api('PUT', { body: { states: local } });
   }
 
   function activateSync() {
@@ -2896,7 +3013,7 @@ ${mbMarketContext()}`;
     timers.set(name,setTimeout(async () => {
       timers.delete(name);
       try {
-        await api(name,'PUT',capture(name));
+        await api('PUT', { body: { key: name, state: capture(name) } });
         setStatus('Signed in · cloud synced');
       } catch (error) {
         setStatus('Signed in · changes waiting to sync');
@@ -2931,10 +3048,17 @@ ${mbMarketContext()}`;
     active = false;
     userBox.hidden = true;
     form.hidden = false;
-    $('mb-cloud-open').setAttribute('aria-label','Account · sign in');
+    openButton.setAttribute('aria-label','Account · sign in');
     setStatus('Private cloud sync · not connected');
     importButton.hidden = true;
     restoreButton.hidden = true;
+  }
+
+  function showSignedInShell(email) {
+    form.hidden = true;
+    userBox.hidden = false;
+    openButton.setAttribute('aria-label','Account · signed in');
+    $('mb-cloud-user-email').textContent = email || 'Signed-in account';
   }
 
   async function handleSession(nextSession) {
@@ -2945,24 +3069,17 @@ ${mbMarketContext()}`;
     }
     const changedUser = currentUserId !== session.user.id;
     currentUserId = session.user.id;
-    form.hidden = true;
-    userBox.hidden = false;
-    $('mb-cloud-open').setAttribute('aria-label','Account · signed in');
-    $('mb-cloud-user-email').textContent = session.user.email || 'Signed-in account';
+    showSignedInShell(session.user.email);
     if (changedUser) inspectWorkspace();
   }
 
-  async function boot() {
-    try {
-      const [configResult,sdkResult] = await Promise.all([
-        window.__mbCloudConfigPromise || fetch('/api/config',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Cloud configuration is not available yet.');return response.json()}),
-        window.__mbSupabaseModulePromise || import('https://esm.sh/@supabase/supabase-js@2.102.0')
-      ]);
-      if(configResult.__error)throw configResult.__error;
-      if(sdkResult.__error)throw sdkResult.__error;
-      const config=configResult;
-      const { createClient } = sdkResult;
-      supabase = createClient(config.url,config.publishableKey,{
+  /* The cloud client is created once, the first time something needs it. */
+  function ensureClient() {
+    if (clientPromise) return clientPromise;
+    clientPromise = (async () => {
+      const [config, sdk] = await Promise.all([window.__mbCloudConfig(), window.__mbCloudSdk()]);
+      const { createClient } = sdk;
+      supabase = createClient(config.url, config.publishableKey, {
         auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
       });
       installStorageSync();
@@ -2972,68 +3089,93 @@ ${mbMarketContext()}`;
       const {data,error} = await supabase.auth.getSession();
       if (error) throw error;
       await handleSession(data.session);
-      authButtons.forEach(button => {button.disabled=false;button.textContent=button.dataset.cloudAction==='signup'?'Create account':'Sign in'});
-      setStatus(data.session?'Signed in · checking workspace':'Private cloud sync · not connected');
-      form.addEventListener('submit',async event => {
-        event.preventDefault();
-        if (busy) return;
-        const action = event.submitter && event.submitter.dataset.cloudAction || 'signin';
-        const emailField = $('mb-cloud-email-input');
-        const passwordField = $('mb-cloud-password');
-        const email = emailField.value.trim();
-        const password = passwordField.value;
-        if (!email || !password) { setMessage('Enter your email address and password.'); return; }
-        if (!emailField.validity.valid) { setMessage('Enter a valid email address.'); return; }
-        if (action === 'signup' && password.length < 8) { setMessage('Use a password with at least 8 characters.'); return; }
-        busy = true;
-        const buttons = form.querySelectorAll('button');
-        buttons.forEach(button => button.disabled = true);
-        try {
-          if (action === 'signup') {
-            const {data,error} = await supabase.auth.signUp({
-              email,password,
-              options:{emailRedirectTo:window.location.origin}
-            });
-            if (error) throw error;
-            if (data.session) {
-              await handleSession(data.session);
-              setMessage('Account created. Your MarketBrain workspace is ready to connect.');
-            } else {
-              setMessage('Account created. Check your email and confirm your address, then return here to sign in.');
-              setStatus('Email confirmation required');
-            }
-          } else {
-            const {data,error} = await supabase.auth.signInWithPassword({email,password});
-            if (error) throw error;
-            await handleSession(data.session);
-            panel.hidden = false;
-          }
-        } catch (error) {
-          setMessage(error.message || 'Authentication failed.');
-        } finally {
-          busy = false;
-          buttons.forEach(button => button.disabled = false);
-        }
-      });
-      $('mb-cloud-signout').addEventListener('click',async () => {
-        active = false;
-        const {error} = await supabase.auth.signOut();
-        if (error) setMessage(error.message);
-        else showSignedOut();
-      });
-      importButton.addEventListener('click',chooseWorkspace);
-      restoreButton.addEventListener('click',restoreWorkspace);
-    } catch (error) {
-      setStatus('Cloud account unavailable');
-      authButtons.forEach(button => {button.disabled=true;button.textContent=button.dataset.cloudAction==='signup'?'Create account':'Account unavailable'});
-      panel.hidden = false;
-      form.hidden = true;
-      setMessage(error.message || 'Could not initialize MarketBrain cloud accounts.');
-      $('mb-cloud-open').setAttribute('aria-label','Account · cloud unavailable');
-    }
+      return supabase;
+    })().catch(error => { clientPromise = null; throw error; });
+    return clientPromise;
   }
 
-  boot();
+  function unavailable(error) {
+    setStatus('Cloud account unavailable');
+    setMessage(error.message || 'Could not initialize MarketBrain cloud accounts.');
+    openButton.setAttribute('aria-label','Account · cloud unavailable');
+  }
+
+  /* ---- first paint of the account area needs no network ---- */
+  const stored = window.__mbStoredSession;
+  authButtons.forEach(button => { button.disabled = false; if (button.dataset.cloudAction === 'signin') button.textContent = 'Sign in'; });
+  if (stored) {
+    showSignedInShell(stored.email);
+    setStatus('Signed in · restoring your account');
+    setMessage('Restoring your private workspace…');
+  } else {
+    setStatus('Private cloud sync · not connected');
+  }
+
+  /* Returning visitors and email-confirmation links connect right after first paint; everyone else connects when they reach for the account menu. */
+  const warm = () => { window.__mbCloudConfig().catch(()=>{}); window.__mbCloudSdk().catch(()=>{}); };
+  if (stored || window.__mbAuthReturn) {
+    (window.requestIdleCallback ? (f => requestIdleCallback(f,{timeout:1500})) : (f => setTimeout(f,600)))(() => {
+      ensureClient().catch(unavailable);
+    });
+  }
+  openButton.addEventListener('pointerenter', warm, {once:true});
+  openButton.addEventListener('focus', warm, {once:true});
+  openButton.addEventListener('click', () => { if (!panel.hidden) ensureClient().catch(unavailable); });
+  form.addEventListener('focusin', () => { ensureClient().catch(()=>{}); }, {once:true});
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (busy) return;
+    const action = event.submitter && event.submitter.dataset.cloudAction || 'signin';
+    const emailField = $('mb-cloud-email-input');
+    const passwordField = $('mb-cloud-password');
+    const email = emailField.value.trim();
+    const password = passwordField.value;
+    if (!email || !password) { setMessage('Enter your email address and password.'); return; }
+    if (!emailField.validity.valid) { setMessage('Enter a valid email address.'); return; }
+    if (action === 'signup' && password.length < 8) { setMessage('Use a password with at least 8 characters.'); return; }
+    busy = true;
+    setAuthButtons(true);
+    try {
+      setMessage('Connecting…');
+      const client = await ensureClient();
+      if (action === 'signup') {
+        const {data,error} = await client.auth.signUp({
+          email,password,
+          options:{emailRedirectTo:window.location.origin}
+        });
+        if (error) throw error;
+        if (data.session) {
+          await handleSession(data.session);
+          setMessage('Account created. Your MarketBrain workspace is ready to connect.');
+        } else {
+          setMessage('Account created. Check your email and confirm your address, then return here to sign in.');
+          setStatus('Email confirmation required');
+        }
+      } else {
+        const {data,error} = await client.auth.signInWithPassword({email,password});
+        if (error) throw error;
+        await handleSession(data.session);
+        panel.hidden = false;
+      }
+    } catch (error) {
+      setMessage(error.message || 'Authentication failed.');
+    } finally {
+      busy = false;
+      setAuthButtons(false);
+    }
+  });
+  $('mb-cloud-signout').addEventListener('click',async () => {
+    active = false;
+    try {
+      const client = await ensureClient();
+      const {error} = await client.auth.signOut();
+      if (error) setMessage(error.message);
+      else showSignedOut();
+    } catch (error) { setMessage(error.message || 'Could not sign out. Try again.'); }
+  });
+  importButton.addEventListener('click',chooseWorkspace);
+  restoreButton.addEventListener('click',restoreWorkspace);
 })();
 </script>
 
