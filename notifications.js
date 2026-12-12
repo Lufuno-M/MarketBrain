@@ -81,7 +81,7 @@
    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
    const saved=await deviceAction({action:'subscribe',subscription:sub.toJSON()});
-   await invoke({action:'push-preferences',preferences:prefs});
+   await deviceAction({action:'preferences',preferences:prefs});
    setStatus(saved.message||'This device is registered for push.');await refreshPushState();
   }catch(error){setStatus(error.message||'Could not enable push notifications.')}
  });
