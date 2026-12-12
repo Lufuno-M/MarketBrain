@@ -1136,7 +1136,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  <select id="mb-provider-choice"><option value="openai">OpenAI GPT · AI and chart images</option><option value="twelvedata">Twelve Data · Market data</option></select>
  <label for="mb-provider-key">API key</label>
  <input id="mb-provider-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste provider key · never shown again">
- <div id="mb-td-rate-settings" class="mb-td-rate-settings">
+ <div id="mb-td-rate-settings" class="mb-td-rate-settings" hidden>
   <label for="mb-td-rpm">Twelve Data requests per minute</label>
   <div><input id="mb-td-rpm" type="number" min="1" max="120" step="1" value="8"><button id="mb-td-rpm-apply" type="button">Apply rate</button></div>
   <small>Default: 8 per minute. Set this no higher than your Twelve Data plan allows. Requests are paced one at a time.</small>
