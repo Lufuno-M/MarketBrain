@@ -1643,23 +1643,23 @@ const NET=(()=>{
  }
  /* Twelve Data requests are serialized and paced across the full minute. Visible markets outrank background scans. */
  const TD_RPM=Math.max(1,Math.min(8,+localStorage.getItem('mb_td_rpm')||8)),TD_GAP=Math.ceil(61000/TD_RPM),tdStamps=[],tdQ=[];
- let tdTimer=null,tdBlockedUntil=0,tdNextAt=0,tdSeq=0,tdBusy=false;
- function tdQueueState(){window.dispatchEvent(new CustomEvent('mb-td-queue',{detail:{queued:tdQ.length,active:tdBusy,blockedUntil:tdBlockedUntil}}))}
+ let tdTimer=null,tdBlockedUntil=0,tdNextAt=0,tdSeq=0,tdBusy=false,tdActiveMarket='';
+ function tdQueueState(){window.dispatchEvent(new CustomEvent('mb-td-queue',{detail:{queued:tdQ.length,active:tdBusy,activeMarket:tdActiveMarket,queuedMarkets:tdQ.map(x=>x.market).filter(Boolean),blockedUntil:tdBlockedUntil}}))}
  function tdPump(){
   if(tdTimer||tdBusy||!tdQ.length){tdQueueState();return}
   const now=Date.now();while(tdStamps.length&&now-tdStamps[0]>61000)tdStamps.shift();
   const wait=Math.max(tdBlockedUntil-now,tdNextAt-now,tdStamps.length>=TD_RPM?61000-(now-tdStamps[0]):0);
   if(wait>0){tdQueueState();tdTimer=setTimeout(()=>{tdTimer=null;tdPump()},wait+35);return}
   tdQ.sort((a,b)=>a.pri-b.pri||a.seq-b.seq);
-  const job=tdQ.shift();tdStamps.push(Date.now());tdNextAt=Date.now()+TD_GAP;tdBusy=true;tdQueueState();
-  job.run().then(job.resolve,job.reject).finally(()=>{tdBusy=false;tdQueueState();tdPump()});
+  const job=tdQ.shift();tdStamps.push(Date.now());tdNextAt=Date.now()+TD_GAP;tdBusy=true;tdActiveMarket=job.market||'';tdQueueState();
+  job.run().then(job.resolve,job.reject).finally(()=>{tdBusy=false;tdActiveMarket='';tdQueueState();tdPump()});
  }
  const tdLimited=j=>!!j&&(j.code===429||/run out of API credits|rate limit|too many requests|quota/i.test(String(j.message||'')));
- function td(request,pri=5){
+ function td(request,pri=5,market=''){
   return new Promise((resolve,reject)=>{
-   tdQ.push({pri,seq:++tdSeq,resolve,reject,run:async()=>{
+   tdQ.push({pri,seq:++tdSeq,market,resolve,reject,run:async()=>{
     try{
-     const j=typeof request==='function'?await request():(await fetchJSON(request,{timeout:16000,retries:0})).json();
+     const j=typeof request==='function'?await request():await (await fetchJSON(request,{timeout:16000,retries:0})).json();
      if(tdLimited(j)||j?.status==='error'&&tdLimited(j)){tdBlockedUntil=Date.now()+62000;throw 'ratelimit'}
      return j;
     }catch(error){if(error==='ratelimit')tdBlockedUntil=Math.max(tdBlockedUntil,Date.now()+62000);throw error}
@@ -1732,9 +1732,9 @@ async function tdSeries(m,params,pri){
   ?()=>window.__mbProviderInvoke({action:'twelve-data',symbol:m.sym,interval:query.get('interval')||'15min',outputsize:+(query.get('outputsize')||300)}).then(result=>{
     if(!result.ok){if(result.code==='rate_limited')throw 'ratelimit';if(result.code==='invalid_key')throw 'invalidkey';if(result.code==='unsupported_symbol')throw 'unsupported';throw 'feed'}
     return result.data;
-   })
+   }).catch(error=>{if(error?.code==='rate_limited')throw 'ratelimit';if(error?.code==='invalid_key')throw 'invalidkey';if(error?.code==='unsupported_symbol')throw 'unsupported';throw error})
   :()=>{if(!TWELVE_KEY)throw 'nokey';return NET.fetchJSON(`https://api.twelvedata.com/time_series?${params}&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`,{timeout:16000,retries:0}).then(r=>r.json())};
- const j=await NET.td(request,pri);
+ const j=await NET.td(request,pri,m.k);
  if(!j.values){if(/symbol|not found|not supported/i.test(String(j.message||'')))throw 'unsupported';throw 'feed'}
  return j.values;
 }
@@ -1838,7 +1838,14 @@ function paintDataStatus(){
  dataStatus.title=connected?'Twelve Data is connected to your account.':'Manage provider connections in Account Center.';
 }
 paintDataStatus();
-window.addEventListener('mb-td-queue',e=>{window.__mbTdQueue=e.detail;paintDataStatus()});
+window.addEventListener('mb-td-queue',e=>{
+ window.__mbTdQueue=e.detail;paintDataStatus();
+ live.filter(m=>m.src==='t'&&m._scanning&&!m.res).forEach(m=>{
+  const s=m.s;if(!s)return;
+  if(e.detail.activeMarket===m.k)s.textContent='Loading Twelve Data…';
+  else if((e.detail.queuedMarkets||[]).includes(m.k))s.textContent='Waiting for Twelve Data · '+((e.detail.queuedMarkets||[]).indexOf(m.k)+1)+' ahead';
+ });
+});
 dataStatus?.addEventListener('click',()=>{const b=document.getElementById('mb-cloud-open'),p=document.getElementById('mb-cloud-panel');if(b&&p){p.hidden=false;b.setAttribute('aria-expanded','true');document.getElementById('mb-provider-settings')?.scrollIntoView({block:'nearest',behavior:'smooth'});}});
 window.addEventListener('mb-provider-state',()=>{
  paintDataStatus();
@@ -2126,7 +2133,7 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Connect Twelve Data in Account Center to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. This market is queued to retry when the provider is ready.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Connect Twelve Data in Account Center to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
 }
 let chartLibraryPromise=null;
 const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
