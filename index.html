@@ -1136,7 +1136,49 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 #mb-install-dialog button{min-height:42px;border:1px solid #e6d9e7;border-radius:12px;padding:9px 13px;background:#fff;color:#392d40;font:inherit;font-weight:650}
 #mb-install-dialog #mb-install-close{width:38px;padding:0;font-size:22px}
 #mb-install-dialog .mb-install-primary{background:linear-gradient(110deg,#f3a4c8,#f5d6a1);border-color:transparent;color:#342038}
-</style></head><body class="v-cards">
+</style>
+<style id="mb-mobile-spacing-refinement">
+/* Mobile: give the primary controls room instead of compressing them into pills. */
+@media(max-width:640px){
+ header{padding:34px 18px 18px}
+ header h1{font-size:clamp(42px,12vw,58px)}
+ header p#tagline{font-size:17px;line-height:1.48;margin:12px 0 18px}
+ .market-search{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;align-items:stretch;margin:18px 0 10px
+ }
+ .market-search>button.chip{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-width:0;min-height:48px;padding:10px 12px;
+  border-radius:15px;font-size:14px;line-height:1.2;
+  white-space:normal;text-align:center
+ }
+ #mb-get-app{grid-column:1/-1;min-height:44px!important}
+ #mb-cloud{grid-column:1/-1;width:100%;min-width:0;margin-top:2px}
+ #mb-cloud .mb-cloud-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ #mb-cloud .mb-cloud-head>div{min-width:0}
+ #mb-cloud .mb-cloud-head>div span{display:block;line-height:1.35}
+ #mb-cloud #mb-cloud-open{min-height:44px;height:44px;padding:0 15px;border-radius:14px;font-size:13px}
+ .market-filters{
+  display:flex;gap:9px;margin:12px 0 8px;padding:2px 18px 10px;
+  overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px;
+  overscroll-behavior-x:contain
+ }
+ .market-filters button{
+  flex:0 0 auto;min-height:44px;padding:10px 16px;
+  border-radius:14px;font-size:14px;line-height:1;scroll-snap-align:start
+ }
+ main{padding-left:18px;padding-right:18px}
+}
+@media(max-width:380px){
+ header{padding-left:15px;padding-right:15px}
+ .market-search{gap:8px}
+ .market-search>button.chip{font-size:13px;padding-left:8px;padding-right:8px}
+ .market-filters{padding-left:15px;padding-right:15px}
+ .market-filters button{padding-left:14px;padding-right:14px}
+}
+</style>
+</head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
