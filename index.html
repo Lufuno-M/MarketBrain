@@ -1627,7 +1627,7 @@ async function callAI(_key,sys,msgs,onDelta){
   return await window.__mbProviderStream({action:'ai',provider:'openai',system:sys,messages:msgs},onDelta);
 }
 
-/* ---- network layer/* ---- network layer ----
+/* ---- network layer ----
    One place for timeouts, retries, shared in-flight requests, short memory caching,
    Twelve Data credit pacing and a single shared Deriv socket. Nothing here changes what MarketBrain reads. */
 const NET=(()=>{
@@ -1912,9 +1912,8 @@ function say(m,who,text){const d=document.createElement('div');d.className='msg 
 async function ask(m,q){
  q=q.trim();if(!q||!m.res)return;
  say(m,'u',q);
- const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'openai';
- const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
- if(!key&&!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
+ const cloudAI=window.__mbProviderState?.openai?.status==='connected';
+ if(!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
  try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI('',sysFor(m,win),m.hist.slice(-7),(()=>{let streamed=false;return delta=>{if(!streamed){w.textContent='';streamed=true;}w.textContent+=delta;}})());m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
