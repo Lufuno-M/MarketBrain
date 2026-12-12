@@ -1816,7 +1816,7 @@ async function readAll(m){
  const miss=cov(m).unread;if(!miss.length)return;
  if(m.src==='t'&&!confirm(`This asks Twelve Data for ${miss.length} more timeframes, about ${miss.length} credits (the free plan allows about 8 a minute). Go ahead?`))return;
  const b=m.el.querySelector('[data-readall]');b.disabled=true;b.textContent='Reading…';
- for(const tf of miss){try{setRd(m,tf,await getCandles(m,tf))}catch(e){}}
+ for(let i=0;i<miss.length;i++){b.textContent='Reading '+(i+1)+' of '+miss.length+' · '+tfl(miss[i]);try{setRd(m,miss[i],await getCandles(m,miss[i]))}catch(e){if(e==='ratelimit'||e==='invalidkey')m.s.textContent=e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown before reading more timeframes.':'Twelve Data rejected the saved key. Check Account Center.'}}
  b.disabled=false;b.textContent='Read the other timeframes';refreshSentences();chips(m);setScope(m)}
 function scopeFacts(m){const cv=cov(m);return cv.read.map(t=>tfl(t)+': '+(m.rd[t].a.active?why(m,t):'quiet')).join('; ')+(cv.unread.length?'. Not read: '+cv.unread.map(tfl).join(', '):'')}
 function openedWhy(m){const cv=cov(m),T=tfl(m.tf),e=m.rd[m.tf],hot=cv.read.filter(t=>m.rd[t].a.active&&t!==m.tf);let s;
@@ -1844,6 +1844,7 @@ window.addEventListener('mb-td-queue',e=>{
   const s=m.s;if(!s)return;
   if(e.detail.activeMarket===m.k)s.textContent='Loading Twelve Data…';
   else if((e.detail.queuedMarkets||[]).includes(m.k))s.textContent='Waiting for Twelve Data · '+((e.detail.queuedMarkets||[]).indexOf(m.k)+1)+' ahead';
+  else if(e.detail.blockedUntil>Date.now())s.textContent='Twelve Data cooldown · waiting to retry queued markets';
  });
 });
 dataStatus?.addEventListener('click',()=>{const b=document.getElementById('mb-cloud-open'),p=document.getElementById('mb-cloud-panel');if(b&&p){p.hidden=false;b.setAttribute('aria-expanded','true');document.getElementById('mb-provider-settings')?.scrollIntoView({block:'nearest',behavior:'smooth'});}});
