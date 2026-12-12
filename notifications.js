@@ -57,16 +57,38 @@
  });
  $('#mb-calendar-toggle').addEventListener('change',e=>{prefs.calendar=e.target.checked;savePrefs()});
  $('#mb-news-toggle').addEventListener('change',e=>{prefs.news=e.target.checked;savePrefs()});
+ const PUSH_VAPID_PUBLIC_KEY='BNpl3hAKzi2_yZevO6C4o2Qxid-4oxx4bHPGXFoLLgiVRwiMq4R0jYFvhVdzAfrZZlpnGPBfswqdPu49OfsTtck';
+ function pushKeyBytes(value){
+  const pad='='.repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ }
  $('#mb-alert-permission').addEventListener('click',async()=>{
-  if(!('Notification'in window)){status.textContent='This browser does not support desktop notifications.';return}
-  if(!isSecureContext){status.textContent='Browser notifications require HTTPS. Open the secure MarketBrain address.';return}
-  try{const p=await Notification.requestPermission();status.textContent=p==='granted'?'Browser notifications enabled on this device.':'Permission was not granted. In-app notifications will still appear while the page is open.'}
-  catch(e){status.textContent='The browser could not request notification permission.'}
- });
- $('#mb-alert-test').addEventListener('click',()=>{
+  if(!('Notification'in window)){status.textContent='This browser does not support notifications.';return}
+  if(!isSecureContext){status.textContent='Notifications require the secure MarketBrain address.';return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(ios&&!standalone){status.textContent='On iPhone or iPad, first add MarketBrain to your Home Screen, then open it from its icon to enable push.';return}
+  try{
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted'){status.textContent='Permission was not granted. In-app notifications still work while MarketBrain is open.';return}
+   if(!('serviceWorker'in navigator)||!('PushManager'in window)){status.textContent='This browser allows local notifications but does not support web push.';return}
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC_KEY)});
+   if(!window.__mbProviderInvoke)throw new Error('Sign in to your MarketBrain account before registering this device.');
+   const saved=await window.__mbProviderInvoke({action:'push-subscribe',subscription:subscription.toJSON()});
+   status.textContent=saved.message||'Background push is enabled for this device.';
+   $('#mb-alert-permission').textContent='Push enabled on this device';
+  }catch(e){status.textContent='Could not enable background push: '+(e.message||String(e))}
+ });;
+ $('#mb-alert-test').addEventListener('click',async()=>{
   addNotice('MarketBrain notifications are working','This is a test notification from your current browser.','mb-test-'+Date.now());
   status.textContent='Test added to the notification centre.';
- });
+  if(window.__mbProviderInvoke){
+   try{const result=await window.__mbProviderInvoke({action:'push-test'});status.textContent=result.message||'Push test completed.';}
+   catch(e){if(!/no push subscription|enable push/i.test(e.message||''))status.textContent='In-app test worked; push test: '+(e.message||String(e));}
+  }
+ });;
  async function currentPrice(m){
   if(!m)return null;
   if(m.src==='b'){
@@ -148,5 +170,5 @@
  setInterval(checkCalendar,5*60000);
  setInterval(checkNews,10*60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkPrices();checkCalendar();checkNews()}});
- status.textContent='Browser notifications are local to this device. Price, calendar and news checks run while MarketBrain is open; closing the page pauses them.';
+ status.textContent='In-app alerts run while MarketBrain is open. Background push can deliver server-sent updates after this device is registered; scheduled market monitoring is being connected separately.';
 })();
