@@ -119,11 +119,14 @@ async function runMarketSurges(admin: any) {
   if (error || !subscriptions?.length) return { surgeSent: 0, surgeChecks: 0 };
   const userIds = [...new Set(subscriptions.map((row: any) => row.user_id).filter(Boolean))];
   const deviceIds = [...new Set(subscriptions.map((row: any) => row.device_id).filter(Boolean))];
-  const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
-    .select("user_id,surges_enabled").in("user_id", userIds);
+  const { data: preferenceRows, error: prefError } = userIds.length
+    ? await admin.from("mb_push_preferences").select("user_id,surges_enabled").in("user_id", userIds)
+    : { data: [], error: null };
   if (prefError) throw prefError;
   const eligible = userIds.filter((id: string) => preferenceRows?.find((row: any) => row.user_id === id)?.surges_enabled !== false);
-  const { data: devicePrefs, error: devicePrefError } = await admin.from("mb_push_device_preferences").select("device_id,surges_enabled").in("device_id", deviceIds);
+  const { data: devicePrefs, error: devicePrefError } = deviceIds.length
+    ? await admin.from("mb_push_device_preferences").select("device_id,surges_enabled").in("device_id", deviceIds)
+    : { data: [], error: null };
   if (devicePrefError) throw devicePrefError;
   const eligibleDevices = deviceIds.filter((id: string) => devicePrefs?.find((row: any) => row.device_id === id)?.surges_enabled !== false);
   if (!eligible.length && !eligibleDevices.length) return { surgeSent: 0, surgeChecks: 0 };
