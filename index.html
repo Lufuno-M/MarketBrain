@@ -1930,7 +1930,7 @@ async function ask(m,q){
  const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
  if(!key&&!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
- try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7),delta=>{w.textContent+=delta});m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
+ try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7),(()=>{let streamed=false;return delta=>{if(!streamed){w.textContent='';streamed=true;}w.textContent+=delta;}})());m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
 }
 /* ---- marks: the crosshair, the magnet, and your own drawings, on one overlay ---- */
@@ -2768,7 +2768,7 @@ ${mbMarketContext()}`;
   const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
   if(!key&&!cloudAI){mbBubble('assistant',mbWelcome()+' Connect an AI provider in Account Center to enable live replies.');return}
   const pending=mbBubble('assistant','Getting the market conversation ready…');pending.classList.add('pending');
-  try{const greetingHistory=mbChat.slice(-10).map(x=>({role:x.role,text:x.text}));greetingHistory.push({role:'user',text:'Open today’s MarketBrain conversation.'});const t=await callAI(key,mbSystem()+'\n\nYou are opening the conversation. Greet the trader naturally for the current time of day. Be warm and genuinely interested in markets. Ask how they slept or how they are arriving, and invite them to share what they did since the last conversation or what is on their mind. Use prior conversation and journal context if available. Do not claim to have monitored markets while they were away. Keep it to 2–4 natural sentences.',greetingHistory);pending.textContent=t;pending.classList.remove('pending');mbChat.push({role:'assistant',text:t});mbSave();localStorage.setItem(MB_GREETING_KEY,new Date().toISOString().slice(0,10));}
+  try{const greetingHistory=mbChat.slice(-10).map(x=>({role:x.role,text:x.text}));greetingHistory.push({role:'user',text:'Open today’s MarketBrain conversation.'});const t=await callAI(key,mbSystem()+'\n\nYou are opening the conversation. Greet the trader naturally for the current time of day. Be warm and genuinely interested in markets. Ask how they slept or how they are arriving, and invite them to share what they did since the last conversation or what is on their mind. Use prior conversation and journal context if available. Do not claim to have monitored markets while they were away. Keep it to 2–4 natural sentences.',greetingHistory,delta=>{if(pending.classList.contains('pending')){pending.textContent='';pending.classList.remove('pending');}pending.textContent+=delta;});pending.textContent=t;pending.classList.remove('pending');mbChat.push({role:'assistant',text:t});mbSave();localStorage.setItem(MB_GREETING_KEY,new Date().toISOString().slice(0,10));}
   catch(e){pending.textContent=mbWelcome()+' I could not reach the AI service just now: '+(e.message||e);pending.classList.remove('pending')}
  };
  const mbReadImage=f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(f)});
@@ -2786,10 +2786,8 @@ ${mbMarketContext()}`;
    let answer;
    if(imageData){
     const base64=imageData.url.split(',')[1],history=mbChat.slice(-12).map(x=>({role:x.role,text:x.text}));
-    if(window.__mbProviderState?.openai?.status==='connected'&&window.__mbProviderInvoke){
-     const result=await window.__mbProviderInvoke({action:'ai-image',provider:'openai',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}});
-     if(!result.ok)throw new Error(result.error||'GPT could not read the screenshot.');
-     answer=result.text;
+    if(window.__mbProviderState?.openai?.status==='connected'&&window.__mbProviderStream){
+     answer=await window.__mbProviderStream({action:'ai-image',provider:'openai',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}},delta=>{if(pending.classList.contains('pending')){pending.textContent='';pending.classList.remove('pending');}pending.textContent+=delta;});
     }else if(window.__mbProviderState?.google?.status==='connected'&&window.__mbProviderInvoke){
      const result=await window.__mbProviderInvoke({action:'ai-image',provider:'google',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}});
      if(!result.ok)throw new Error(result.error||'Gemini could not read the screenshot.');
