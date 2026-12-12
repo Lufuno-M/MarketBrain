@@ -18,7 +18,7 @@
  const deviceId=(()=>{let id=localStorage.getItem('mb_push_device_id');if(!/^[0-9a-f-]{36}$/i.test(id||'')){id=crypto.randomUUID();localStorage.setItem('mb_push_device_id',id)}return id})();
  async function deviceAction(payload){
   const config=await window.__mbCloudConfig();
-  const response=await fetch(config.url.replace(/\\/+$/,'')+'/functions/v1/push-device',{
+  const response=await fetch(config.url.replace(/\/+$/,'')+'/functions/v1/push-device',{
    method:'POST',headers:{'Content-Type':'application/json','apikey':config.publishableKey,'Authorization':'Bearer '+config.publishableKey},
    body:JSON.stringify({...payload,deviceId})
   });
