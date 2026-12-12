@@ -1087,7 +1087,25 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 }
 </style>
 
-</head><body class="v-cards">
+<style>
+.mb-provider-settings{display:grid;gap:9px;margin-top:16px;padding:16px;border:1px solid rgba(89,67,103,.14);border-radius:16px;background:rgba(255,255,255,.62);min-width:0}
+.mb-provider-heading{display:grid;gap:4px}.mb-provider-heading strong{font-size:14px;color:var(--ink)}.mb-provider-heading span{font-size:12px;line-height:1.5;color:var(--mute)}
+.mb-provider-settings>label{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.mb-provider-settings select,.mb-provider-settings input{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid rgba(89,67,103,.18);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.mb-provider-settings input{letter-spacing:.04em}
+.mb-provider-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mb-provider-actions button,.mb-provider-legacy button{min-height:40px;padding:8px 12px;border:1px solid rgba(89,67,103,.16);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+#mb-provider-save{background:linear-gradient(110deg,#f3a4c8,#f5d6a1);border-color:transparent}
+.mb-provider-actions button:disabled,.mb-provider-legacy button:disabled{opacity:.55;cursor:wait}
+#mb-provider-message{margin:0;font-size:12px;line-height:1.5;color:var(--mute)}
+.mb-provider-statuses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mb-provider-statuses>div{display:grid;gap:4px;min-width:0;padding:9px;border:1px solid rgba(89,67,103,.12);border-radius:10px;background:#fff}
+.mb-provider-statuses strong{font-size:11px;overflow-wrap:anywhere;color:var(--ink)}
+.mb-provider-statuses span{font-size:10px;color:var(--mute)}
+.mb-provider-statuses span[data-state=connected]{color:#23845b}.mb-provider-statuses span[data-state=invalid_key],.mb-provider-statuses span[data-state=rate_limited]{color:#b24d63}
+.mb-provider-legacy{display:grid;gap:8px;padding-top:10px;border-top:1px solid rgba(89,67,103,.12);font-size:12px;color:var(--mute)}
+@media(max-width:520px){.mb-provider-statuses{grid-template-columns:1fr}.mb-provider-actions{display:grid;grid-template-columns:1fr 1fr}.mb-provider-actions #mb-provider-save{grid-column:1/-1}}
+</style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
@@ -1095,7 +1113,19 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div></div></div></section></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
+<section id="mb-provider-settings" class="mb-provider-settings" hidden aria-label="Provider connections">
+ <div class="mb-provider-heading"><strong>Provider connections</strong><span>Keys are encrypted in your private account and used by MarketBrain's server.</span></div>
+ <div id="mb-provider-statuses" class="mb-provider-statuses" aria-live="polite"></div>
+ <label for="mb-provider-choice">Provider</label>
+ <select id="mb-provider-choice"><option value="twelvedata">Twelve Data · Market data</option><option value="google">Google Gemini · AI and chart images</option><option value="anthropic">Anthropic · AI assistant</option></select>
+ <label for="mb-provider-key">API key</label>
+ <input id="mb-provider-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste provider key · never shown again">
+ <div class="mb-provider-actions"><button id="mb-provider-save" type="button">Save &amp; test</button><button id="mb-provider-test" type="button">Test saved key</button><button id="mb-provider-remove" type="button">Remove key</button></div>
+ <p id="mb-provider-message" role="status" aria-live="polite">Sign in to connect your own AI and market-data providers.</p>
+ <div class="mb-provider-legacy" id="mb-provider-legacy" hidden><span>This browser has older locally saved provider keys.</span><button id="mb-provider-import-legacy" type="button">Move existing keys into this account</button></div>
+</section>
+</div></div></section></div>
 <script>
 /* Account button and Trading Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
 (()=>{
@@ -1124,7 +1154,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 
 </header>
 <main id="app"></main>
-<footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. Provider API keys stay in this browser.</p></div></details><div id="mb-settings-actions"><button id="tdkey" type="button">Connect market data</button><button id="aikey" type="button">Connect AI assistant</button></div></footer>
+<footer id="mb-settings"><span>MarketBrain · Settings</span><details id="mb-storage-info"><summary>Where your information lives</summary><div><p><strong>Journal, AI conversation history and trading workspace:</strong> saved in this browser until you connect cloud sync.</p><p><strong>Chart screenshots:</strong> stored in this browser\’s IndexedDB.</p><p><strong>Market prices and calendar:</strong> retrieved from external data providers; some results are cached in this browser.</p><p><strong>AI questions and attached screenshots:</strong> sent to the AI provider you have connected when you submit them.</p><p>When signed in, you can import this browser’s workspace to your private MarketBrain cloud account or restore an existing cloud workspace. New provider keys are encrypted in your account and used server-side. Older keys remain in this browser until you explicitly move them in Account Center.</p></div></details><div id="mb-settings-actions" hidden></div></footer>
 <div id="dock"><button class="ask" id="dk">Talk to MarketBrain</button><button id="alerts-open" type="button">Alerts <span class="alert-count" id="mb-alert-count">0</span></button></div>
 <div id="mb-alerts" aria-hidden="true"><section id="mb-alert-panel" role="dialog" aria-modal="true" aria-labelledby="mb-alert-title"><div class="mb-alert-head"><div><h2 id="mb-alert-title">Market notifications</h2><p>Price levels, economic releases and market headlines. Alerts are stored in this browser.</p></div><button id="mb-alert-close" type="button">Close</button></div><div class="mb-alert-actions"><button id="mb-alert-permission" class="primary" type="button">Enable browser notifications</button><button id="mb-alert-test" type="button">Send test notification</button></div><form class="mb-alert-form" id="mb-price-form" novalidate><label>Instrument<select id="mb-alert-symbol" required></select></label><label>Condition<select id="mb-alert-direction"><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price<input id="mb-alert-target" type="number" min="0" step="any" required placeholder="Enter price"></label><button class="primary" type="submit">Create alert</button></form><div class="mb-alert-options"><label><input id="mb-calendar-toggle" type="checkbox" checked> High-impact calendar reminders</label><label><input id="mb-news-toggle" type="checkbox" checked> Important market headlines</label></div><div class="mb-alert-section"><h3>Price alerts</h3><div id="mb-price-list"></div></div><div class="mb-alert-section"><h3>Recent notifications</h3><div id="mb-notification-list"></div></div><p class="mb-alert-status" id="mb-alert-status" aria-live="polite">Notifications are checked while this page is open. Closing the site pauses price, calendar and news checks.</p></section></div>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
@@ -1571,6 +1601,13 @@ THE USER'S JOURNAL NOTES on ${m.k} (their words, not facts):
 ${es}`;
 }
 async function callAI(key,sys,msgs){
+ const chosen=localStorage.getItem('mb_ai_provider')||'google';
+ if(window.__mbProviderState?.[chosen]?.status==='connected'&&window.__mbProviderInvoke){
+  const result=await window.__mbProviderInvoke({action:'ai',provider:chosen,system:sys,messages:msgs});
+  if(!result.ok)throw new Error(result.error||'The AI provider could not answer.');
+  return result.text;
+ }
+ if(!key)throw new Error('Connect an AI provider in Account Center.');
  const gm=/^(AIza|AQ\.)/.test(key),H={'content-type':'application/json'};let r;
  if(gm)r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{...H,'x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(x=>({role:x.role==='user'?'user':'model',parts:[{text:x.text}]})),generationConfig:{maxOutputTokens:4096,temperature:.55}})});
  else r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{...H,'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:1200,system:sys,messages:msgs.map(x=>({role:x.role,content:x.text}))})});
@@ -1603,29 +1640,31 @@ const NET=(()=>{
   const p=run().then(v=>{if(ttl>0)mem.set(key,{at:Date.now(),v});return v}).finally(()=>inflight.delete(key));
   inflight.set(key,p);return p;
  }
- /* Twelve Data's free plan allows about 8 credits a minute. Requests wait their turn instead of failing in a burst. */
- const TD_RPM=Math.max(1,+localStorage.getItem('mb_td_rpm')||8),tdStamps=[],tdQ=[];let tdTimer=null,tdBlockedUntil=0,tdSeq=0;
+ /* Twelve Data requests are serialized and paced across the full minute. Visible markets outrank background scans. */
+ const TD_RPM=Math.max(1,Math.min(8,+localStorage.getItem('mb_td_rpm')||8)),TD_GAP=Math.ceil(61000/TD_RPM),tdStamps=[],tdQ=[];
+ let tdTimer=null,tdBlockedUntil=0,tdNextAt=0,tdSeq=0,tdBusy=false;
+ function tdQueueState(){window.dispatchEvent(new CustomEvent('mb-td-queue',{detail:{queued:tdQ.length,active:tdBusy,blockedUntil:tdBlockedUntil}}))}
  function tdPump(){
-  if(tdTimer||!tdQ.length)return;
+  if(tdTimer||tdBusy||!tdQ.length){tdQueueState();return}
   const now=Date.now();while(tdStamps.length&&now-tdStamps[0]>61000)tdStamps.shift();
-  const wait=Math.max(tdBlockedUntil-now,tdStamps.length>=TD_RPM?61000-(now-tdStamps[0]):0);
-  if(wait>0){tdTimer=setTimeout(()=>{tdTimer=null;tdPump()},wait+40);return}
+  const wait=Math.max(tdBlockedUntil-now,tdNextAt-now,tdStamps.length>=TD_RPM?61000-(now-tdStamps[0]):0);
+  if(wait>0){tdQueueState();tdTimer=setTimeout(()=>{tdTimer=null;tdPump()},wait+35);return}
   tdQ.sort((a,b)=>a.pri-b.pri||a.seq-b.seq);
-  const job=tdQ.shift();tdStamps.push(Date.now());
-  job.run().then(job.resolve,job.reject);
-  tdPump();
+  const job=tdQ.shift();tdStamps.push(Date.now());tdNextAt=Date.now()+TD_GAP;tdBusy=true;tdQueueState();
+  job.run().then(job.resolve,job.reject).finally(()=>{tdBusy=false;tdQueueState();tdPump()});
  }
- const tdLimited=j=>!!j&&(j.code===429||/run out of API credits|rate limit|too many requests/i.test(String(j.message||'')));
- /* pri: 0 = the person is looking at it, 5 = background scan. One automatic retry if the plan says "slow down". */
- function td(url,pri=5){
-  const attempt=n=>new Promise((resolve,reject)=>{
+ const tdLimited=j=>!!j&&(j.code===429||/run out of API credits|rate limit|too many requests|quota/i.test(String(j.message||'')));
+ function td(request,pri=5){
+  return new Promise((resolve,reject)=>{
    tdQ.push({pri,seq:++tdSeq,resolve,reject,run:async()=>{
-    const r=await fetchJSON(url,{timeout:15000,retries:0}),j=await r.json().catch(()=>({}));
-    if(tdLimited(j)||r.status===429){tdBlockedUntil=Date.now()+62000;if(n<1)return attempt(n+1);throw 'ratelimit'}
-    return j}});
-   tdPump();
+    try{
+     const j=typeof request==='function'?await request():(await fetchJSON(request,{timeout:16000,retries:0})).json();
+     if(tdLimited(j)||j?.status==='error'&&tdLimited(j)){tdBlockedUntil=Date.now()+62000;throw 'ratelimit'}
+     return j;
+    }catch(error){if(error==='ratelimit')tdBlockedUntil=Math.max(tdBlockedUntil,Date.now()+62000);throw error}
+   }});
+   tdQueueState();tdPump();
   });
-  return attempt(0);
  }
  /* Deriv: one socket, many requests. The old code opened and closed a new socket per request. */
  const DERIV_WS='wss://api.derivws.com/trading/v1/options/ws/public',pending=new Map();
@@ -1686,7 +1725,15 @@ async function getDerivCandles(m,tf,opts){
 /* priority: the market the person has open is served before background scans */
 const tdPri=m=>m&&m.el&&m.el.classList.contains('open')?0:5;
 async function tdSeries(m,params,pri){
- const j=await NET.td(`https://api.twelvedata.com/time_series?${params}&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`,pri);
+ const cloud=window.__mbProviderState?.twelvedata?.status==='connected'&&window.__mbProviderInvoke;
+ const query=new URLSearchParams(params);
+ const request=cloud
+  ?()=>window.__mbProviderInvoke({action:'twelve-data',symbol:m.sym,interval:query.get('interval')||'15min',outputsize:+(query.get('outputsize')||300)}).then(result=>{
+    if(!result.ok){if(result.code==='rate_limited')throw 'ratelimit';if(result.code==='invalid_key')throw 'invalidkey';if(result.code==='unsupported_symbol')throw 'unsupported';throw 'feed'}
+    return result.data;
+   })
+  :()=>{if(!TWELVE_KEY)throw 'nokey';return NET.fetchJSON(`https://api.twelvedata.com/time_series?${params}&timezone=UTC&symbol=${encodeURIComponent(m.sym)}&apikey=${TWELVE_KEY}`,{timeout:16000,retries:0}).then(r=>r.json())};
+ const j=await NET.td(request,pri);
  if(!j.values){if(/symbol|not found|not supported/i.test(String(j.message||'')))throw 'unsupported';throw 'feed'}
  return j.values;
 }
@@ -1697,7 +1744,7 @@ async function getDaily(m,opts){
   let d;
   if(m.src==='b'){d=await NET.shared('b:'+m.sym+':1440',CANDLE_TTL[1440],async()=>{const r=await NET.fetchJSON(`https://api.binance.com/api/v3/klines?symbol=${m.sym}&interval=1d&limit=365`);if(!r.ok)throw 0;return(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}))})}
   else if(m.src==='d'){d=await getDerivCandles(m,1440,opts)}
-  else{if(!TWELVE_KEY)throw 'nokey';const v=await tdSeries(m,'interval=1day&outputsize=365',tdPri(m));
+  else{if(!TWELVE_KEY&&window.__mbProviderState?.twelvedata?.status!=='connected')throw 'nokey';const v=await tdSeries(m,'interval=1day&outputsize=365',tdPri(m));
    d=v.map(x=>({t:Date.parse(x.datetime.slice(0,10)+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).reverse()}
   store.set(ck,{day:today,at:Date.now(),d});return d;
  }catch(e){if(c)return c.d;throw e}
@@ -1712,7 +1759,7 @@ async function getCandles(m,tf,opts){
  });
  const ck='mb_'+m.k+tf;let stale=null;
  try{const c=JSON.parse(localStorage.getItem(ck));if(c&&c.d){stale=c;if(!(opts&&opts.fresh)&&Date.now()-c.at<9e5)return c.d}}catch(e){}
- if(!TWELVE_KEY)throw'nokey';
+ if(!TWELVE_KEY&&window.__mbProviderState?.twelvedata?.status!=='connected')throw'nokey';
  return NET.shared('t:'+m.sym+':'+tf,0,async()=>{
   try{
    const v=await tdSeries(m,`interval=${T[3]}&outputsize=300`,tdPri(m));
@@ -1779,14 +1826,22 @@ function openedWhy(m){const cv=cov(m),T=tfl(m.tf),e=m.rd[m.tf],hot=cv.read.filte
  
 /* ---- cards ---- */
 const app=document.getElementById('app'),note=document.getElementById('note'),bar=document.getElementById('bar');
-const keyBtn=(id,msg,k,reload)=>document.getElementById(id).onclick=()=>{const v=prompt(msg,localStorage.getItem(k)||'');if(v!==null){try{v.trim()?localStorage.setItem(k,v.trim()):localStorage.removeItem(k);if(reload)location.reload()}catch(e){alert('Could not save the key in this browser.')}}};
-keyBtn('tdkey','Paste your Twelve Data API key. It is stored only in this browser. Leave empty to remove it.','mb_td_key',true);
-keyBtn('aikey','Paste a Google Gemini key (AIza… or AQ…) or Anthropic key (sk-ant-…). Stored only in this browser. Leave empty to remove it.','mb_ai_key',false);
-const settingsActions=document.getElementById('mb-settings-actions');['tdkey','aikey'].forEach((id,i)=>{const b=document.getElementById(id);if(b){b.textContent=i?'Connect AI assistant':'Connect market data';settingsActions.appendChild(b)}});
-
 const dataStatus=document.getElementById('mb-data-status');
-function paintDataStatus(){if(!dataStatus)return;const connected=!!(localStorage.getItem('mb_td_key')||'').trim();dataStatus.textContent=connected?'Twelve Data · key saved':'Connect Twelve Data';dataStatus.classList.toggle('is-connected',connected);dataStatus.title=connected?'A Twelve Data API key is saved in this browser. Click to replace or remove it.':'Add your Twelve Data API key to load forex, indices and volatility data.'}
-paintDataStatus();dataStatus?.addEventListener('click',()=>document.getElementById('tdkey')?.click());
+function paintDataStatus(){
+ if(!dataStatus)return;
+ const cloud=window.__mbProviderState?.twelvedata?.status,local=!!(localStorage.getItem('mb_td_key')||'').trim();
+ const connected=cloud==='connected'||(!cloud&&local),queue=window.__mbTdQueue||{queued:0,active:false};
+ dataStatus.textContent=queue.active?'Twelve Data · loading':queue.queued?'Twelve Data · '+queue.queued+' queued':connected?'Twelve Data · connected':cloud==='invalid_key'?'Twelve Data · key rejected':cloud==='rate_limited'?'Twelve Data · rate limited':'Connect Twelve Data';
+ dataStatus.classList.toggle('is-connected',connected);
+ dataStatus.title=connected?'Twelve Data is connected to your account.':'Manage provider connections in Account Center.';
+}
+paintDataStatus();
+window.addEventListener('mb-td-queue',e=>{window.__mbTdQueue=e.detail;paintDataStatus()});
+dataStatus?.addEventListener('click',()=>{const b=document.getElementById('mb-cloud-open'),p=document.getElementById('mb-cloud-panel');if(b&&p){p.hidden=false;b.setAttribute('aria-expanded','true');document.getElementById('mb-provider-settings')?.scrollIntoView({block:'nearest',behavior:'smooth'});}});
+window.addEventListener('mb-provider-state',()=>{
+ paintDataStatus();
+ if(window.__mbProviderState?.twelvedata?.status==='connected')live.filter(m=>m.src==='t'&&!m.res&&m.el.style.display!=='none').forEach(m=>{m._scanStarted=false;m._scanQueued=false;runScan(m)});
+});
 const live=MARKETS.filter(m=>m.on!==false);
 const MARKET_VISITS_KEY='mb_market_visits_v1',marketVisits=store.get(MARKET_VISITS_KEY,{});
 const marketGroupOrder=[...new Set(live.map(m=>m.g))];
@@ -1839,8 +1894,9 @@ function say(m,who,text){const d=document.createElement('div');d.className='msg 
 async function ask(m,q){
  q=q.trim();if(!q||!m.res)return;
  say(m,'u',q);
- const key=localStorage.getItem('mb_ai_key');
- if(!key){say(m,'a','Typed questions need an AI key. Add one with the AI key button at the top. The quick questions work without it.');return}
+ const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'google';
+ const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
+ if(!key&&!cloudAI){say(m,'a','Connect Google Gemini or Anthropic in Account Center to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
  try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI(key,sysFor(m,win),m.hist.slice(-7));m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
@@ -2068,7 +2124,7 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Add your Twelve Data key using the Data key button in the header.':e==='ratelimit'?'Twelve Data is catching its breath (the free plan allows about 8 requests a minute). This market will load when you open it again.':m.src==='t'?'No data came back for this market. Check the key, or this market may need a paid Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data to load this market.</a>';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Connect Twelve Data in Account Center to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. This market is queued to retry when the provider is ready.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
 }
 let chartLibraryPromise=null;
 const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
@@ -2676,8 +2732,9 @@ ${mbMarketContext()}`;
   if(mbGreetingStarted)return;mbGreetingStarted=true;
   if(mbChat.length){mbChat.slice(-12).forEach(x=>mbBubble(x.role==='user'?'user':'assistant',x.text));}
   if(localStorage.getItem(MB_GREETING_KEY)===new Date().toISOString().slice(0,10))return;
-  const key=localStorage.getItem('mb_ai_key');
-  if(!key){mbBubble('assistant',mbWelcome()+' Connect your AI assistant in Local settings to enable live replies.');return}
+  const key=localStorage.getItem('mb_ai_key')||'',chosen=localStorage.getItem('mb_ai_provider')||'google';
+  const cloudAI=window.__mbProviderState?.[chosen]?.status==='connected';
+  if(!key&&!cloudAI){mbBubble('assistant',mbWelcome()+' Connect an AI provider in Account Center to enable live replies.');return}
   const pending=mbBubble('assistant','Getting the market conversation ready…');pending.classList.add('pending');
   try{const greetingHistory=mbChat.slice(-10).map(x=>({role:x.role,text:x.text}));greetingHistory.push({role:'user',text:'Open today’s MarketBrain conversation.'});const t=await callAI(key,mbSystem()+'\n\nYou are opening the conversation. Greet the trader naturally for the current time of day. Be warm and genuinely interested in markets. Ask how they slept or how they are arriving, and invite them to share what they did since the last conversation or what is on their mind. Use prior conversation and journal context if available. Do not claim to have monitored markets while they were away. Keep it to 2–4 natural sentences.',greetingHistory);pending.textContent=t;pending.classList.remove('pending');mbChat.push({role:'assistant',text:t});mbSave();localStorage.setItem(MB_GREETING_KEY,new Date().toISOString().slice(0,10));}
   catch(e){pending.textContent=mbWelcome()+' I could not reach the AI service just now: '+(e.message||e);pending.classList.remove('pending')}
@@ -2685,7 +2742,9 @@ ${mbMarketContext()}`;
  const mbReadImage=f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(f)});
  const mbSend=async()=>{
   const q=input.value.trim();if(!q&&!mbImage)return;
-  const key=localStorage.getItem('mb_ai_key');if(!key){mbBubble('assistant','Connect your AI assistant in Local settings first. The key stays in this browser and is sent directly to your selected AI provider.');return}
+  const key=localStorage.getItem('mb_ai_key')||'',chosenAI=localStorage.getItem('mb_ai_provider')||'google';
+  const cloudAI=window.__mbProviderState?.[chosenAI]?.status==='connected';
+  if(!key&&!cloudAI){mbBubble('assistant','Connect Google Gemini or Anthropic in Account Center to enable replies.');return}
   const imageData=mbImage,preview=imageData&&imageData.url;
   mbBubble('user',q||'Please read this chart screenshot.',preview);
   const userText=q+(imageData?'\n[The user attached a chart screenshot for visual analysis.]':'');
@@ -2694,13 +2753,19 @@ ${mbMarketContext()}`;
   try{
    let answer;
    if(imageData){
-    if(!/^(AIza|AQ\.)/.test(key))throw new Error('Screenshot understanding currently requires a Google Gemini API key. Connect a Gemini key in Local settings, then send the screenshot again.');
-    const base64=imageData.url.split(',')[1];
-    const contents=mbChat.slice(-12).map((x,i)=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.text}]}));
-    contents[contents.length-1].parts.push({inline_data:{mime_type:imageData.mime,data:base64}});
-    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:mbSystem()}]},contents,generationConfig:{maxOutputTokens:1800,temperature:.55}})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Gemini request failed ('+response.status+').');
-    answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n');if(!answer)throw new Error('Gemini returned no readable answer.');
+    const base64=imageData.url.split(',')[1],history=mbChat.slice(-12).map(x=>({role:x.role,text:x.text}));
+    if(window.__mbProviderState?.google?.status==='connected'&&window.__mbProviderInvoke){
+     const result=await window.__mbProviderInvoke({action:'ai-image',provider:'google',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}});
+     if(!result.ok)throw new Error(result.error||'Gemini could not read the screenshot.');
+     answer=result.text;
+    }else{
+     if(!/^(AIza|AQ\.)/.test(key))throw new Error('Screenshot understanding requires a Google Gemini key. Connect Gemini in Account Center.');
+     const contents=history.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.text}]}));
+     contents[contents.length-1].parts.push({inline_data:{mime_type:imageData.mime,data:base64}});
+     const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:mbSystem()}]},contents,generationConfig:{maxOutputTokens:1800,temperature:.55}})});
+     const data=await response.json();if(!response.ok)throw new Error(data.error?.message||'Gemini request failed ('+response.status+').');
+     answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n');if(!answer)throw new Error('Gemini returned no readable answer.');
+    }
    }else answer=await callAI(key,mbSystem(),mbChat.slice(-12).map(x=>({role:x.role,text:x.text})));
    pending.textContent=answer;pending.classList.remove('pending');mbChat.push({role:'assistant',text:answer});mbSave();
   }catch(e){pending.textContent='I could not complete that reply. '+(e.message||String(e));pending.classList.remove('pending');}
@@ -3104,6 +3169,9 @@ ${mbMarketContext()}`;
     currentUserId = null;
     active = false;
     userBox.hidden = true;
+    if (providerSettings) providerSettings.hidden = true;
+    providerLoadUser = null; window.__mbProviderState = {};
+    window.dispatchEvent(new CustomEvent('mb-provider-state', { detail:{} }));
     form.hidden = false;
     openButton.setAttribute('aria-label','Account · sign in');
     setAccountState('Private workspace', 'idle');
@@ -3114,7 +3182,9 @@ ${mbMarketContext()}`;
 
   function showSignedInShell(email) {
     form.hidden = true;
+    if (providerSettings) providerSettings.hidden = false;
     userBox.hidden = false;
+    if (providerSettings) providerSettings.hidden = false;
     openButton.setAttribute('aria-label','Account · signed in');
     setAccountState('Signed in', 'connected');
     $('mb-cloud-user-email').textContent = email || 'Signed-in account';
@@ -3129,7 +3199,8 @@ ${mbMarketContext()}`;
     const changedUser = currentUserId !== session.user.id;
     currentUserId = session.user.id;
     showSignedInShell(session.user.email);
-    if (changedUser) inspectWorkspace();
+    if (changedUser) { inspectWorkspace(); providerLoadUser = null; }
+    refreshProviderConnections().catch(error => providerMessageText(error.message || 'Could not load provider connections.'));
   }
 
   /* The cloud client is created once, the first time something needs it. */
@@ -3152,6 +3223,126 @@ ${mbMarketContext()}`;
     })().catch(error => { clientPromise = null; throw error; });
     return clientPromise;
   }
+
+  const providerSettings = $('mb-provider-settings');
+  const providerChoice = $('mb-provider-choice');
+  const providerKey = $('mb-provider-key');
+  const providerMessage = $('mb-provider-message');
+  const providerStatuses = $('mb-provider-statuses');
+  const providerButtons = ['mb-provider-save','mb-provider-test','mb-provider-remove','mb-provider-import-legacy'].map(id => $(id)).filter(Boolean);
+  const providerNames = { twelvedata:'Twelve Data', google:'Google Gemini', anthropic:'Anthropic' };
+  let providerBusy = false, providerLoadUser = null;
+  function providerMessageText(text) { if (providerMessage) providerMessage.textContent = text; }
+  function renderProviderStatuses(connections = []) {
+    if (!providerStatuses) return;
+    const state = Object.fromEntries(connections.map(row => [row.provider, row]));
+    window.__mbProviderState = state;
+    providerStatuses.replaceChildren();
+    for (const provider of ['twelvedata','google','anthropic']) {
+      const row = state[provider] || {};
+      const status = row.status || 'disconnected';
+      const labels = {connected:'Connected',saved:'Saved · test required',invalid_key:'Invalid key',rate_limited:'Rate limited',error:'Needs attention',disconnected:'Disconnected'};
+      const item = document.createElement('div'), name = document.createElement('strong'), value = document.createElement('span');
+      name.textContent = providerNames[provider]; value.textContent = labels[status] || 'Disconnected'; value.dataset.state = status;
+      item.append(name,value); providerStatuses.append(item);
+    }
+    const aiChoice = localStorage.getItem('mb_ai_provider');
+    if ((!aiChoice || state[aiChoice]?.status !== 'connected') && ['google','anthropic'].some(p => state[p]?.status === 'connected')) {
+      localStorage.setItem('mb_ai_provider', ['google','anthropic'].find(p => state[p]?.status === 'connected'));
+    }
+    const legacy = !!(localStorage.getItem('mb_td_key') || localStorage.getItem('mb_ai_key'));
+    const legacyBox = $('mb-provider-legacy'); if (legacyBox) legacyBox.hidden = !legacy;
+    window.dispatchEvent(new CustomEvent('mb-provider-state', { detail: state }));
+  }
+  async function providerAction(payload) {
+    const client = await ensureClient();
+    const { data, error } = await client.functions.invoke('provider-gateway', { body: payload });
+    if (error) {
+      let message = error.message || 'Provider request failed.';
+      try { const body = await error.context.json(); message = body.error || message; } catch (_) {}
+      throw new Error(message);
+    }
+    if (data?.provider && data?.status) {
+      const next = { ...(window.__mbProviderState || {}), [data.provider]: { provider:data.provider, status:data.status, last_error_code:data.code || null } };
+      renderProviderStatuses(Object.values(next));
+    }
+    if (!data?.ok) {
+      const e = new Error(data?.error || 'Provider request failed.');
+      e.code = data?.code || 'provider_error'; e.status = data?.status || 'error'; throw e;
+    }
+    return data;
+  }
+  window.__mbProviderInvoke = providerAction;
+  async function refreshProviderConnections() {
+    if (!session || !session.user || providerLoadUser === session.user.id) return;
+    providerLoadUser = session.user.id;
+    try {
+      const data = await providerAction({ action:'list' });
+      renderProviderStatuses(data.connections || []);
+      providerMessageText('Your provider keys are stored encrypted in your private account.');
+    } catch (error) {
+      providerMessageText(error.message || 'Could not load provider connections.');
+      providerLoadUser = null;
+    }
+  }
+  async function runProviderAction(action) {
+    if (providerBusy) return;
+    const provider = providerChoice.value;
+    providerBusy = true; providerButtons.forEach(b => b.disabled = true);
+    try {
+      if (action === 'save') {
+        const key = providerKey.value.trim();
+        if (!key) { providerMessageText('Paste the provider key first.'); return; }
+        if (provider === 'google' || provider === 'anthropic') localStorage.setItem('mb_ai_provider', provider);
+        providerMessageText('Saving securely and testing the provider…');
+        const result = await providerAction({ action:'save', provider, key });
+        providerKey.value = '';
+        providerMessageText(result.message || 'Provider connected.');
+      } else if (action === 'test') {
+        providerMessageText('Testing the saved provider key…');
+        const result = await providerAction({ action:'test', provider });
+        providerMessageText(result.message || 'Connection tested.');
+      } else if (action === 'remove') {
+        if (!window.confirm('Remove this provider key from your MarketBrain account?')) return;
+        await providerAction({ action:'remove', provider });
+        providerMessageText(providerNames[provider] + ' key removed from your account.');
+      }
+      await refreshProviderConnections();
+    } catch (error) {
+      providerMessageText(error.message || 'Provider action failed.');
+      await refreshProviderConnections();
+    } finally {
+      providerBusy = false; providerButtons.forEach(b => b.disabled = false);
+    }
+  }
+  $('mb-provider-save')?.addEventListener('click', () => runProviderAction('save'));
+  $('mb-provider-test')?.addEventListener('click', () => runProviderAction('test'));
+  $('mb-provider-remove')?.addEventListener('click', () => runProviderAction('remove'));
+  $('mb-provider-choice')?.addEventListener('change', () => { if (['google','anthropic'].includes(providerChoice.value)) localStorage.setItem('mb_ai_provider', providerChoice.value); });
+  $('mb-provider-import-legacy')?.addEventListener('click', async () => {
+    if (providerBusy) return;
+    const pending = [];
+    const td = localStorage.getItem('mb_td_key'); if (td) pending.push(['twelvedata',td,'mb_td_key']);
+    const ai = localStorage.getItem('mb_ai_key'); if (ai) pending.push([/^(sk-ant-|sk-ant_)/.test(ai)?'anthropic':'google',ai,'mb_ai_key']);
+    if (!pending.length) { providerMessageText('No older browser keys were found.'); return; }
+    if (!window.confirm('Move the existing browser keys into this signed-in account? They will be encrypted and removed from this browser after transfer.')) return;
+    providerBusy = true; providerButtons.forEach(b => b.disabled = true);
+    try {
+      for (const [provider,key,storageKey] of pending) {
+        if (provider === 'google' || provider === 'anthropic') localStorage.setItem('mb_ai_provider',provider);
+        try { await providerAction({action:'save',provider,key}); }
+        catch (error) {
+          if (!['invalid_key','rate_limited','provider_error'].includes(error.code)) throw error;
+        }
+        localStorage.removeItem(storageKey);
+      }
+      await refreshProviderConnections();
+      providerMessageText('Existing keys moved into your encrypted account. Reloading MarketBrain to finish switching away from browser storage…');
+      setTimeout(() => location.reload(), 900);
+    } catch (error) {
+      providerMessageText(error.message || 'Could not move the older keys. They have been left in this browser.');
+    } finally { providerBusy = false; providerButtons.forEach(b => b.disabled = false); }
+  });
 
   function unavailable(error) {
     setStatus('Cloud account unavailable');
