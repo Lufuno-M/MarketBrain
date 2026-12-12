@@ -2999,7 +2999,7 @@ ${mbMarketContext()}`;
     if (root) root.classList.toggle('mb-account-connecting', mode === 'connecting');
     if (root) root.classList.toggle('mb-account-error', mode === 'error');
     if (root) root.classList.toggle('mb-account-signed-out', mode === 'idle');
-    if (root && button) button.setAttribute('aria-label', 'Open Account Center · ' + (mode === 'connected' ? 'signed in' : mode === 'connecting' ? 'connecting' : mode === 'error' ? 'connection unavailable' : 'not signed in'));
+    if (root && openButton) openButton.setAttribute('aria-label', 'Open Account Center · ' + (mode === 'connected' ? 'signed in' : mode === 'connecting' ? 'connecting' : mode === 'error' ? 'connection unavailable' : 'not signed in'));
   }
   function setStatus(text) { status.textContent = text; }
   function setMessage(text) { message.textContent = text; const authMessage = $('mb-cloud-auth-message'); if (authMessage) authMessage.textContent = text; }
@@ -3289,7 +3289,7 @@ ${mbMarketContext()}`;
     try {
       const data = await providerAction({ action:'list' });
       renderProviderStatuses(data.connections || []);
-      providerMessageText('Your provider keys are stored encrypted in your private account.');
+      if (!force) providerMessageText('Your provider keys are stored encrypted in your private account.');
     } catch (error) {
       providerMessageText(error.message || 'Could not load provider connections.');
       providerLoadUser = null;
