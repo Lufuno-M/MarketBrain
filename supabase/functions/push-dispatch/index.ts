@@ -149,14 +149,18 @@ async function runMarketSurges(admin: any) {
       if (Math.abs(change) < market.threshold) continue;
       const direction = change > 0 ? "surged" : "dropped";
       const eventKey = "surge:" + market.symbol + ":" + candleAt + ":" + direction;
+      const payload = {
+        title: market.label + (change > 0 ? " price surge" : " sharp drop"),
+        body: market.label + " moved " + (change > 0 ? "+" : "") + change.toFixed(2) + "% over the previous 5-minute candle.",
+        url: "/#markets", tag: eventKey
+      };
       for (const userId of eligible) {
         if (!await claimEvent(admin, userId, eventKey, "surge")) continue;
-        const sent = await sendUserPush(admin, userId, {
-          title: market.label + (change > 0 ? " price surge" : " sharp drop"),
-          body: market.label + " moved " + (change > 0 ? "+" : "") + change.toFixed(2) + "% over the previous 5-minute candle.",
-          url: "/#markets", tag: eventKey
-        });
-        surgeSent += sent;
+        surgeSent += await sendUserPush(admin, userId, payload);
+      }
+      for (const deviceId of eligibleDevices) {
+        if (!await claimDeviceEvent(admin, deviceId, eventKey, "surge")) continue;
+        surgeSent += await sendDevicePush(admin, deviceId, payload);
       }
     } catch (error) { console.error("market surge check failed", market.symbol, String((error as Error)?.message || error).slice(0, 120)); }
   }
