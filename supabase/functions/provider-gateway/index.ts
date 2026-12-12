@@ -180,6 +180,7 @@ Deno.serve(async (req: Request) => {
         user_id: userId,
         calendar_enabled: preferences.calendar !== false,
         news_enabled: preferences.news !== false,
+        surges_enabled: preferences.surges !== false,
         updated_at: new Date().toISOString()
       };
       const { error } = await admin.from("mb_push_preferences").upsert(row, { onConflict: "user_id" });
