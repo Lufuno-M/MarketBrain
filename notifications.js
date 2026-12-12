@@ -7,15 +7,26 @@
  const modal=$('#mb-alerts'),open=$('#alerts-open'),close=$('#mb-alert-close'),form=$('#mb-price-form');
  const symbol=$('#mb-alert-symbol'),direction=$('#mb-alert-direction'),target=$('#mb-alert-target');
  const list=$('#mb-price-list'),status=$('#mb-alert-status'),enable=$('#mb-alert-permission');
- if(!modal||!open||!Array.isArray(window.live||window.MARKETS||[]))return;
- const markets=window.live||window.MARKETS||[];
+ if(!modal||!open||!Array.isArray(live))return;
+ const markets=live;
  const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let alerts=read(KEY,[]),prefs={surges:true,news:true,calendar:true,...read(PREF,{})},busy=false;
  const fmt=(m,p)=>{const n=Number(p);return Number.isFinite(n)?(n<10?n.toFixed(5):n<1000?n.toFixed(3):n.toFixed(2)):'—'};
  const byKey=k=>markets.find(m=>m.k===k);
- const invoke=async payload=>{if(!window.__mbProviderInvoke)throw new Error('Sign in to your MarketBrain account to manage push alerts.');return window.__mbProviderInvoke(payload)};
+ const deviceId=(()=>{let id=localStorage.getItem('mb_push_device_id');if(!/^[0-9a-f-]{36}$/i.test(id||'')){id=crypto.randomUUID();localStorage.setItem('mb_push_device_id',id)}return id})();
+ async function deviceAction(payload){
+  const config=await window.__mbCloudConfig();
+  const response=await fetch(config.url.replace(/\\/+$/,'')+'/functions/v1/push-device',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':config.publishableKey,'Authorization':'Bearer '+config.publishableKey},
+   body:JSON.stringify({...payload,deviceId})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'MarketBrain push service is unavailable.');
+  return data;
+ }
+ const invoke=async payload=>{if(!window.__mbProviderInvoke)throw new Error('Sign in to your MarketBrain account to manage custom price levels.');return window.__mbProviderInvoke(payload)};
  function setStatus(message){status.textContent=message}
  function render(){
   list.innerHTML=alerts.length?alerts.map(a=>{const m=byKey(a.k);return '<div class="mb-alert-row"><div><strong>'+esc((m?m.k+' · '+m.name:a.k)+' '+(a.direction==='above'?'above':'below')+' '+fmt(m,a.target))+'</strong><small>Background price alert</small></div><button type="button" data-remove-alert="'+esc(a.id)+'">Remove</button></div>'}).join(''):'<div class="mb-alert-empty">No custom price levels saved.</div>';
@@ -29,7 +40,7 @@
  async function savePrefs(){
   prefs={surges:$('#mb-push-surges').checked,news:$('#mb-push-news').checked,calendar:$('#mb-push-calendar').checked};
   write(PREF,prefs);
-  try{await invoke({action:'push-preferences',preferences:prefs});setStatus('Your notification preferences are saved.')}
+  try{await deviceAction({action:'preferences',preferences:prefs});setStatus('Your notification preferences are saved.')}
   catch(e){setStatus(e.message||'Could not save notification preferences.')}
  }
  ['surges','news','calendar'].forEach(k=>$('#mb-push-'+k).addEventListener('change',savePrefs));
@@ -69,13 +80,13 @@
    const permission=await Notification.requestPermission();if(permission!=='granted'){setStatus('Notification permission was not granted.');await refreshPushState();return}
    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
-   const saved=await invoke({action:'push-subscribe',subscription:sub.toJSON()});
+   const saved=await deviceAction({action:'subscribe',subscription:sub.toJSON()});
    await invoke({action:'push-preferences',preferences:prefs});
    setStatus(saved.message||'This device is registered for push.');await refreshPushState();
   }catch(error){setStatus(error.message||'Could not enable push notifications.')}
  });
  $('#mb-alert-test').addEventListener('click',async()=>{
-  try{const result=await invoke({action:'push-test'});setStatus(result.message||'Test push sent.')}
+  try{const result=await deviceAction({action:'test'});setStatus(result.message||'Test push sent.')}
   catch(error){setStatus(error.message||'Could not send a test push.')}
  });
  render();refreshPushState();
