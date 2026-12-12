@@ -99,20 +99,34 @@ async function sendUserPush(admin: any, userId: string, payload: Record<string, 
   }
   return sent;
 }
+async function claimDeviceEvent(admin: any, deviceId: string, eventKey: string, kind: "calendar" | "news" | "surge") {
+ const {data,error}=await admin.from("mb_push_device_events").upsert({device_id:deviceId,event_key:eventKey,kind},{onConflict:"device_id,event_key",ignoreDuplicates:true}).select("id").maybeSingle();
+ if(error)throw error; return !!data;
+}
+async function sendDevicePush(admin: any, deviceId: string, payload: Record<string, unknown>) {
+ const {data:rows,error}=await admin.from("mb_push_subscriptions").select("id,endpoint,p256dh,auth").eq("device_id",deviceId);
+ if(error)throw error; let sent=0;
+ for(const row of rows||[]){try{await webpush.sendNotification({endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},JSON.stringify(payload),{TTL:300});sent++;}catch(problem){const code=Number((problem as any)?.statusCode||0);if(code===404||code===410)await admin.from("mb_push_subscriptions").delete().eq("id",row.id);}}
+ return sent;
+}
 function parseGdeltDate(value: unknown) {
   const text = String(value || "");
   if (!/^\d{8}T\d{6}Z$/.test(text)) return NaN;
   return Date.parse(text.slice(0,4)+"-"+text.slice(4,6)+"-"+text.slice(6,8)+"T"+text.slice(9,11)+":"+text.slice(11,13)+":"+text.slice(13,15)+"Z");
 }
 async function runMarketSurges(admin: any) {
-  const { data: subscriptions, error } = await admin.from("mb_push_subscriptions").select("user_id");
+  const { data: subscriptions, error } = await admin.from("mb_push_subscriptions").select("user_id,device_id");
   if (error || !subscriptions?.length) return { surgeSent: 0, surgeChecks: 0 };
-  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id))];
+  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id).filter(Boolean))];
+  const deviceIds = [...new Set(subscriptions.map((row: any) => row.device_id).filter(Boolean))];
   const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
     .select("user_id,surges_enabled").in("user_id", userIds);
   if (prefError) throw prefError;
   const eligible = userIds.filter((id: string) => preferenceRows?.find((row: any) => row.user_id === id)?.surges_enabled !== false);
-  if (!eligible.length) return { surgeSent: 0, surgeChecks: 0 };
+  const { data: devicePrefs, error: devicePrefError } = await admin.from("mb_push_device_preferences").select("device_id,surges_enabled").in("device_id", deviceIds);
+  if (devicePrefError) throw devicePrefError;
+  const eligibleDevices = deviceIds.filter((id: string) => devicePrefs?.find((row: any) => row.device_id === id)?.surges_enabled !== false);
+  if (!eligible.length && !eligibleDevices.length) return { surgeSent: 0, surgeChecks: 0 };
   const markets = [
     { symbol: "BTCUSDT", label: "Bitcoin", threshold: 1.25 },
     { symbol: "ETHUSDT", label: "Ethereum", threshold: 1.5 },
