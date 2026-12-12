@@ -31,7 +31,7 @@
   if(inbox.some(x=>x.id===id))return;
   const item={id,title,body,at:Date.now(),read:false,url:url||''};
   inbox.unshift(item);inbox=inbox.slice(0,50);saveInbox();render();
-  if('Notification'in window&&Notification.permission==='granted'){
+  if('Notification'in window&&Notification.permission==='granted'&&!window.__mbPushRegistered){
    try{const n=new Notification(title,{body,tag:id,icon:'/favicon.ico'});n.onclick=()=>{window.focus();if(url)window.open(url,'_blank','noopener');n.close()}}catch(e){}
   }
  }
@@ -41,32 +41,72 @@
  modal.addEventListener('click',e=>{if(e.target===modal)closePanel()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))closePanel()});
  symbol.innerHTML=live.filter(m=>m.on!==false).map(m=>'<option value="'+esc(m.k)+'">'+esc(m.k+' · '+m.name)+'</option>').join('');
- form.addEventListener('submit',e=>{
+ form.addEventListener('submit',async e=>{
   e.preventDefault();const m=byKey(symbol.value),v=Number(target.value);
   if(!m||!Number.isFinite(v)||v<=0){status.textContent='Choose an instrument and enter a valid target price.';return}
-  alerts.unshift({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:m.k,direction:direction.value,target:v,lastPrice:null,fired:false,created:Date.now()});
-  saveAlerts();target.value='';render();status.textContent=m.src==='t'&&!TWELVE_KEY?'Price alert saved, but connect your Twelve Data key before this instrument can be monitored.':'Price alert saved in this browser. It will be checked while this page is open.';
+  const id=crypto.randomUUID(),source=({b:'binance',d:'deriv',t:'twelvedata'})[m.src];
+  const alert={id,k:m.k,sym:m.sym,source,direction:direction.value,target:v,lastPrice:null,fired:false,created:Date.now()};
+  alerts.unshift(alert);saveAlerts();target.value='';render();
+  const cloudTD=window.__mbProviderState?.twelvedata?.status==='connected';
+  status.textContent=m.src==='t'&&!TWELVE_KEY&&!cloudTD?'Price alert saved on this device. Connect Twelve Data to monitor it.':'Price alert saved on this device.';
+  if(window.__mbProviderInvoke){
+   try{const result=await window.__mbProviderInvoke({action:'price-alert-save',alert:{id,market_key:m.k,label:m.name,symbol:m.sym,source,direction:direction.value,target:v}});status.textContent=result.message||'Price alert saved for background monitoring.';}
+   catch(error){status.textContent='Saved on this device only. Sign in to enable background monitoring. '+(error.message||'');}
+  }
  });
- priceList.addEventListener('click',e=>{
+ priceList.addEventListener('click',async e=>{
   const b=e.target.closest('[data-remove-alert]');if(!b)return;
-  alerts=alerts.filter(a=>a.id!==b.dataset.removeAlert);saveAlerts();render();
+  const id=b.dataset.removeAlert;alerts=alerts.filter(a=>a.id!==id);saveAlerts();render();
+  if(window.__mbProviderInvoke&&/^[0-9a-f-]{36}$/i.test(id)){
+   try{await window.__mbProviderInvoke({action:'price-alert-remove',id});}catch(error){status.textContent='Removed locally; account sync could not be confirmed.';}
+  }
  });
  inboxList.addEventListener('click',e=>{
   const b=e.target.closest('[data-read-notice]');if(!b)return;
   const item=inbox.find(x=>x.id===b.dataset.readNotice);if(item)item.read=true;saveInbox();render();
  });
- $('#mb-calendar-toggle').addEventListener('change',e=>{prefs.calendar=e.target.checked;savePrefs()});
- $('#mb-news-toggle').addEventListener('change',e=>{prefs.news=e.target.checked;savePrefs()});
- $('#mb-alert-permission').addEventListener('click',async()=>{
-  if(!('Notification'in window)){status.textContent='This browser does not support desktop notifications.';return}
-  if(!isSecureContext){status.textContent='Browser notifications require HTTPS. Open the secure MarketBrain address.';return}
-  try{const p=await Notification.requestPermission();status.textContent=p==='granted'?'Browser notifications enabled on this device.':'Permission was not granted. In-app notifications will still appear while the page is open.'}
-  catch(e){status.textContent='The browser could not request notification permission.'}
+ $('#mb-calendar-toggle').addEventListener('change',e=>{
+  prefs.calendar=e.target.checked;savePrefs();
+  if(window.__mbProviderInvoke)window.__mbProviderInvoke({action:'push-preferences',preferences:prefs}).catch(()=>{});
  });
- $('#mb-alert-test').addEventListener('click',()=>{
+ $('#mb-news-toggle').addEventListener('change',e=>{
+  prefs.news=e.target.checked;savePrefs();
+  if(window.__mbProviderInvoke)window.__mbProviderInvoke({action:'push-preferences',preferences:prefs}).catch(()=>{});
+ });
+ const PUSH_VAPID_PUBLIC_KEY='BNpl3hAKzi2_yZevO6C4o2Qxid-4oxx4bHPGXFoLLgiVRwiMq4R0jYFvhVdzAfrZZlpnGPBfswqdPu49OfsTtck';
+ function pushKeyBytes(value){
+  const pad='='.repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ }
+ $('#mb-alert-permission').addEventListener('click',async()=>{
+  if(!('Notification'in window)){status.textContent='This browser does not support notifications.';return}
+  if(!isSecureContext){status.textContent='Notifications require the secure MarketBrain address.';return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(ios&&!standalone){status.textContent='On iPhone or iPad, first add MarketBrain to your Home Screen, then open it from its icon to enable push.';return}
+  try{
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted'){status.textContent='Permission was not granted. In-app notifications still work while MarketBrain is open.';return}
+   if(!('serviceWorker'in navigator)||!('PushManager'in window)){status.textContent='This browser allows local notifications but does not support web push.';return}
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC_KEY)});
+   if(!window.__mbProviderInvoke)throw new Error('Sign in to your MarketBrain account before registering this device.');
+   const saved=await window.__mbProviderInvoke({action:'push-subscribe',subscription:subscription.toJSON()});
+   await window.__mbProviderInvoke({action:'push-preferences',preferences:prefs});
+   window.__mbPushRegistered=true;
+   status.textContent=saved.message||'Background push is enabled for this device.';
+   $('#mb-alert-permission').textContent='Push enabled on this device';
+  }catch(e){status.textContent='Could not enable background push: '+(e.message||String(e))}
+ });;
+ $('#mb-alert-test').addEventListener('click',async()=>{
   addNotice('MarketBrain notifications are working','This is a test notification from your current browser.','mb-test-'+Date.now());
   status.textContent='Test added to the notification centre.';
- });
+  if(window.__mbProviderInvoke){
+   try{const result=await window.__mbProviderInvoke({action:'push-test'});status.textContent=result.message||'Push test completed.';}
+   catch(e){if(!/no push subscription|enable push/i.test(e.message||''))status.textContent='In-app test worked; push test: '+(e.message||String(e));}
+  }
+ });;
  async function currentPrice(m){
   if(!m)return null;
   if(m.src==='b'){
@@ -75,6 +115,11 @@
   }
   if(m.src==='d'){
    const r=await derivRequest({ticks:m.sym});const p=Number(r.tick&&r.tick.quote||r.data&&r.data.tick&&r.data.tick.quote);if(Number.isFinite(p))return p;throw Error('Deriv did not return a tick');
+  }
+  if(window.__mbProviderState?.twelvedata?.status==='connected'&&window.__mbProviderInvoke){
+   const result=await window.__mbProviderInvoke({action:'twelve-price',symbol:m.sym});
+   if(!result.ok||!Number.isFinite(Number(result.price)))throw Error(result.error||'Twelve Data price unavailable');
+   return Number(result.price);
   }
   if(!TWELVE_KEY)throw Error('Connect your Twelve Data key to monitor '+m.k);
   const r=await fetch('https://api.twelvedata.com/price?symbol='+encodeURIComponent(m.sym)+'&apikey='+encodeURIComponent(TWELVE_KEY),{cache:'no-store'});
@@ -139,6 +184,7 @@
   await checkPrices();
  }
  render();
+ if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{window.__mbPushRegistered=!!sub;}).catch(()=>{});
  const supported='Notification'in window;
  if(!supported)$('#mb-alert-permission').textContent='Browser notifications unavailable';
  else if(Notification.permission==='granted')$('#mb-alert-permission').textContent='Browser notifications enabled';
@@ -148,5 +194,5 @@
  setInterval(checkCalendar,5*60000);
  setInterval(checkNews,10*60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkPrices();checkCalendar();checkNews()}});
- status.textContent='Browser notifications are local to this device. Price, calendar and news checks run while MarketBrain is open; closing the page pauses them.';
+ status.textContent='Price alerts, high-impact calendar events and market news are checked by the server every minute for signed-in devices with push enabled.';
 })();
