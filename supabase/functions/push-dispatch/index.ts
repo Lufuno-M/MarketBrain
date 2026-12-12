@@ -74,7 +74,7 @@ async function readPrice(admin: any, alert: any, keyCache: Map<string, string | 
   return price;
 }
 
-async function claimEvent(admin: any, userId: string, eventKey: string, kind: "calendar" | "news") {
+async function claimEvent(admin: any, userId: string, eventKey: string, kind: "calendar" | "news" | "surge") {
   const { data, error } = await admin.from("mb_push_events")
     .upsert({ user_id: userId, event_key: eventKey, kind }, { onConflict: "user_id,event_key", ignoreDuplicates: true })
     .select("id").maybeSingle();
@@ -104,12 +104,57 @@ function parseGdeltDate(value: unknown) {
   if (!/^\d{8}T\d{6}Z$/.test(text)) return NaN;
   return Date.parse(text.slice(0,4)+"-"+text.slice(4,6)+"-"+text.slice(6,8)+"T"+text.slice(9,11)+":"+text.slice(11,13)+":"+text.slice(13,15)+"Z");
 }
+async function runMarketSurges(admin: any) {
+  const { data: subscriptions, error } = await admin.from("mb_push_subscriptions").select("user_id");
+  if (error || !subscriptions?.length) return { surgeSent: 0, surgeChecks: 0 };
+  const userIds = [...new Set(subscriptions.map((row: any) => row.user_id))];
+  const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
+    .select("user_id,surges_enabled").in("user_id", userIds);
+  if (prefError) throw prefError;
+  const eligible = userIds.filter((id: string) => preferenceRows?.find((row: any) => row.user_id === id)?.surges_enabled !== false);
+  if (!eligible.length) return { surgeSent: 0, surgeChecks: 0 };
+  const markets = [
+    { symbol: "BTCUSDT", label: "Bitcoin", threshold: 1.25 },
+    { symbol: "ETHUSDT", label: "Ethereum", threshold: 1.5 },
+    { symbol: "SOLUSDT", label: "Solana", threshold: 2.0 },
+    { symbol: "BNBUSDT", label: "BNB", threshold: 1.5 },
+    { symbol: "XRPUSDT", label: "XRP", threshold: 2.0 }
+  ];
+  let surgeSent = 0, surgeChecks = 0;
+  for (const market of markets) {
+    try {
+      const params = new URLSearchParams({ symbol: market.symbol, interval: "5m", limit: "2" });
+      const response = await fetch("https://api.binance.com/api/v3/klines?" + params, { signal: AbortSignal.timeout(8000) });
+      const candles = await response.json().catch(() => []);
+      if (!response.ok || !Array.isArray(candles) || candles.length < 2) continue;
+      const previous = Number(candles[0]?.[4]), current = Number(candles[1]?.[4]);
+      const candleAt = Number(candles[1]?.[0]);
+      if (!(previous > 0) || !(current > 0) || !Number.isFinite(candleAt)) continue;
+      const change = ((current - previous) / previous) * 100;
+      surgeChecks++;
+      if (Math.abs(change) < market.threshold) continue;
+      const direction = change > 0 ? "surged" : "dropped";
+      const eventKey = "surge:" + market.symbol + ":" + candleAt + ":" + direction;
+      for (const userId of eligible) {
+        if (!await claimEvent(admin, userId, eventKey, "surge")) continue;
+        const sent = await sendUserPush(admin, userId, {
+          title: market.label + (change > 0 ? " price surge" : " sharp drop"),
+          body: market.label + " moved " + (change > 0 ? "+" : "") + change.toFixed(2) + "% over the previous 5-minute candle.",
+          url: "/#markets", tag: eventKey
+        });
+        surgeSent += sent;
+      }
+    } catch (error) { console.error("market surge check failed", market.symbol, String((error as Error)?.message || error).slice(0, 120)); }
+  }
+  return { surgeSent, surgeChecks };
+}
+
 async function runCalendarAndNews(admin: any) {
   const { data: subscriptions, error: subError } = await admin.from("mb_push_subscriptions").select("user_id");
   if (subError || !subscriptions?.length) return { calendarSent: 0, newsSent: 0 };
   const userIds = [...new Set(subscriptions.map((row: any) => row.user_id))];
   const { data: preferenceRows, error: prefError } = await admin.from("mb_push_preferences")
-    .select("user_id,calendar_enabled,news_enabled").in("user_id", userIds);
+    .select("user_id,calendar_enabled,news_enabled,surges_enabled").in("user_id", userIds);
   if (prefError) throw prefError;
   const prefs = new Map((preferenceRows || []).map((row: any) => [row.user_id, row]));
   const now = Date.now();
@@ -235,6 +280,7 @@ Deno.serve(async (req: Request) => {
       console.error("price alert check failed", alert.market_key, String((problem as Error)?.message || problem).slice(0, 160));
     }
   }
+  const surges = await runMarketSurges(admin);
   const other = await runCalendarAndNews(admin);
-  return json({ ok: true, checked, fired, sent, skipped, calendarSent: other.calendarSent, newsSent: other.newsSent });
+  return json({ ok: true, checked, fired, sent, skipped, surgeSent: surges.surgeSent, surgeChecks: surges.surgeChecks, calendarSent: other.calendarSent, newsSent: other.newsSent });
 });
