@@ -121,7 +121,7 @@ header h1::after{content:"";position:absolute;left:4%;right:4%;bottom:-.10em;hei
 .fx b{display:flex;align-items:center;gap:8px;overflow:visible;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
 .fx b::before{content:"";display:block;flex:0 0 9px;width:9px;min-width:9px;height:9px;aspect-ratio:1;border-radius:50%;background:var(--c,var(--pink));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--pink)) 16%,transparent),0 0 9px 2px color-mix(in srgb,var(--c,var(--pink)) 55%,transparent);transform-origin:center;animation:mb-context-pulse 2.15s ease-in-out infinite;will-change:transform,opacity,box-shadow}
 @keyframes mb-context-pulse{0%,100%{transform:scale(.92);opacity:.78;box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--pink)) 13%,transparent),0 0 6px 1px color-mix(in srgb,var(--c,var(--pink)) 42%,transparent)}50%{transform:scale(1.28);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--pink)) 18%,transparent),0 0 13px 3px color-mix(in srgb,var(--c,var(--pink)) 62%,transparent)}}
-.fx b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c)}
+
 .fx .lead{color:var(--ink);font-weight:600;font-size:1.12em}
 .fx .rest{display:block;margin-top:8px}
 .fx .ak{display:inline-block;margin-top:14px;font-size:14px;padding:8px 15px}
@@ -1086,14 +1086,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  @keyframes mb-context-soft-pulse{0%,100%{opacity:.68}50%{opacity:1}}
 }
 </style>
-<style id="mb-live-clock-indicator">
-.fx-clock-pulse{display:inline-flex;align-items:center;gap:3px;margin-right:9px;vertical-align:middle}
-.fx-clock-pulse i{display:block;width:5px;height:5px;border-radius:50%;background:#d99a55;box-shadow:0 0 7px #d99a5570;animation:fx-clock-beat 1.65s ease-in-out infinite}
-.fx-clock-pulse i:nth-child(2){animation-delay:.2s}
-.fx-clock-pulse i:nth-child(3){animation-delay:.4s}
-@keyframes fx-clock-beat{0%,100%{opacity:.38;transform:scale(.78)}50%{opacity:1;transform:scale(1.25)}}
-@media(prefers-reduced-motion:reduce){.fx-clock-pulse i{animation:fx-clock-beat 2.6s ease-in-out infinite!important}}
-</style>
+
 </head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -1488,7 +1481,7 @@ function ctx(m){
  const lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
  L.push(['The data',`Latest candle opened ${m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt)}. ${marketBrainUpdatedLabel(m)}. Source: ${m.src==='b'?'Binance':'Twelve Data'} ${m.sym}, ${c.length} ${tfl(m.tf)} candles covering ${span(c.length*m.tf)}.`+(late?' That candle is more than three candles old, so either the feed is late or the market has gone quiet. The page cannot tell which.':'')]);
  if(m.clockPulseTimer)clearInterval(m.clockPulseTimer);
- m.fx.innerHTML=L.filter(x=>x[1]).map(x=>{const[a,b]=sp(x[1]);return `<div class="fx-row${m.big.has(x[0])?' expanded':''}" data-key="${x[0]}"><b>${x[0]==='The clock'?'<span class="fx-clock-pulse" aria-hidden="true"><i></i><i></i><i></i></span>':''}${x[0]}</b><span><span class="lead">${esc(a)}</span>${b?`<span class="rest">${esc(b)}</span>`:''}</span><button class="chip ak" data-ak>Ask about this</button></div>`}).join('');
+ m.fx.innerHTML=L.filter(x=>x[1]).map(x=>{const[a,b]=sp(x[1]);return `<div class="fx-row${m.big.has(x[0])?' expanded':''}" data-key="${x[0]}"><b>${x[0]}</b><span><span class="lead">${esc(a)}</span>${b?`<span class="rest">${esc(b)}</span>`:''}</span><button class="chip ak" data-ak>Ask about this</button></div>`}).join('');
  const clockRow=m.fx.querySelector('.fx-row[data-key="The clock"]');
  if(clockRow){
   const refreshClock=()=>{if(!clockRow.isConnected)return;const[a,b]=sp(clock(m));const lead=clockRow.querySelector('.lead'),rest=clockRow.querySelector('.rest');if(lead)lead.textContent=a;if(rest){rest.textContent=b;rest.hidden=!b;}else if(b){const node=document.createElement('span');node.className='rest';node.textContent=b;clockRow.querySelector('span').appendChild(node);}};
