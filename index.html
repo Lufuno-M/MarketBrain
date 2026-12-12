@@ -1105,6 +1105,13 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 .mb-provider-statuses span{font-size:10px;color:var(--mute)}
 .mb-provider-statuses span[data-state=connected]{color:#23845b}.mb-provider-statuses span[data-state=invalid_key],.mb-provider-statuses span[data-state=rate_limited]{color:#b24d63}
 .mb-provider-legacy{display:grid;gap:8px;padding-top:10px;border-top:1px solid rgba(89,67,103,.12);font-size:12px;color:var(--mute)}
+.mb-td-rate-settings{display:grid;gap:6px;padding:10px;border:1px solid rgba(89,67,103,.12);border-radius:10px;background:#ffffff80}
+.mb-td-rate-settings[hidden]{display:none!important}
+.mb-td-rate-settings label{font-size:11px;font-weight:700;color:var(--mute)}
+.mb-td-rate-settings>div{display:flex;gap:8px}
+.mb-td-rate-settings input{max-width:110px}
+.mb-td-rate-settings button{min-height:40px;padding:8px 12px;border:1px solid rgba(89,67,103,.16);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.mb-td-rate-settings small{font-size:11px;line-height:1.45;color:var(--mute)}
 @media(max-width:520px){.mb-provider-statuses{grid-template-columns:1fr}.mb-provider-actions{display:grid;grid-template-columns:1fr 1fr}.mb-provider-actions #mb-provider-save{grid-column:1/-1}}
 </style></head><body class="v-cards">
 <div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
@@ -1122,6 +1129,11 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  <select id="mb-provider-choice"><option value="twelvedata">Twelve Data · Market data</option><option value="google">Google Gemini · AI and chart images</option><option value="anthropic">Anthropic · AI assistant</option></select>
  <label for="mb-provider-key">API key</label>
  <input id="mb-provider-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste provider key · never shown again">
+ <div id="mb-td-rate-settings" class="mb-td-rate-settings">
+  <label for="mb-td-rpm">Twelve Data requests per minute</label>
+  <div><input id="mb-td-rpm" type="number" min="1" max="120" step="1" value="8"><button id="mb-td-rpm-apply" type="button">Apply rate</button></div>
+  <small>Default: 8 per minute. Set this no higher than your Twelve Data plan allows. Requests are paced one at a time.</small>
+ </div>
  <div class="mb-provider-actions"><button id="mb-provider-save" type="button">Save &amp; test</button><button id="mb-provider-test" type="button">Test saved key</button><button id="mb-provider-remove" type="button">Remove key</button></div>
  <p id="mb-provider-message" role="status" aria-live="polite">Sign in to connect your own AI and market-data providers.</p>
  <div class="mb-provider-legacy" id="mb-provider-legacy" hidden><span>This browser has older locally saved provider keys.</span><button id="mb-provider-import-legacy" type="button">Move existing keys into this account</button></div>
@@ -1642,7 +1654,7 @@ const NET=(()=>{
   inflight.set(key,p);return p;
  }
  /* Twelve Data requests are serialized and paced across the full minute. Visible markets outrank background scans. */
- const TD_RPM=Math.max(1,Math.min(8,+localStorage.getItem('mb_td_rpm')||8)),TD_GAP=Math.ceil(61000/TD_RPM),tdStamps=[],tdQ=[];
+ const TD_RPM=Math.max(1,Math.min(120,+localStorage.getItem('mb_td_rpm')||8)),TD_GAP=Math.ceil(61000/TD_RPM),tdStamps=[],tdQ=[];
  let tdTimer=null,tdBlockedUntil=0,tdNextAt=0,tdSeq=0,tdBusy=false,tdActiveMarket='';
  function tdQueueState(){window.dispatchEvent(new CustomEvent('mb-td-queue',{detail:{queued:tdQ.length,active:tdBusy,activeMarket:tdActiveMarket,queuedMarkets:tdQ.map(x=>x.market).filter(Boolean),blockedUntil:tdBlockedUntil}}))}
  function tdPump(){
@@ -3239,6 +3251,8 @@ ${mbMarketContext()}`;
   const providerKey = $('mb-provider-key');
   const providerMessage = $('mb-provider-message');
   const providerStatuses = $('mb-provider-statuses');
+  const tdRateSettings = $('mb-td-rate-settings');
+  const tdRateInput = $('mb-td-rpm');
   const providerButtons = ['mb-provider-save','mb-provider-test','mb-provider-remove','mb-provider-import-legacy'].map(id => $(id)).filter(Boolean);
   const providerNames = { twelvedata:'Twelve Data', google:'Google Gemini', anthropic:'Anthropic' };
   let providerBusy = false, providerLoadUser = null;
@@ -3328,7 +3342,18 @@ ${mbMarketContext()}`;
   $('mb-provider-save')?.addEventListener('click', () => runProviderAction('save'));
   $('mb-provider-test')?.addEventListener('click', () => runProviderAction('test'));
   $('mb-provider-remove')?.addEventListener('click', () => runProviderAction('remove'));
-  $('mb-provider-choice')?.addEventListener('change', () => { if (['google','anthropic'].includes(providerChoice.value)) localStorage.setItem('mb_ai_provider', providerChoice.value); });
+  $('mb-provider-choice')?.addEventListener('change', () => {
+    if (['google','anthropic'].includes(providerChoice.value)) localStorage.setItem('mb_ai_provider', providerChoice.value);
+    if (tdRateSettings) tdRateSettings.hidden = providerChoice.value !== 'twelvedata';
+  });
+  if (tdRateInput) tdRateInput.value = String(Math.max(1,Math.min(120,+localStorage.getItem('mb_td_rpm')||8)));
+  $('mb-td-rpm-apply')?.addEventListener('click', () => {
+    const rate = Number(tdRateInput?.value);
+    if (!Number.isInteger(rate) || rate < 1 || rate > 120) { providerMessageText('Choose a whole-number request rate from 1 to 120 per minute.'); return; }
+    localStorage.setItem('mb_td_rpm',String(rate));
+    providerMessageText('Twelve Data queue rate set to '+rate+' requests per minute. Reloading to apply it…');
+    setTimeout(() => location.reload(), 650);
+  });
   $('mb-provider-import-legacy')?.addEventListener('click', async () => {
     if (providerBusy) return;
     const pending = [];
