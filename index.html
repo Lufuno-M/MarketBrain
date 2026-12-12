@@ -1162,6 +1162,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  <div class="mb-provider-legacy" id="mb-provider-legacy" hidden><span>This browser has older locally saved provider keys.</span><button id="mb-provider-import-legacy" type="button">Move existing keys into this account</button></div>
 </section>
 </div></div></section></div>
+<dialog id="mb-install-dialog" aria-labelledby="mb-install-title"><div class="mb-install-head"><h2 id="mb-install-title">Get MarketBrain</h2><button id="mb-install-close" type="button" aria-label="Close">×</button></div><p id="mb-install-intro">Add MarketBrain to your phone for a quicker, app-like experience and push notifications.</p><div id="mb-install-steps"></div><p id="mb-install-status" role="status" aria-live="polite"></p><button id="mb-install-action" class="mb-install-primary" type="button" hidden>Install MarketBrain</button></dialog>
 <script>
 /* Account button and Trading Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
 (()=>{
@@ -3529,5 +3530,5 @@ ${mbMarketContext()}`;
   navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(error=>console.warn('MarketBrain app worker registration failed',error));
  }
 })();
-</script><dialog id="mb-install-dialog" aria-labelledby="mb-install-title"><div class="mb-install-head"><h2 id="mb-install-title">Get MarketBrain</h2><button id="mb-install-close" type="button" aria-label="Close">×</button></div><p id="mb-install-intro">Add MarketBrain to your phone for a quicker, app-like experience and push notifications.</p><div id="mb-install-steps"></div><p id="mb-install-status" role="status" aria-live="polite"></p><button id="mb-install-action" class="mb-install-primary" type="button" hidden>Install MarketBrain</button></dialog>
+</script>
 </body></html>
