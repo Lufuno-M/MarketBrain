@@ -1178,8 +1178,32 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
  .market-filters button{padding-left:14px;padding-right:14px}
 }
 </style>
+<style id="mb-performance-refinement">
+/* Keep the warm, atmospheric identity without continuously repainting giant blurred layers. */
+.sky{
+ background:
+  radial-gradient(ellipse 62% 48% at 8% 4%,rgba(255,122,184,.28),transparent 72%),
+  radial-gradient(ellipse 55% 42% at 94% 10%,rgba(255,207,51,.18),transparent 72%),
+  radial-gradient(ellipse 65% 50% at 52% 100%,rgba(255,176,138,.16),transparent 72%);
+}
+.sky::after{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.12));backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sky .b{display:none!important}
+#lamp{display:none!important}
+/* Trade-state colour remains visible, but no full-screen filter or pulsing shadow is animated. */
+#trade-atmosphere{transition:opacity .7s ease!important;animation:none!important}
+#trade-atmosphere::after{animation:none!important;box-shadow:inset 0 0 12vmin 2vmin var(--tc,transparent)}
+body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.trade-near-sl #trade-atmosphere,body.trade-near-tp #trade-atmosphere{opacity:.55!important;animation:none!important}
+/* Touch and smaller devices get lighter glass surfaces; the layout and colours stay the same. */
+@media(max-width:700px),(hover:none){
+ .m{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+ .chip,.tv,.go{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
+ #dock{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+ .mb-workbar{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ .desk{backdrop-filter:blur(8px) saturate(1.08);-webkit-backdrop-filter:blur(8px) saturate(1.08)}
+}
+</style>
 </head><body class="v-cards">
-<div class="sky"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp"></div><div id="trade-atmosphere" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
 <p id="tagline">What changed since your last look? What's still unresolved? Open a market to restore its context, then ask a question.</p>
@@ -2341,10 +2365,8 @@ document.getElementById('go').onclick=()=>{
  toggle(pick,true);
  if(view==='focus'){fi=vis().indexOf(pick);focus(fi)}else pick.el.scrollIntoView({behavior:'smooth',block:'center'});
 };
-addEventListener('pointermove',e=>{const l=document.getElementById('lamp').style;l.setProperty('--x',e.clientX+'px');l.setProperty('--y',e.clientY+'px');});
-const SKY=[['#ff7ab8','#ffd23f','#ffffff','#ffb08a'],['#ffd23f','#ff7ab8','#ffe3f1','#ffffff'],['#ffffff','#ffcf33','#ff7ab8','#ffd7a8']];
-let tick=0;
-setInterval(()=>{tick++;const p=SKY[tick%SKY.length],bs=document.querySelectorAll('.b');bs.forEach((b,i)=>b.style.backgroundColor=p[i]);if(tick>=5)bs[2].style.backgroundColor='#9ee37d';},12000);
+
+
 setInterval(()=>live.forEach(m=>{if(m.res&&m.el.classList.contains('open'))ctx(m)}),30000);
 
 /* ---- screens: Cards, Wall, Focus, and a walk where the page presses its own buttons ---- */
