@@ -1283,6 +1283,69 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 @media(max-width:440px){.mb-context-lead{padding:15px;border-radius:20px}.mb-context-topline{align-items:flex-start}.mb-context-kicker{font-size:9px}.mb-context-away{font-size:9px}.mb-context-price-line{font-size:27px}.mb-market-ticker{gap:8px}.mb-ticker-updated{width:100%;margin-left:0}.mb-context-foot{align-items:flex-start}.mb-context-clock{border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.mb-number-flash,.mb-context-live:before{animation:none!important}}
 </style>
+<style id="mb-lightweight-reading">
+/* A quieter, lighter MarketBrain: keep the tools, remove the visual noise. */
+:root{--ink:#25212a;--mute:#716b75;--faint:#a49da7}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:400;letter-spacing:0}
+header h1{color:var(--ink);background:none;filter:none;animation:none;-webkit-text-fill-color:currentColor;font-weight:650;letter-spacing:-.055em}
+header h1::after{display:none}
+.sky::after{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.25))}
+.b{filter:blur(54px);opacity:.42;animation:none}
+#lamp{display:none}
+.m{margin:0;padding:0 14px;border:0;border-bottom:1px solid rgba(45,35,52,.11);border-radius:0;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.m:hover,.m.open,.m.up,.m.dn,.m.strong{background:rgba(255,255,255,.38)!important;box-shadow:none!important}
+.m::before{display:none}
+.m>button{padding:15px 0;gap:5px 12px}
+.n{font-size:13px;font-weight:550;color:#756d79}
+.dot{width:7px;height:7px;flex-basis:7px;box-shadow:none;animation:none!important}
+.s,.m.open .s,.m.open .s.calm,.m.strong .s{font-size:clamp(21px,3vw,34px);font-weight:550;line-height:1.2;letter-spacing:-.035em;transition:none}
+.m.up .s,.m.dn .s,.m.strong .s{font-weight:650}
+.x{width:30px;height:30px;font-size:19px;background:rgba(255,255,255,.55)}
+.m:hover .x{background:rgba(255,255,255,.8)}
+.p{transition:opacity .18s ease}
+.fx{display:flex;flex-direction:column;gap:0;margin:10px 0 4px}
+.fx li,.fx li.big{grid-column:auto;padding:13px 2px;margin:0;border:0;border-top:1px solid rgba(45,35,52,.09);border-radius:0;background:transparent;box-shadow:none;font-size:15px;line-height:1.5;color:#514b56;animation:none;cursor:default}
+.fx li:hover{transform:none;background:transparent;box-shadow:none}
+.fx li.big{font-size:clamp(20px,2.7vw,29px);line-height:1.28;color:var(--ink);font-weight:550;letter-spacing:-.035em}
+.fx b,.fx-row>b{font-family:inherit;font-size:10px;font-weight:650;letter-spacing:.045em;text-transform:none;margin-bottom:5px}
+.fx b::before,.fx-row>b::before{animation:none;box-shadow:none}
+.mb-context-lead{padding:12px 0;margin:8px 0;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.mb-context-lead:before{display:none}
+.mb-context-topline{padding-bottom:9px}
+.mb-context-kicker,.mb-context-live,.mb-context-away,.mb-context-eyebrow{font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.025em;text-transform:none}
+.mb-context-main{grid-template-columns:minmax(0,1fr) minmax(190px,.55fr);gap:18px;padding:15px 0 10px}
+.mb-context-price-line{font-size:clamp(21px,2.5vw,30px);font-weight:600;letter-spacing:-.04em}
+.mb-section-heading{margin:6px 0 8px}
+.mb-section-heading>span{display:none}
+.mb-section-heading strong{font-size:16px;font-weight:600;letter-spacing:-.025em}
+.mb-section-heading small{font-family:inherit;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none}
+.ch{height:clamp(260px,42vh,420px);border-radius:12px;margin:4px 0 8px}
+.mb-market-chart{margin-bottom:16px}
+.mb-ask{margin:16px 0 10px;border-top:1px solid rgba(45,35,52,.1);border-bottom:1px solid rgba(45,35,52,.1);padding:10px 0}
+.mb-ask>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:550;color:var(--mute);padding:4px 0}
+.mb-ask>summary::-webkit-details-marker{display:none}
+.mb-ask>summary:after{content:"+";float:right;font-size:18px;line-height:1}
+.mb-ask[open]>summary:after{content:"−"}
+.mb-ask .th{margin-top:12px}
+.mb-ask .ar{box-shadow:none}
+.mb-ask .ar input{font-size:16px;padding:12px 16px}
+.dl{font-family:inherit;font-size:12px;letter-spacing:.02em;text-transform:none;font-weight:600;margin:18px 0 8px}
+.chip,.tv,.go{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+#dock{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 5px 20px rgba(40,30,45,.1)}
+#dock button{font-size:14px;font-weight:550;padding:10px 15px}
+@media(max-width:640px){
+ header{padding:34px 18px 14px}
+ main{padding:0 18px 110px}
+ .m{padding:0 8px}
+ .m>button{padding:13px 0}
+ .mb-context-main{grid-template-columns:1fr;gap:8px;padding:12px 0 8px}
+ .mb-context-price-line{font-size:23px}
+ .ch{height:280px}
+ .mb-section-heading small{display:none}
+ .fx li,.fx li.big{padding:11px 0}
+}
+@media(prefers-reduced-motion:reduce){.b,#lamp{animation:none!important}}
+</style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -2161,9 +2224,9 @@ for(const m of initialOrder){
   <div class="ch"></div><p class="rd"></p>
   <div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>
  </section>
- <div class="dl">Ask ${m.k} anything</div><div class="th"></div>
+ <details class="mb-ask"><summary>Ask about this market</summary><div class="th"></div>
  <div class="tf qs"></div>
- <div class="ar"><input data-ask type="text" placeholder="Ask about this chart…" aria-label="Ask about this chart"><button class="chip on" data-send>Ask</button></div>
+ <div class="ar"><input data-ask type="text" placeholder="Ask about this chart…" aria-label="Ask about this chart"><button class="chip on" data-send>Ask</button></div></details>
  <div class="jr"><div class="dl">Journal</div><textarea placeholder="Write what you're seeing, or what you expect. No format."></textarea>
  <div class="tf" style="margin-top:10px"><input type="date"><button class="chip on" data-j="save">Save entry</button><button class="chip" data-j="cancel" hidden>Cancel</button></div><div class="el"></div></div>
  <div class="f"><a class="tv" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(m.tv)}" target="_blank" rel="noopener">See it on TradingView</a></div></div></div>`;
@@ -2425,10 +2488,7 @@ function ensureChartLibrary(){
  chartLibraryPromise=CHART_LIB_URLS.reduce((p,u)=>p.catch(()=>loadScript(u)),Promise.reject()).catch(e=>{chartLibraryPromise=null;throw e});
  return chartLibraryPromise;
 }
-/* The chart engine is fetched when the browser is idle, or the moment someone shows intent to open a market or the Trading Center. */
-{const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,400),warm=()=>ensureChartLibrary().catch(()=>{});
- idle(warm);
- ['pointerover','touchstart','focusin'].forEach(ev=>document.addEventListener(ev,e=>{if(window.LightweightCharts)return;const t=e.target;if(t&&t.closest&&t.closest('#app section.m,#demoopen'))warm()},{passive:true}));}
+/* Load the chart engine only after a market is deliberately opened. */
 /* Markets are read when they are on screen (or when money is riding on them), not all at once at startup. */
 const heldKeys=(()=>{try{const a=JSON.parse(localStorage.getItem('mb_demo_account_v2')||'null')||{};return new Set([...Object.keys(a.positions||{}),...(a.pending||[]).map(o=>o&&o.k)])}catch(e){return new Set()}})();
 function runScan(m){
@@ -2568,8 +2628,8 @@ addEventListener('keydown',e=>{
 // the ask button is always on screen
 document.getElementById('dk').onclick=()=>{
  const had=openOne();if(!had){const first=live.find(x=>x.el.style.display!=='none');if(first)toggle(first,true)}
- setTimeout(()=>{const o=openOne();if(!o)return;const i=o.el.querySelector('[data-ask]');
-  i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>i.focus({preventScroll:true}),450)},had?0:500);
+ setTimeout(()=>{const o=openOne();if(!o)return;const panel=o.el.querySelector('.mb-ask');if(panel)panel.open=true;const i=o.el.querySelector('[data-ask]');
+  if(i){i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>i.focus({preventScroll:true}),350)}},had?0:500);
 };
 const press=(m,sel)=>{const b=m.el.querySelector(sel);b&&b.click()};
 const STEPS=[m=>press(m,'[data-tf="15"]'),m=>press(m,'.qs [data-qi="0"]'),m=>press(m,'[data-tf="60"]'),m=>press(m,'.qs [data-qi="4"]')];
