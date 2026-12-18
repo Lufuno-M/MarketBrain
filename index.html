@@ -1689,7 +1689,7 @@ function ctx(m){
  const structure=r.structure?structureBrief(r):'No confirmed structure reading in the loaded candles.';
  const clockLine=clock(m),now=nyNow(),clockTime=hhmm(now.min);
  const sessionStart=clockLine.indexOf('during ');
- const sessionLabel=sessionStart>=0?clockLine.slice(sessionStart+7).split('.')[0]:clockLine;
+ const sessionLabel=sessionStart>=0?clockLine.slice(sessionStart+7).split('.')[0]:'Forex week closed';
  const lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
  const gap=n?'Nearest open '+(n.kind||(n.up?'BISI':'SIBI'))+': '+fmt(n.lo)+'–'+fmt(n.hi)+', '+dst(m,n.hi-n.lo)+' wide. Formed '+ago(m,n.i)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)+' away.'):'No open gap that matters in the loaded candles.';
  const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
