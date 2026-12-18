@@ -1179,31 +1179,36 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 }
 </style>
 <style id="mb-performance-refinement">
-/* Keep the warm, atmospheric identity without continuously repainting giant blurred layers. */
-.sky{
- background:
-  radial-gradient(ellipse 62% 48% at 8% 4%,rgba(255,122,184,.28),transparent 72%),
-  radial-gradient(ellipse 55% 42% at 94% 10%,rgba(255,207,51,.18),transparent 72%),
-  radial-gradient(ellipse 65% 50% at 52% 100%,rgba(255,176,138,.16),transparent 72%);
-}
-.sky::after{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.12));backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.sky .b{display:none!important}
-#lamp{display:none!important}
-/* Trade-state colour remains visible, but no full-screen filter or pulsing shadow is animated. */
-#trade-atmosphere{transition:opacity .7s ease!important;animation:none!important}
-#trade-atmosphere::after{animation:none!important;box-shadow:inset 0 0 12vmin 2vmin var(--tc,transparent)}
-body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.trade-near-sl #trade-atmosphere,body.trade-near-tp #trade-atmosphere{opacity:.55!important;animation:none!important}
-/* Touch and smaller devices get lighter glass surfaces; the layout and colours stay the same. */
+/* Restore the ambient colour field; reduce paint cost rather than removing the atmosphere. */
+.sky::after{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.12));backdrop-filter:blur(8px) saturate(1.12);-webkit-backdrop-filter:blur(8px) saturate(1.12)}
+.b{filter:blur(48px);opacity:.76;will-change:transform;animation-duration:38s}
+.b1{width:48vmax;height:48vmax;left:-16vmax;top:-14vmax}
+.b2{width:44vmax;height:44vmax;right:-14vmax;top:-9vmax;animation-duration:44s}
+.b3{width:40vmax;height:40vmax;left:24vw;bottom:-22vmax;background:#fff0f7;animation-duration:48s}
+.b4{width:30vmax;height:30vmax;right:4vw;bottom:-7vmax;opacity:.62;animation-duration:42s}
+@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.06)}}
+#lamp{position:fixed;left:0;top:0;width:320px;height:320px;margin:0;border-radius:50%;background:radial-gradient(circle,rgba(255,248,201,.48),rgba(255,179,217,.24) 42%,transparent 72%);z-index:-1;pointer-events:none;transform:translate3d(50vw,30vh,0) translate(-50%,-50%);transition:opacity .35s ease;will-change:transform}
+#trade-atmosphere{transition:opacity 1.1s ease!important}
+#trade-atmosphere::after{animation:edge-pulse var(--pace,5s) ease-in-out infinite alternate;box-shadow:inset 0 0 16vmin 4vmin var(--tc,transparent)}
+body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.trade-near-sl #trade-atmosphere,body.trade-near-tp #trade-atmosphere{opacity:.8!important;animation:atm-breathe var(--pace,5s) ease-in-out infinite alternate!important}
 @media(max-width:700px),(hover:none){
- .m{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
- .chip,.tv,.go{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
- #dock{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
- .mb-workbar{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
- .desk{backdrop-filter:blur(8px) saturate(1.08);-webkit-backdrop-filter:blur(8px) saturate(1.08)}
+ .m{backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15)}
+ .chip,.tv,.go{backdrop-filter:blur(7px) saturate(1.1);-webkit-backdrop-filter:blur(7px) saturate(1.1)}
+ #dock{backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15)}
+ .mb-workbar{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .desk{backdrop-filter:blur(7px) saturate(1.06);-webkit-backdrop-filter:blur(7px) saturate(1.06)}
+ #lamp{width:250px;height:250px;opacity:.82}
 }
+@media(prefers-reduced-motion:reduce){.b,#lamp{animation:none!important;transition:none!important}#lamp{display:none!important}}
+/* One compact market rail replaces two competing rows of category pills. */
+#bar{gap:7px;align-items:center;flex-wrap:wrap}
+#bar .chip{font-size:12px;padding:7px 12px;min-height:32px;line-height:1.1;backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15)}
+#bar .chip.on{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.96);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(59,29,90,.07)}
+#bar .go{font-size:12px;padding:7px 13px;min-height:32px}
+@media(max-width:700px){#bar{gap:6px}#bar .chip{padding:7px 10px;font-size:11px}}
 </style>
 </head><body class="v-cards">
-<div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="trade-atmosphere" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
 <p id="tagline">What changed since your last look? What's still unresolved? Open a market to restore its context, then ask a question.</p>
@@ -1274,7 +1279,7 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
  if(desk)desk.addEventListener("click",event=>{if(window.__mbTradingCenterReady)return;event.preventDefault();event.stopImmediatePropagation();window.__mbTradingCenterQueued=true;desk.disabled=true;desk.setAttribute("aria-busy","true");desk.textContent="Preparing Trading Center…";desk.setAttribute("aria-label","Trading Center is loading");},true);
 })();
 </script>
-<nav id="market-filters" class="market-filters" aria-label="Filter markets"></nav><button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
+<button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
 
 
 </header>
@@ -1320,6 +1325,10 @@ const MARKETS=[
  {g:'Crypto',k:'SOL',name:'Solana',src:'b',sym:'SOLUSDT',tv:'BINANCE:SOLUSDT'},
  {g:'Crypto',k:'BNB',name:'BNB',src:'b',sym:'BNBUSDT',tv:'BINANCE:BNBUSDT'},
  {g:'Crypto',k:'XRP',name:'XRP',src:'b',sym:'XRPUSDT',tv:'BINANCE:XRPUSDT'},
+ {g:'Crypto',k:'ADA',name:'Cardano',src:'b',sym:'ADAUSDT',tv:'BINANCE:ADAUSDT',lazy:true},
+ {g:'Crypto',k:'DOGE',name:'Dogecoin',src:'b',sym:'DOGEUSDT',tv:'BINANCE:DOGEUSDT',lazy:true},
+ {g:'Crypto',k:'LTC',name:'Litecoin',src:'b',sym:'LTCUSDT',tv:'BINANCE:LTCUSDT',lazy:true},
+ {g:'Crypto',k:'LINK',name:'Chainlink',src:'b',sym:'LINKUSDT',tv:'BINANCE:LINKUSDT',lazy:true},
  {g:'Volatility',k:'VIX',name:'CBOE Volatility Index',src:'t',sym:'VIX',tv:'CBOE:VIX'},
  {g:'Volatility',k:'VIX1D',name:'CBOE 1-Day Volatility Index',src:'t',sym:'VIX1D',tv:'CBOE:VIX1D',lazy:true},
  {g:'Volatility',k:'VIX9D',name:'CBOE 9-Day Volatility Index',src:'t',sym:'VIX9D',tv:'CBOE:VIX9D',lazy:true},
@@ -1357,12 +1366,12 @@ const MARKETS=[
  {g:'Forex and gold',k:'XAUUSD',name:'Gold / Dollar',src:'t',sym:'XAU/USD',tv:'OANDA:XAUUSD'},
  {g:'Forex and gold',k:'XAGUSD',name:'Silver / Dollar',src:'t',sym:'XAG/USD',tv:'OANDA:XAGUSD'},
  {g:'Forex and gold',k:'UUP',name:'Dollar (UUP fund)',src:'t',sym:'UUP',tv:'AMEX:UUP',etf:true},
- {g:'Forex and gold',k:'AUDUSD',name:'Aussie / Dollar',src:'t',sym:'AUD/USD',tv:'FX:AUDUSD',on:false},
- {g:'Forex and gold',k:'USDCAD',name:'Dollar / Loonie',src:'t',sym:'USD/CAD',tv:'FX:USDCAD',on:false},
- {g:'Forex and gold',k:'USDCHF',name:'Dollar / Franc',src:'t',sym:'USD/CHF',tv:'FX:USDCHF',on:false},
- {g:'Forex and gold',k:'NZDUSD',name:'Kiwi / Dollar',src:'t',sym:'NZD/USD',tv:'FX:NZDUSD',on:false},
- {g:'Forex and gold',k:'EURGBP',name:'Euro / Pound',src:'t',sym:'EUR/GBP',tv:'FX:EURGBP',on:false},
- {g:'Forex and gold',k:'GBPJPY',name:'Pound / Yen',src:'t',sym:'GBP/JPY',tv:'FX:GBPJPY',on:false},
+ {g:'Forex and gold',k:'AUDUSD',name:'Aussie / Dollar',src:'t',sym:'AUD/USD',tv:'FX:AUDUSD',lazy:true},
+ {g:'Forex and gold',k:'USDCAD',name:'Dollar / Loonie',src:'t',sym:'USD/CAD',tv:'FX:USDCAD',lazy:true},
+ {g:'Forex and gold',k:'USDCHF',name:'Dollar / Franc',src:'t',sym:'USD/CHF',tv:'FX:USDCHF',lazy:true},
+ {g:'Forex and gold',k:'NZDUSD',name:'Kiwi / Dollar',src:'t',sym:'NZD/USD',tv:'FX:NZDUSD',lazy:true},
+ {g:'Forex and gold',k:'EURGBP',name:'Euro / Pound',src:'t',sym:'EUR/GBP',tv:'FX:EURGBP',lazy:true},
+ {g:'Forex and gold',k:'GBPJPY',name:'Pound / Yen',src:'t',sym:'GBP/JPY',tv:'FX:GBPJPY',lazy:true},
  {g:'Indices',k:'SPX500',name:'S&P 500',src:'t',sym:'SPX',tv:'OANDA:SPX500USD'},
  {g:'Indices',k:'US30',name:'Dow Jones',src:'t',sym:'DJI',tv:'OANDA:US30USD'},
  {g:'Indices',k:'NAS100',name:'Nasdaq 100',src:'t',sym:'IXIC',tv:'OANDA:NAS100USD'},
@@ -1371,8 +1380,8 @@ const MARKETS=[
  {g:'Equities',k:'NVDA',name:'NVIDIA',src:'t',sym:'NVDA',tv:'NASDAQ:NVDA',etf:true},
  {g:'Equities',k:'MSFT',name:'Microsoft',src:'t',sym:'MSFT',tv:'NASDAQ:MSFT',etf:true},
  {g:'Equities',k:'AMZN',name:'Amazon',src:'t',sym:'AMZN',tv:'NASDAQ:AMZN',etf:true},
- {g:'Indices',k:'SPY',name:'S&P 500 (SPY fund)',src:'t',sym:'SPY',tv:'AMEX:SPY',etf:true,on:false},
- {g:'Indices',k:'QQQ',name:'Nasdaq 100 (QQQ fund)',src:'t',sym:'QQQ',tv:'NASDAQ:QQQ',etf:true,on:false},
+ {g:'Indices',k:'SPY',name:'S&P 500 (SPY fund)',src:'t',sym:'SPY',tv:'AMEX:SPY',etf:true,lazy:true},
+ {g:'Indices',k:'QQQ',name:'Nasdaq 100 (QQQ fund)',src:'t',sym:'QQQ',tv:'NASDAQ:QQQ',etf:true,lazy:true},
  {g:'Rates & credit',k:'TLT',name:'Long US Treasury bonds',src:'t',sym:'TLT',tv:'NASDAQ:TLT',etf:true,lazy:true},
  {g:'Rates & credit',k:'HYG',name:'High-yield corporate bonds',src:'t',sym:'HYG',tv:'AMEX:HYG',etf:true,lazy:true},
  {g:'Rates & credit',k:'IEF',name:'7–10 Year US Treasury bonds',src:'t',sym:'IEF',tv:'NASDAQ:IEF',etf:true,lazy:true},
@@ -2003,18 +2012,6 @@ function marketCategory(m){
  if(m.g==='Commodities')return 'Commodities';
  return 'Other';
 }
-const marketFilterItems=['All','Forex','Gold','Indices','Crypto','Stocks','Volatility','Synthetic','Rates & credit','Commodities'];
-const marketFilterRail=document.getElementById('market-filters');
-if(marketFilterRail){
- marketFilterRail.innerHTML=marketFilterItems.map((name,i)=>'<button type="button" data-market-filter="'+name+'" aria-pressed="'+(i===0?'true':'false')+'">'+name+'</button>').join('');
- marketFilterRail.addEventListener('click',e=>{
-  const b=e.target.closest('[data-market-filter]');if(!b)return;
-  const selected=b.dataset.marketFilter;
-  marketFilterRail.querySelectorAll('[data-market-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  live.forEach(m=>{m.el.hidden=selected!=='All'&&marketCategory(m)!==selected});
-  document.querySelectorAll('#app>h2[data-g]').forEach(h=>{h.hidden=!live.some(m=>m.g===h.dataset.g&&!m.el.hidden)});
- });
-}
 function say(m,who,text){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;const th=m.el.querySelector('.th');th.appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});return d}
 async function ask(m,q){
  q=q.trim();if(!q||!m.res)return;
@@ -2331,23 +2328,27 @@ for(const m of live){
  el.querySelector('[data-readall]').onclick=()=>readAll(m);jrender(m);if(m.lazy)m.s.textContent='Open to load this instrument.';
 }
 let view='cards',fi=0,tid=null,wk=0;
-const groups=[...new Set(live.map(m=>m.g))];
-// Core is a deliberate shortlist of liquid, widely followed instruments. The full catalogue remains available under All markets.
-const coreMarkets=new Set(['EURUSD','GBPUSD','XAUUSD','BTC','ETH','SPX500','US30','NAS100','VIX','VXN']);
-bar.insertAdjacentHTML('afterbegin',['Core','All markets',...groups].map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
+// Keep the first view useful and uncluttered; the full catalogue stays one tap away.
+const coreMarkets=new Set(['EURUSD','GBPUSD','AUDUSD','USDJPY','XAUUSD','BTC','ETH','SOL','SPX500','US30','NAS100','VIX','VXN','AAPL']);
+const primaryFilters=['Core','All markets','Forex','Gold','Indices','Crypto','More'];
+bar.insertAdjacentHTML('afterbegin',primaryFilters.map((g,i)=>`<button class="chip${i?'':' on'}" data-f="${g}">${g}</button>`).join('')+'<button class="go" data-go>Show me what\'s moving</button>');
 bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  bar.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));
  const filter=b.dataset.f;
+ const isPrimary=c=>['Forex','Gold','Indices','Crypto'].includes(c);
+ const showMarket=m=>filter==='All markets'||(filter==='Core'?coreMarkets.has(m.k):filter==='More'?!isPrimary(marketCategory(m)):marketCategory(m)===filter);
  document.querySelectorAll('#app [data-g]').forEach(e=>{
-  const heading=e.tagName==='H2';
-  const groupCards=[...document.querySelectorAll('#app section[data-g="'+e.dataset.g+'"]')];
-  const show=filter==='All markets'||(filter==='Core'?(heading?groupCards.some(m=>coreMarkets.has(m.dataset.market)):coreMarkets.has(e.dataset.market)):e.dataset.g===filter);
-  e.style.display=show?'':'none';
+  if(e.tagName==='H2'){e.style.display=live.some(m=>m.g===e.dataset.g&&showMarket(m))?'':'none';return;}
+  const m=live.find(x=>x.el===e);e.style.display=m&&showMarket(m)?'':'none';
  });
  live.forEach(scanIfWanted);
  if(view==='focus')focus(0);
 });
 bar.querySelector('[data-f="Core"]').click();
+// Mouse light follows at most once per animation frame; touch devices keep the ambient colour without cursor tracking.
+(()=>{const lamp=document.getElementById('lamp');if(!lamp||!window.matchMedia('(hover: hover) and (pointer: fine)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let raf=0,x=innerWidth*.5,y=innerHeight*.3;document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||document.hidden)return;x=e.clientX;y=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{lamp.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;raf=0;});},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}});})();
+// Slow, gentle colour drift: preserve the pink/yellow warmth and keep the pale flare brief.
+(()=>{const palettes=[['#ff7ab8','#ffd23f','#fff0f7','#ffb08a'],['#ff91c4','#ffe078','#fff4e9','#ffc09d'],['#ffd23f','#ff82b5','#fff0f7','#ffad8b']];let tick=0;setInterval(()=>{if(document.hidden)return;tick=(tick+1)%palettes.length;document.querySelectorAll('.sky .b').forEach((el,i)=>el.style.backgroundColor=palettes[tick][i]);},24000);})();
 document.getElementById('go').onclick=()=>{
  const ready=live.filter(m=>m.res);
  if(!ready.length){note.textContent='Still reading the markets. Give it a second.';return;}
