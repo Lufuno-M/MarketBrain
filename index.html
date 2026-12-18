@@ -1662,12 +1662,13 @@ function ctx(m){
  const gap=n?`Nearest open ${n.kind||(n.up?'BISI':'SIBI')}: ${fmt(n.lo)}–${fmt(n.hi)}, ${dst(m,n.hi-n.lo)} wide. Formed ${ago(m,n.i)}. ${r.inside?'Price is inside it.':`Price is ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away.`}`:'No open gap that matters in the loaded candles.';
  const priceLine=`Loaded range: ${fmt(P.lo)}–${fmt(P.hi)}. Price is in the ${third(P.p)} third. This describes location, not direction.`;
  const dataLine=`Latest candle opened ${m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt)}. ${marketBrainUpdatedLabel(m)}. Source: ${m.src==='b'?'Binance':'Twelve Data'} ${m.sym}, ${c.length} ${tfl(m.tf)} candles covering ${span(c.length*m.tf)}.`+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
- const first=!m.seen||!m.seen[m.tf];
- const since=first?'This is your first look at this chart on this device.':(change||'No meaningful change recorded since your last look.');
- const delta=first?'Your next visit will have a comparison.':(change||'No meaningful change recorded since your last look.');
+ const first=!m.seen||!m.seen[m.tf],ageM=first?0:(Date.now()-m.seen[m.tf].at)/6e4;
+ const unchanged=ageM<10?'You looked only a few minutes ago; it is too soon for a useful comparison.':'No meaningful change recorded in the loaded candles since your last look.';
+ const since=first?'This is your first look at this chart on this device.':(change||unchanged);
+ const delta=first?'Your next visit will have a comparison.':(change||unchanged);
  const event=r.structure?.event;
  const headline=first?'Your market context starts here.':(event?`${event.kind} ${event.direction} through ${fmt(event.price)}.`:n?`Price is ${fmt(last.c)}. The nearest open gap is ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away.`:`Price is ${fmt(last.c)}. No nearby open gap is recorded.`);
- m._visitHeadline=first?'Your market context starts here.':`Since you last looked: ${change||'no meaningful change recorded.'}`;
+ m._visitHeadline=first?'Your market context starts here.':`Since you last looked: ${change||unchanged}`;
  if(m.s){m.s.textContent=m._visitHeadline;m.s.classList.remove('w');}
  const summary=`<section class="mb-context-lead">
   <div class="mb-context-kicker"><span>WHAT HAPPENED WHILE YOU WERE AWAY?</span><span>${esc(span(Math.max(0,Math.round(((Date.now()-(m.seen?.[m.tf]?.at||Date.now()))/6e4)))))} ${first?'':'since last look'}</span></div>
