@@ -1577,8 +1577,8 @@ function sentence(r){
  return build({res:r,k:'x',tf:0},freshUsed());
 }
 function setSentence(m,s){
- const display=m._visitHeadline||s,changed=m.s.textContent!==display;
- m.s.textContent=display;m.s.classList.remove('w');m.s.classList.toggle('calm',m.res.mo.k==='still'&&!(m.act&&(m.act.taken||m.act.changed)));
+ const changed=m.s.textContent!==s;
+ m.s.textContent=s;m.s.classList.remove('w');m.s.classList.toggle('calm',m.res.mo.k==='still'&&!(m.act&&(m.act.taken||m.act.changed)));
  if(changed){m.s.classList.remove('fresh');void m.s.offsetWidth;m.s.classList.add('fresh');}
 }
 // Re-deal every card's sentence together so no two cards share an opener or body.
@@ -1668,8 +1668,6 @@ function ctx(m){
  const delta=first?'Your next visit will have a comparison.':(change||unchanged);
  const event=r.structure?.event;
  const headline=first?'Your market context starts here.':(event?`${event.kind} ${event.direction} through ${fmt(event.price)}.`:n?`Price is ${fmt(last.c)}. The nearest open gap is ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away.`:`Price is ${fmt(last.c)}. No nearby open gap is recorded.`);
- m._visitHeadline=first?'Your market context starts here.':`Since you last looked: ${change||unchanged}`;
- if(m.s){m.s.textContent=m._visitHeadline;m.s.classList.remove('w');}
  const summary=`<section class="mb-context-lead">
   <div class="mb-context-kicker"><span>WHAT HAPPENED WHILE YOU WERE AWAY?</span><span>${esc(span(Math.max(0,Math.round(((Date.now()-(m.seen?.[m.tf]?.at||Date.now()))/6e4)))))} ${first?'':'since last look'}</span></div>
   <h3>${esc(headline)}</h3><p class="mb-context-delta">${esc(delta)}</p>
