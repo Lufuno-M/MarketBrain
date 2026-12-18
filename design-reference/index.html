@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketBrain — Design Preview</title>
+<meta name="description" content="MarketBrain visual design exploration. Preview only; market values and editorial content are placeholders.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container">
+    <a href="#" class="wordmark">MARKET<span>.</span>BRAIN</a>
+    <nav class="nav-links">
+      <a href="#pulse">Market Pulse</a>
+      <a href="#watchlist">Watchlist</a>
+      <a href="#brief">AI Brief</a>
+      <a href="#news">News</a>
+      <a href="#calendar">Calendar</a>
+    </nav>
+    <div class="nav-right">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="input" type="text" placeholder="Search assets, news…">
+      </div>
+      <button class="btn btn-ghost">Sign in</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Morning Brief (Hero) -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-greeting">Market context, at a glance.</h1>
+      <p class="hero-sub">Here's what deserves your attention today.</p>
+
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-label">BTC / USD</div>
+          <div class="hero-price tabular">$105,842</div>
+          <div class="hazard-rule hazard-rule-mini"></div>
+        </div>
+        <div>
+          <div class="hero-stat-label">24H Change</div>
+          <span class="badge badge-positive">↗ +2.14%</span>
+        </div>
+        <div>
+          <div class="hero-stat-label">Market Sentiment</div>
+          <span class="badge badge-accent">Cautiously Bullish</span>
+        </div>
+        <div>
+          <div class="hero-stat-label">AI Confidence</div>
+          <span class="badge badge-neutral">78 / 100</span>
+        </div>
+      </div>
+
+      <p class="hero-summary">"Bitcoin is consolidating above its 50-day average while altcoin dominance quietly builds — the kind of quiet morning that's usually followed by a loud afternoon."</p>
+      <div class="hero-summary-meta">AI SUMMARY · GENERATED 06:32 SAST · PLACEHOLDER</div>
+    </div>
+  </section>
+
+  <div class="container"><div class="hazard-rule"></div></div>
+
+  <!-- Market Pulse -->
+  <section id="pulse">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span class="quote">"</span>MARKET PULSE<span class="quote">"</span></div>
+        <h2 class="section-title">Where the flow is going</h2>
+      </div>
+
+      <div class="pulse-grid">
+        <div class="card">
+          <div class="pulse-card-top">
+            <span class="pulse-name">Bitcoin</span>
+            <span class="asset-symbol">BTC</span>
+          </div>
+          <div class="pulse-price tabular">$105,842</div>
+          <span class="data-callout up"><span class="arrow">↗</span> +2.14%</span>
+        </div>
+
+        <div class="card">
+          <div class="pulse-card-top">
+            <span class="pulse-name">Ethereum</span>
+            <span class="asset-symbol">ETH</span>
+          </div>
+          <div class="pulse-price tabular">$3,914</div>
+          <span class="data-callout up"><span class="arrow">↗</span> +1.02%</span>
+        </div>
+
+        <div class="card">
+          <div class="pulse-card-top">
+            <span class="pulse-name">Solana</span>
+            <span class="asset-symbol">SOL</span>
+          </div>
+          <div class="pulse-price tabular">$228.60</div>
+          <span class="data-callout down"><span class="arrow">↘</span> −0.87%</span>
+        </div>
+
+        <div class="card">
+          <div class="pulse-card-top">
+            <span class="pulse-name">XRP</span>
+            <span class="asset-symbol">XRP</span>
+          </div>
+          <div class="pulse-price tabular">$2.41</div>
+          <span class="data-callout up"><span class="arrow">↗</span> +4.36%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="hazard-rule"></div></div>
+
+  <!-- Watchlist -->
+  <section id="watchlist">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span class="quote">"</span>WATCHLIST<span class="quote">"</span></div>
+        <h2 class="section-title">Assets you're tracking</h2>
+      </div>
+
+      <div class="watchlist-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Price</th>
+              <th>24H</th>
+              <th>7D</th>
+              <th>Sentiment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="asset-cell">
+                  <span>Bitcoin</span>
+                  <span class="asset-symbol">BTC</span>
+                </div>
+              </td>
+              <td class="tabular">$105,842</td>
+              <td><span class="data-callout up">↗ +2.14%</span></td>
+              <td><span class="data-callout up">↗ +6.30%</span></td>
+              <td><span class="badge badge-accent">Bullish</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="asset-cell">
+                  <span>Ethereum</span>
+                  <span class="asset-symbol">ETH</span>
+                </div>
+              </td>
+              <td class="tabular">$3,914</td>
+              <td><span class="data-callout up">↗ +1.02%</span></td>
+              <td><span class="data-callout down">↘ −1.14%</span></td>
+              <td><span class="badge badge-neutral">Neutral</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="asset-cell">
+                  <span>Solana</span>
+                  <span class="asset-symbol">SOL</span>
+                </div>
+              </td>
+              <td class="tabular">$228.60</td>
+              <td><span class="data-callout down">↘ −0.87%</span></td>
+              <td><span class="data-callout up">↗ +3.02%</span></td>
+              <td><span class="badge badge-neutral">Neutral</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="asset-cell">
+                  <span>XRP</span>
+                  <span class="asset-symbol">XRP</span>
+                </div>
+              </td>
+              <td class="tabular">$2.41</td>
+              <td><span class="data-callout up">↗ +4.36%</span></td>
+              <td><span class="data-callout up">↗ +11.8%</span></td>
+              <td><span class="badge badge-accent">Bullish</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="hazard-rule"></div></div>
+
+  <!-- AI Brief -->
+  <section id="brief">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span class="quote">"</span>AI BRIEF<span class="quote">"</span></div>
+        <h2 class="section-title">The read on today</h2>
+      </div>
+
+      <div class="ai-brief-card">
+        <p class="ai-brief-text">Liquidity is thin heading into the weekend, and the options market is pricing a wider-than-usual range for BTC over the next 48 hours. Watch the $103K level — a clean break below tends to drag altcoins down with it faster than it should.</p>
+        <div class="ai-brief-meta">
+          <span>GENERATED 06:32 SAST</span>
+          <span>CONFIDENCE 78/100</span>
+          <span>PLACEHOLDER — MODEL NOT YET WIRED</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="hazard-rule"></div></div>
+
+  <!-- Latest News -->
+  <section id="news">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span class="quote">"</span>LATEST NEWS<span class="quote">"</span></div>
+        <h2 class="section-title">What moved overnight</h2>
+      </div>
+
+      <ul class="news-list">
+        <li class="news-item">
+          <div>
+            <div class="news-title">Fed signals patience as inflation data cools for third straight month</div>
+            <div class="news-meta">REUTERS · 2H AGO</div>
+          </div>
+          <span class="news-arrow">↗</span>
+        </li>
+        <li class="news-item">
+          <div>
+            <div class="news-title">Spot ETH ETF inflows hit six-week high as institutions rotate</div>
+            <div class="news-meta">BLOOMBERG · 4H AGO</div>
+          </div>
+          <span class="news-arrow">↗</span>
+        </li>
+        <li class="news-item">
+          <div>
+            <div class="news-title">South African Reserve Bank holds repo rate steady at policy meeting</div>
+            <div class="news-meta">BUSINESS DAY · 6H AGO</div>
+          </div>
+          <span class="news-arrow">↗</span>
+        </li>
+        <li class="news-item">
+          <div>
+            <div class="news-title">Gold retreats from record high as risk appetite returns</div>
+            <div class="news-meta">FT · 9H AGO</div>
+          </div>
+          <span class="news-arrow">↗</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="container"><div class="hazard-rule"></div></div>
+
+  <!-- Economic Calendar -->
+  <section id="calendar">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span class="quote">"</span>ECONOMIC CALENDAR<span class="quote">"</span></div>
+        <h2 class="section-title">What's scheduled</h2>
+      </div>
+
+      <div class="card">
+        <div class="calendar-list">
+          <div class="calendar-row">
+            <span class="calendar-time tabular">14:30</span>
+            <div>
+              <div class="calendar-event">US Core CPI (MoM)</div>
+              <div class="calendar-region">UNITED STATES</div>
+            </div>
+            <span class="badge badge-negative">High Impact</span>
+          </div>
+          <div class="calendar-row">
+            <span class="calendar-time tabular">09:00</span>
+            <div>
+              <div class="calendar-event">SARB Interest Rate Decision</div>
+              <div class="calendar-region">SOUTH AFRICA</div>
+            </div>
+            <span class="badge badge-negative">High Impact</span>
+          </div>
+          <div class="calendar-row">
+            <span class="calendar-time tabular">16:00</span>
+            <div>
+              <div class="calendar-event">EIA Crude Oil Inventories</div>
+              <div class="calendar-region">UNITED STATES</div>
+            </div>
+            <span class="badge badge-neutral">Medium Impact</span>
+          </div>
+          <div class="calendar-row">
+            <span class="calendar-time tabular">02:00</span>
+            <div>
+              <div class="calendar-event">China Retail Sales (YoY)</div>
+              <div class="calendar-region">CHINA</div>
+            </div>
+            <span class="badge badge-neutral">Medium Impact</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+    <span>BUILT BY LUFUNO MULAUDZI</span>
+    <span>ALL DATA PLACEHOLDER · SPRINT 1</span>
+  </div>
+</footer>
+
+</body>
+</html>
