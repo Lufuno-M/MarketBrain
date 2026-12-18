@@ -1956,13 +1956,22 @@ function why(m,tf){const e=m.rd[tf],a=e.a,r=e.res,w=[];
  return w.slice(0,2).join(', and ')}
 function chips(m){m.el.querySelectorAll('[data-tf]').forEach(x=>{const tf=+x.dataset.tf,e=m.rd[tf];x.classList.toggle('on',tf===m.tf);x.classList.toggle('hot',!!(e&&e.a.active));x.classList.toggle('unread',!e);x.title=!e?'Not read yet':e.a.active?why(m,tf):'Quiet'});const b=m.el.querySelector('[data-readall]');if(b)b.hidden=!cov(m).unread.length}
 function setScope(m){
- if(!m.sc)return;const cv=cov(m),T=tfl(m.tf),cur=m.rd[m.tf],L=a=>a.map(tfl).join(', '),el=m.sc,hot=cv.read.filter(t=>m.rd[t].a.active&&t!==m.tf);let s='';
- if(cur.a.active)s=(m.pinned?`On the ${T}: `:`Most is happening on the ${T}: `)+why(m,m.tf)+'.';
- else if(cv.any)s=m.pinned?`Nothing on the ${T} itself.`:'';
- else s=cv.full?'Read every timeframe, 1m to daily: all quiet.':`Read ${L(cv.read)}: quiet there.`;
- if(hot.length)s+=` Also stirring: ${L(hot)}.`;
- if(!cv.full&&cv.unread.length)s+=` Not read: ${L(cv.unread)}.`;
- s=s.trim();if(el.textContent!==s){el.textContent=s;el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh')}}
+ if(!m.sc)return;
+ const cv=cov(m),T=tfl(m.tf),cur=m.rd[m.tf],el=m.sc;
+ let s='';
+ if(cur.a.active){
+  const a=cur.a,r=cur.res,details=[];
+  if(a.taken)details.push(`Swing ${a.taken.kind} taken`);
+  if(a.changed)details.push('Nearest gap changed');
+  if(a.inside)details.push(`Price inside ${r.near.up?'buying':'selling'} gap`);
+  if(r.mo.k!=='still')details.push(`Moving ${r.mo.up?'up':'down'}`);
+  s=`${T}: ${details.slice(0,2).join(' · ')}.`;
+ }else{
+  const other=bestOf(m);
+  s=other.active?`${T}: Quiet. Activity on ${tfl(other.tf)}.`:cv.full?'No notable movement across the timeframes read.':`${T}: No notable movement.`;
+ }
+ if(el.textContent!==s){el.textContent=s;el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh')}
+}
 function cachedTf(m,tf){try{if(tf===1440){const c=store.get('mb_d_'+m.k,null);return c&&c.day===new Date().toISOString().slice(0,10)?c.d:null}const c=JSON.parse(localStorage.getItem('mb_'+m.k+tf));return c&&Date.now()-c.at<9e5?c.d:null}catch(e){return null}}
 async function scan(m){
  let err;
