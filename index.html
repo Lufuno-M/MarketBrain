@@ -1208,23 +1208,43 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 @media(max-width:700px){#bar{gap:6px}#bar .chip{padding:7px 10px;font-size:11px}}
 </style>
 <style>
-.mb-context-lead{border:1px solid var(--line,rgba(120,120,120,.22));border-radius:18px;padding:clamp(16px,2.4vw,25px);margin:18px 0 10px;background:rgba(255,255,255,.025)}
-.mb-context-kicker{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 10px/1.4 var(--mono,monospace);letter-spacing:.09em;opacity:.65}
-.mb-context-lead h3{font-size:clamp(22px,3vw,34px);line-height:1.12;letter-spacing:-.035em;margin:15px 0 7px;max-width:850px}
-.mb-context-delta{font-size:15px;line-height:1.55;opacity:.78;margin:0;max-width:850px}
-.mb-context-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 16px}
-.mb-context-highlights>div{border-top:1px solid var(--line,rgba(120,120,120,.22));padding-top:10px;min-width:0}
-.mb-context-highlights small{font:600 9px/1.4 var(--mono,monospace);letter-spacing:.08em;opacity:.58}
-.mb-context-highlights p{font-size:13px;line-height:1.45;margin:6px 0 0}
-.mb-context-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line,rgba(120,120,120,.18));padding-top:12px}
-.mb-context-foot>span{font-size:11px;opacity:.62}
+/* Context is a quiet read of what changed, with the clock given room to breathe. */
+.mb-context-lead{border:1px solid var(--line,rgba(30,24,38,.14));border-radius:20px;padding:clamp(16px,2.4vw,26px);margin:18px 0 10px;background:rgba(255,255,255,.16);color:#19151d}
+.mb-context-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--line,rgba(30,24,38,.12))}
+.mb-context-kicker,.mb-context-live{font:600 10px/1.4 var(--mono,monospace);letter-spacing:.09em;color:#29232f}
+.mb-context-live{opacity:.48}
+.mb-context-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.8fr);gap:clamp(18px,3vw,34px);padding:22px 0}
+.mb-context-story{min-width:0}
+.mb-context-story>small,.mb-context-clock>small{display:block;font:600 9px/1.4 var(--mono,monospace);letter-spacing:.1em;color:#514a57}
+.mb-context-story h3{font-size:clamp(21px,2.8vw,32px);line-height:1.14;letter-spacing:-.035em;margin:10px 0 12px;color:#19151d;font-weight:600}
+.mb-context-price-line,.mb-context-gap-line{font-size:clamp(14px,1.5vw,16px);line-height:1.55;color:#19151d;margin:0;max-width:760px}
+.mb-context-gap-line{margin-top:8px;color:#37313c}
+.mb-context-clock{min-width:0;padding:15px 17px 14px;border-left:1px solid var(--line,rgba(30,24,38,.15));background:rgba(255,255,255,.22);border-radius:0 13px 13px 0}
+.mb-clock-time{display:block;font:500 clamp(34px,5vw,52px)/1.05 var(--mono,monospace);letter-spacing:-.07em;color:#19151d;margin:8px 0 5px;font-variant-numeric:tabular-nums}
+.mb-clock-session{display:block;font-size:13px;font-weight:600;color:#19151d}
+.mb-context-clock p{font-size:11px;line-height:1.5;color:#514a57;margin:7px 0 0}
+.mb-number{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap;transition:color .2s ease}
+.mb-number-up{color:#16834f!important}
+.mb-number-down{color:#c43c48!important}
+.mb-number-flash{display:inline-block;border-radius:4px;padding:0 3px;margin:0 -3px}
+.mb-flash-up{animation:mb-number-flash-up .78s ease-out both}
+.mb-flash-down{animation:mb-number-flash-down .78s ease-out both}
+@keyframes mb-number-flash-up{0%{background:rgba(22,131,79,.2);transform:translateY(-1px)}100%{background:transparent;transform:translateY(0)}}
+@keyframes mb-number-flash-down{0%{background:rgba(196,60,72,.19);transform:translateY(1px)}100%{background:transparent;transform:translateY(0)}}
+.mb-market-ticker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px;padding:9px 12px;border-top:1px solid var(--line,rgba(30,24,38,.12));border-bottom:1px solid var(--line,rgba(30,24,38,.12));background:rgba(255,255,255,.2);font:500 10px/1.4 var(--mono,monospace);color:#514a57}
+.mb-ticker-symbol{font-weight:650;color:#29232f}
+.mb-ticker-price-label{opacity:.58}
+.mb-ticker-updated{margin-left:auto;opacity:.58;font:400 9px/1.4 var(--mono,monospace)}
+.mb-context-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:13px}
+.mb-context-foot>span{font-size:10px;color:#514a57}
 .mb-context-details{border-bottom:1px solid var(--line,rgba(120,120,120,.18));margin:0 0 20px}
-.mb-context-details summary{cursor:pointer;list-style:none;padding:13px 2px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.mb-context-details summary{cursor:pointer;list-style:none;padding:13px 2px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#29232f}
 .mb-context-details summary::-webkit-details-marker{display:none}
 .mb-context-details summary span{font-size:10px;font-weight:400;opacity:.55}
 .mb-context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 2px 17px}
-.mb-context-grid>div{min-width:0}.mb-context-grid b{font-size:11px}.mb-context-grid p{font-size:12px;line-height:1.55;opacity:.7;margin:5px 0 0}
-@media(max-width:620px){.mb-context-highlights{grid-template-columns:1fr;gap:9px}.mb-context-highlights>div{display:grid;grid-template-columns:100px 1fr;gap:8px}.mb-context-highlights p{margin:0}.mb-context-grid{grid-template-columns:1fr}.mb-context-kicker{font-size:9px}}
+.mb-context-grid>div{min-width:0}.mb-context-grid b{font-size:11px;color:#29232f}.mb-context-grid p{font-size:12px;line-height:1.55;color:#514a57;margin:5px 0 0}
+@media(max-width:680px){.mb-context-main{grid-template-columns:1fr;gap:16px;padding:17px 0}.mb-context-clock{border-left:0;border-top:1px solid var(--line,rgba(30,24,38,.15));border-radius:0;padding:13px 0 0;background:transparent}.mb-clock-time{font-size:39px}.mb-market-ticker{gap:8px}.mb-ticker-updated{width:100%;margin-left:0}.mb-context-grid{grid-template-columns:1fr}.mb-context-story h3{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.mb-number-flash{animation:none!important}}
 </style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
@@ -1655,38 +1675,74 @@ function seen(m){
 // split a reading into a bold lead sentence and the rest
 const sp=t=>{const mm=t.match(/[.!?]\s+(?=[A-Z])/);return mm?[t.slice(0,mm.index+1),t.slice(mm.index+mm[0].length)]:[t,'']};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const mbContextPriceMemory = new Map();
+
 function ctx(m){
  const r=m.res;if(!r||!m.fx)return;
- const c=m.c,last=r.last,P=pos(m),n=r.near,change=seen(m),structure=r.structure?structureBrief(r):'No confirmed structure reading in the loaded candles.';
- const clockLine=clock(m),lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
- const gap=n?`Nearest open ${n.kind||(n.up?'BISI':'SIBI')}: ${fmt(n.lo)}–${fmt(n.hi)}, ${dst(m,n.hi-n.lo)} wide. Formed ${ago(m,n.i)}. ${r.inside?'Price is inside it.':`Price is ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away.`}`:'No open gap that matters in the loaded candles.';
- const priceLine=`Loaded range: ${fmt(P.lo)}–${fmt(P.hi)}. Price is in the ${third(P.p)} third. This describes location, not direction.`;
- const dataLine=`Latest candle opened ${m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt)}. ${marketBrainUpdatedLabel(m)}. Source: ${m.src==='b'?'Binance':'Twelve Data'} ${m.sym}, ${c.length} ${tfl(m.tf)} candles covering ${span(c.length*m.tf)}.`+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
- const first=!m.seen||!m.seen[m.tf],ageM=first?0:(Date.now()-m.seen[m.tf].at)/6e4;
- const unchanged=ageM<10?'You looked only a few minutes ago; it is too soon for a useful comparison.':'No meaningful change recorded in the loaded candles since your last look.';
- const since=first?'This is your first look at this chart on this device.':(change||unchanged);
- const delta=first?'Your next visit will have a comparison.':(change||unchanged);
- const event=r.structure?.event;
- const headline=first?'Your market context starts here.':(event?`${event.kind} ${event.direction} through ${fmt(event.price)}.`:n?`Price is ${fmt(last.c)}. The nearest open gap is ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away.`:`Price is ${fmt(last.c)}. No nearby open gap is recorded.`);
- const summary=`<section class="mb-context-lead">
-  <div class="mb-context-kicker"><span>WHAT HAPPENED WHILE YOU WERE AWAY?</span><span>${esc(span(Math.max(0,Math.round(((Date.now()-(m.seen?.[m.tf]?.at||Date.now()))/6e4)))))} ${first?'':'since last look'}</span></div>
-  <h3>${esc(headline)}</h3><p class="mb-context-delta">${esc(delta)}</p>
-  <div class="mb-context-highlights">
-   <div><small>STRUCTURE</small><p>${esc(event?`${event.kind} ${event.direction} · ${fmt(event.price)}`:structure.split(';')[0])}</p></div>
-   <div><small>NEAREST GAP</small><p>${esc(n?`${n.kind||(n.up?'BISI':'SIBI')} · ${dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)} away`:'No open gap nearby')}</p></div>
-   <div><small>PRICE POSITION</small><p>${esc(third(P.p)+' third of loaded range')}</p></div>
-  </div>
-  <div class="mb-context-foot"><span>${esc(clockLine)}</span><button type="button" class="chip ak" data-ak>Ask about these changes</button></div>
- </section>
- <details class="mb-context-details"><summary>Full market breakdown <span>Gaps · structure · price · data</span></summary>
-  <div class="mb-context-grid">
-   <div><b>Since you last looked</b><p>${esc(since)}</p></div>
-   <div><b>Structure</b><p>${esc(structure)}</p></div>
-   <div><b>The gap</b><p>${esc(gap)}</p></div>
-   <div><b>Where price sits</b><p>${esc(priceLine)}</p></div>
-   <div><b>The data</b><p>${esc(dataLine)}</p></div>
-  </div>
- </details>`;
+ const c=m.c,last=r.last,P=pos(m),n=r.near;
+ const previous=m.seen&&m.seen[m.tf],first=!previous;
+ const ageM=previous?(Date.now()-previous.at)/6e4:0;
+ const comparable=!!previous&&ageM>=10;
+ const change=seen(m);
+ const dp=comparable?last.c-previous.price:0;
+ const moveDir=comparable&&!same(dp,0)?(dp>0?'up':'down'):'';
+ const structure=r.structure?structureBrief(r):'No confirmed structure reading in the loaded candles.';
+ const clockLine=clock(m),now=nyNow(),clockTime=hhmm(now.min);
+ const sessionMatch=clockLine.match(/during ([^.]+)\\./);
+ const sessionLabel=sessionMatch?sessionMatch[1]:clockLine;
+ const lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
+ const gap=n?'Nearest open '+(n.kind||(n.up?'BISI':'SIBI'))+': '+fmt(n.lo)+'–'+fmt(n.hi)+', '+dst(m,n.hi-n.lo)+' wide. Formed '+ago(m,n.i)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)+' away.'):'No open gap that matters in the loaded candles.';
+ const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
+ const dataLine='Latest candle opened '+(m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt))+'. '+marketBrainUpdatedLabel(m)+'. Source: '+(m.src==='b'?'Binance':'Twelve Data')+' '+m.sym+', '+c.length+' '+tfl(m.tf)+' candles covering '+span(c.length*m.tf)+'.'+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
+ const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
+ const priceSentence=comparable?(same(dp,0)?'Price is unchanged since you left.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than when you left.'):'Your next visit will have a price comparison.';
+ let gapSentence='';
+ if(comparable&&change){
+  const firstEnd=change.indexOf('. ');
+  const secondEnd=firstEnd<0?-1:change.indexOf('. ',firstEnd+2);
+  if(secondEnd>=0)gapSentence=change.slice(secondEnd+2);
+ }
+ if(!gapSentence)gapSentence=n?'The nearest open gap is '+fmt(n.lo)+' to '+fmt(n.hi)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,Math.min(Math.abs(n.lo-last.c),Math.abs(n.hi-last.c)))+' away.'):'No open gap is recorded in the loaded candles.';
+ const marketKey=m.k+':'+m.tf,priorPrice=mbContextPriceMemory.get(marketKey);
+ const priceChanged=priorPrice!==undefined&&!same(priorPrice,last.c);
+ const flashDir=priceChanged?(last.c>priorPrice?'up':'down'):'';
+ mbContextPriceMemory.set(marketKey,last.c);
+ const tickerDir=moveDir||flashDir;
+ const tickerClasses=['mb-number',tickerDir?'mb-number-'+tickerDir:'',priceChanged?'mb-number-flash mb-flash-'+flashDir:''].filter(Boolean).join(' ');
+ const deltaClasses=['mb-number',moveDir?'mb-number-'+moveDir:'',priceChanged?'mb-number-flash mb-flash-'+flashDir:''].filter(Boolean).join(' ');
+ const summary='<section class="mb-context-lead">'+
+  '<div class="mb-context-topline"><span class="mb-context-kicker">THE MARKET, SINCE YOUR LAST LOOK</span><span class="mb-context-live">LIVE CONTEXT</span></div>'+
+  '<div class="mb-context-main">'+
+   '<div class="mb-context-story">'+
+    '<small>WHILE YOU WERE AWAY</small>'+
+    '<h3>'+esc(sinceLead)+'</h3>'+
+    '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than when you left.':esc(priceSentence))+'</p>'+
+    '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
+   '</div>'+
+   '<aside class="mb-context-clock">'+
+    '<small>NEW YORK · LIVE CLOCK</small>'+
+    '<strong class="mb-clock-time">'+clockTime+'</strong>'+
+    '<span class="mb-clock-session">'+esc(sessionLabel)+'</span>'+
+    '<p>'+esc(clockLine)+'</p>'+
+   '</aside>'+
+  '</div>'+
+  '<div class="mb-market-ticker" aria-label="Current market data">'+
+   '<span class="mb-ticker-symbol">'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span>'+
+   '<span class="mb-ticker-price-label">PRICE</span>'+
+   '<strong class="'+tickerClasses+'">'+esc(fmt(last.c))+'</strong>'+
+   '<span class="mb-ticker-updated">'+esc(marketBrainUpdatedLabel(m))+'</span>'+
+  '</div>'+
+  '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span><button type="button" class="chip ak" data-ak>Ask about these changes</button></div>'+
+ '</section>'+
+ '<details class="mb-context-details"><summary>Full market breakdown <span>Gaps · structure · price · data</span></summary>'+
+  '<div class="mb-context-grid">'+
+   '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
+   '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
+   '<div><b>The gap</b><p>'+esc(gap)+'</p></div>'+
+   '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
+   '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
+  '</div>'+
+ '</details>';
  m.fx.innerHTML=summary;
 }
 
