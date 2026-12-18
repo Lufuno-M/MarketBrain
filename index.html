@@ -1215,8 +1215,8 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-context-live{opacity:.48}
 .mb-context-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.8fr);gap:clamp(18px,3vw,34px);padding:22px 0}
 .mb-context-story{min-width:0}
-.mb-context-story>small,.mb-context-clock>small{display:block;font:600 9px/1.4 var(--mono,monospace);letter-spacing:.1em;color:#514a57}
-.mb-context-story h3{font-size:clamp(21px,2.8vw,32px);line-height:1.14;letter-spacing:-.035em;margin:10px 0 12px;color:#19151d;font-weight:600}
+.mb-context-story>small,.mb-context-clock>small{display:block;font:500 11px/1.4 var(--sans,inherit);letter-spacing:0;color:#514a57}
+.mb-context-time-away{font:400 14px/1.5 var(--sans,inherit);letter-spacing:0;color:#19151d;margin:5px 0 12px}
 .mb-context-price-line,.mb-context-gap-line{font-size:clamp(14px,1.5vw,16px);line-height:1.55;color:#19151d;margin:0;max-width:760px}
 .mb-context-gap-line{margin-top:8px;color:#37313c}
 .mb-context-clock{min-width:0;padding:15px 17px 14px;border-left:1px solid var(--line,rgba(30,24,38,.15));background:rgba(255,255,255,.22);border-radius:0 13px 13px 0}
@@ -1243,7 +1243,7 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-context-details summary span{font-size:10px;font-weight:400;opacity:.55}
 .mb-context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 2px 17px}
 .mb-context-grid>div{min-width:0}.mb-context-grid b{font-size:11px;color:#29232f}.mb-context-grid p{font-size:12px;line-height:1.55;color:#514a57;margin:5px 0 0}
-@media(max-width:680px){.mb-context-main{grid-template-columns:1fr;gap:16px;padding:17px 0}.mb-context-clock{border-left:0;border-top:1px solid var(--line,rgba(30,24,38,.15));border-radius:0;padding:13px 0 0;background:transparent}.mb-clock-time{font-size:39px}.mb-market-ticker{gap:8px}.mb-ticker-updated{width:100%;margin-left:0}.mb-context-grid{grid-template-columns:1fr}.mb-context-story h3{font-size:23px}}
+@media(max-width:680px){.mb-context-main{grid-template-columns:1fr;gap:16px;padding:17px 0}.mb-context-clock{border-left:0;border-top:1px solid var(--line,rgba(30,24,38,.15));border-radius:0;padding:13px 0 0;background:transparent}.mb-clock-time{font-size:39px}.mb-market-ticker{gap:8px}.mb-ticker-updated{width:100%;margin-left:0}.mb-context-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.mb-number-flash{animation:none!important}}
 </style>
 </head><body class="v-cards">
@@ -1714,8 +1714,8 @@ function ctx(m){
   '<div class="mb-context-topline"><span class="mb-context-kicker">THE MARKET, SINCE YOUR LAST LOOK</span><span class="mb-context-live">LIVE CONTEXT</span></div>'+
   '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<small>WHILE YOU WERE AWAY</small>'+
-    '<h3>'+esc(sinceLead)+'</h3>'+
+    '<small class="mb-context-eyebrow">Since your last look</small>'+
+    '<p class="mb-context-time-away">'+(first?'First look on this device':comparable?esc(span(Math.round(ageM)))+' since last look':'A few minutes since last look')+'</p>'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than when you left.':esc(priceSentence))+'</p>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
    '</div>'+
