@@ -1338,6 +1338,22 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-ticker-updated{margin-left:auto;opacity:.65;font:400 9px/1.4 var(--mono,monospace)}
 .mb-context-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px}
 .mb-context-foot>span{font-size:10px;color:#756a7d}
+.mb-context-topline{column-gap:16px;row-gap:7px}
+.mb-context-last-viewed{margin-right:auto}
+.mb-ask-section{margin:18px 0 22px;padding:19px 0 21px;border-top:1px solid rgba(89,67,103,.14);border-bottom:1px solid rgba(89,67,103,.14)}
+.mb-ask-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mb-ask-heading strong{font-size:18px;font-weight:650;letter-spacing:-.035em;color:#30253b}
+.mb-ask-heading span{font-size:12px;color:#827687}
+.mb-ask-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.mb-ask-prompts button{border:1px solid rgba(137,102,157,.2);border-radius:999px;padding:9px 13px;background:linear-gradient(110deg,rgba(255,95,168,.075),rgba(164,126,255,.09),rgba(255,214,106,.08));color:#634c70;font:inherit;font-size:12px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.mb-ask-prompts button:hover{transform:translateY(-1px);border-color:rgba(164,126,255,.42);box-shadow:0 5px 18px rgba(164,126,255,.12)}
+#dock #dk{display:none!important}
+#dock{gap:6px}
+.mb-chat-head{gap:12px}
+.mb-chat-head .mb-chat-tools{display:flex;align-items:center;gap:8px}
+.mb-chat-tools button{border:1px solid rgba(137,102,157,.2);border-radius:99px;padding:8px 12px;background:#fff8;color:#604d6b;font:inherit;font-size:12px;cursor:pointer}
+.mb-chat-tools button:hover{background:#fff;box-shadow:0 4px 14px rgba(137,102,157,.12)}
+@media(max-width:560px){.mb-ask-heading{align-items:flex-start;flex-direction:column;gap:3px}.mb-ask-prompts button{font-size:11px;padding:8px 11px}}
 .mb-context-details{border-bottom:1px solid rgba(120,120,120,.18);margin:0 0 18px}
 .mb-context-details summary{cursor:pointer;list-style:none;padding:14px 2px;font-size:12px;font-weight:650;display:flex;justify-content:space-between;gap:12px;color:#352a40}
 .mb-context-details summary::-webkit-details-marker{display:none}
@@ -2053,6 +2069,14 @@ function ctx(m){
   '</div>'+
   '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span><button type="button" class="chip ak" data-ak>Ask about these changes</button></div>'+
  '</section>'+
+ '<section class="mb-ask-section" aria-label="Ask MarketBrain">'+
+  '<div class="mb-ask-heading"><strong>Ask MarketBrain</strong><span>Explore what changed, and what the data can actually tell us.</span></div>'+
+  '<div class="mb-ask-prompts">'+
+   '<button type="button" data-mb-ask="Why did price move since my last look?">Why did price move?</button>'+
+   '<button type="button" data-mb-ask="What happened during the time I was away?">What happened while I was away?</button>'+
+   '<button type="button" data-mb-ask="What should I pay attention to on this chart?">What should I pay attention to?</button>'+
+  '</div>'+
+ '</section>'+
  '<details class="mb-context-details"><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
   '<div class="mb-context-grid">'+
    '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
@@ -2324,7 +2348,7 @@ async function getCandles(m,tf,opts){
    The weights are first guesses to tune. Forex and index markets read only timeframes already fetched (data credits). */
 const HOME=15;
 const atrOf=c=>c.slice(-60).reduce((s,x)=>s+(x.h-x.l),0)/Math.min(60,c.length);
-function ensureSeen(m,tf,res){m.seen=m.seen||{};if(tf in m.seen)return;const sk='mb_seen_'+m.k+'_'+tf,pv=store.get(sk,null);m.seen[tf]=pv;if(!pv||Date.now()-pv.at>12e5)store.set(sk,{at:Date.now(),price:res.last.c})}
+function ensureSeen(m,tf,res){m.seen=m.seen||{};const sk='mb_seen_'+m.k+'_'+tf,pv=m.seen[tf]||store.get(sk,null);if(!pv||Date.now()-pv.at>12e5){const next={at:Date.now(),price:res.last.c};m.seen[tf]=next;store.set(sk,next)}else m.seen[tf]=pv}
 function act(m,tf,c,r){
  const a={inside:!!r.inside,taken:null,changed:false},p=m.seen&&m.seen[tf];
  if(p&&(Date.now()-p.at)/6e4>=10)a.changed=Math.abs(r.last.c-p.price)>=(atrOf(c)||0)*0.5;
@@ -3235,7 +3259,17 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  const mbClock=()=>new Intl.DateTimeFormat('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
  const mbGreeting=()=>{const h=+new Intl.DateTimeFormat('en-ZA',{hour:'2-digit',hour12:false}).format(new Date());return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
  const mbMarketContext=()=>{
-  const rows=live.filter(m=>m.res).slice(0,14).map(m=>m.k+': '+sentence(m.res)+'; timeframe '+tfl(m.tf)+'.');
+  const rows=live.filter(m=>m.res).slice(0,14).map(m=>{
+   const p=m.seen&&m.seen[m.tf],bars=p&&m.c?m.c.filter(x=>x.t>p.at):[],r=m.res,last=r.last;
+   let interval='';
+   if(p){
+    const elapsed=Math.max(0,(Date.now()-p.at)/6e4),delta=last.c-p.price;
+    interval=' Since saved look '+span(Math.round(elapsed))+' ago: '+fmt(p.price)+' to '+fmt(last.c)+' ('+dst(m,delta)+' '+(delta>0?'higher':delta<0?'lower':'unchanged')+').';
+    if(bars.length){const hi=Math.max(...bars.map(x=>x.h)),lo=Math.min(...bars.map(x=>x.l)),first=bars[0],latest=bars[bars.length-1];interval+=' Loaded candles after that look: '+bars.length+' '+tfl(m.tf)+' candles; range '+fmt(lo)+'–'+fmt(hi)+'; first open '+fmt(first.o)+'; latest close '+fmt(latest.c)+'.'}
+    else interval+=' No loaded candles are timestamped after the saved look, so the full path is not available in this chart data.'
+   }
+   return m.k+': '+sentence(r)+'; timeframe '+tfl(m.tf)+'; latest candle '+ny(last.t)+'.'+interval;
+  });
   const notes=J.slice().sort((a,b)=>b.at-a.at).slice(0,8).map(e=>'['+e.date+' '+e.k+'] '+e.text.slice(0,420)).join('\n');
   const positionRows=Object.entries(paper.positions).map(([k,pos])=>{const m=mOf(k),p=m&&priceOf(m),pl=m&&p?pnl(m,pos,p):null;return k+' '+(pos.qty>0?'LONG':'SHORT')+' · entry '+fmt(pos.avg)+' · current '+(p?fmt(p):'not loaded')+' · stop '+(pos.sl?fmt(pos.sl):'not set')+' · target '+(pos.tp?fmt(pos.tp):'not set')+' · floating '+(pl===null?'unknown':RS(pl));}).join('\n');
   const orders=paper.pending.map(o=>o.k+' '+o.side.toUpperCase()+' '+o.type+' at '+fmt(o.px)).join('\n');
@@ -3284,7 +3318,7 @@ ${mbMarketContext()}`;
  `;
  document.head.appendChild(mbStyle);
  const chat=document.createElement('section');chat.id='mb-chat';chat.setAttribute('aria-label','MarketBrain conversation');
- chat.innerHTML='<div class="mb-chat-panel" role="dialog" aria-modal="true" aria-label="Talk to MarketBrain"><div class="mb-chat-head"><div><strong>MarketBrain</strong><small>Market context · conversation · memory on this device</small></div><button class="mb-chat-close" type="button" aria-label="Close">×</button></div><div class="mb-chat-log" aria-live="polite"></div><div class="mb-chat-compose"><textarea aria-label="Message MarketBrain" placeholder="Say what you’re seeing, ask a question, or just say hey…"></textarea><div class="mb-chat-actions"><div><label>Attach chart<input class="mb-chat-file-input" type="file" accept="image/*" hidden></label><span class="mb-chat-file"></span></div><button class="send" type="button">Send</button></div></div></div>';
+ chat.innerHTML='<div class="mb-chat-panel" role="dialog" aria-modal="true" aria-label="Talk to MarketBrain"><div class="mb-chat-head"><div><strong>MarketBrain</strong><small>Market context · conversation · memory on this device</small></div><div class="mb-chat-tools"><button class="mb-chat-trading" type="button">Trading Center</button><button class="mb-chat-close" type="button" aria-label="Close">×</button></div></div><div class="mb-chat-log" aria-live="polite"></div><div class="mb-chat-compose"><textarea aria-label="Message MarketBrain" placeholder="Say what you’re seeing, ask a question, or just say hey…"></textarea><div class="mb-chat-actions"><div><label>Attach chart<input class="mb-chat-file-input" type="file" accept="image/*" hidden></label><span class="mb-chat-file"></span></div><button class="send" type="button">Send</button></div></div></div>';
  document.body.appendChild(chat);
  const log=chat.querySelector('.mb-chat-log'),input=chat.querySelector('textarea'),fileInput=chat.querySelector('.mb-chat-file-input'),fileLabel=chat.querySelector('.mb-chat-file');
  let mbImage=null,mbGreetingStarted=false;
@@ -3327,7 +3361,9 @@ ${mbMarketContext()}`;
  chat.querySelector('.send').onclick=mbSend;
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mbSend()}});
  chat.querySelector('.mb-chat-close').onclick=mbClose;
+ chat.querySelector('.mb-chat-trading').onclick=()=>{mbClose();document.getElementById('demoopen')?.click()};
  chat.addEventListener('click',e=>{if(e.target===chat)mbClose()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-mb-ask]');if(!b)return;mbOpen();input.value=b.dataset.mbAsk;input.focus()});
  ask.onclick=mbOpen;
 
  addEventListener('keydown',e=>{const m=live.find(x=>x.el.classList.contains('writing'));if(!m)return;if(e.key==='Escape')closeW(m);if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))save(m)});
