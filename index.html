@@ -2012,7 +2012,7 @@ function ctx(m){
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
-    '<p class="mb-context-gap-line">'+esc(n?'Price is '+(last.c>n.hi?'above':last.c<n.lo?'below':'within')+' a detected imbalance.':'No nearby imbalance is detected in the loaded candles.')+'</p>'+
+    '<p class="mb-context-gap-line">'+esc('Price is in the '+third(P.p)+' part of the loaded range.')+'</p>'+
    '</div>'+
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
    '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
@@ -2316,8 +2316,8 @@ function act(m,tf,c,r){
  if(p&&(Date.now()-p.at)/6e4>=10)a.changed=Math.abs(r.last.c-p.price)>=(atrOf(c)||0)*0.5;
  for(const[kind,s]of[['high',r.sh],['low',r.sl]]){if(!s)continue;for(let j=s.i+1;j<c.length;j++)if(kind==='high'?c[j].h>s.p:c[j].l<s.p){if(c.length-1-j<LOOK&&(!a.taken||j>a.taken.j))a.taken={kind,p:s.p,j};break}}
  const n=r.near,l=r.last.c,d=n?(r.inside?0:Math.min(Math.abs(n.lo-l),Math.abs(n.hi-l))/(atrOf(c)||1)):9;
- a.active=a.changed||a.inside||!!a.taken||r.mo.k!=='still';
- a.score=(a.changed?100:0)+(a.taken?40:0)+(a.inside?20+Math.min(r.run,5):0)+Math.min(r.mo.r||0,STRONG)*6+(n?12/(1+d):0);
+ a.active=a.changed||!!a.taken||r.mo.k!=='still';
+ a.score=(a.changed?100:0)+(a.taken?40:0)+Math.min(r.mo.r||0,STRONG)*6;
  return a}
 function setRd(m,tf,c){const r=read(c,tf);ensureSeen(m,tf,r);m.rd[tf]={c,res:r,a:act(m,tf,c,r),at:Date.now()}}
 function use(m,tf){const e=m.rd[tf];m.tf=tf;m.c=e.c;m.res=e.res;m.act=e.a;m.lastUpdated=e.at}
