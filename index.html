@@ -2348,7 +2348,7 @@ async function getCandles(m,tf,opts){
    The weights are first guesses to tune. Forex and index markets read only timeframes already fetched (data credits). */
 const HOME=15;
 const atrOf=c=>c.slice(-60).reduce((s,x)=>s+(x.h-x.l),0)/Math.min(60,c.length);
-function ensureSeen(m,tf,res){m.seen=m.seen||{};const sk='mb_seen_'+m.k+'_'+tf,pv=m.seen[tf]||store.get(sk,null);if(!pv||Date.now()-pv.at>12e5){const next={at:Date.now(),price:res.last.c};m.seen[tf]=next;store.set(sk,next)}else m.seen[tf]=pv}
+function ensureSeen(m,tf,res){m.seen=m.seen||{};const sk='mb_seen_'+m.k+'_'+tf,pv=m.seen[tf]||store.get(sk,null);if(pv){m.seen[tf]=pv;return}const first={at:Date.now(),price:res.last.c};m.seen[tf]=first;store.set(sk,first)}
 function act(m,tf,c,r){
  const a={inside:!!r.inside,taken:null,changed:false},p=m.seen&&m.seen[tf];
  if(p&&(Date.now()-p.at)/6e4>=10)a.changed=Math.abs(r.last.c-p.price)>=(atrOf(c)||0)*0.5;
@@ -2436,6 +2436,10 @@ window.addEventListener('mb-provider-state',()=>{
  if(window.__mbProviderState?.twelvedata?.status==='connected')live.filter(m=>m.src==='t'&&!m.res&&m.el.style.display!=='none').forEach(m=>{m._scanStarted=false;m._scanQueued=false;runScan(m)});
 });
 const live=MARKETS.filter(m=>m.on!==false);
+// Freeze each chart's last-visit comparison for the whole time this page is open.
+// Save the latest observed price only when this visit ends, for the next visit to compare against.
+function saveVisitBaselines(){for(const m of live){if(!m.rd)continue;for(const [tf,entry] of Object.entries(m.rd)){const price=entry?.res?.last?.c;if(Number.isFinite(price))store.set('mb_seen_'+m.k+'_'+tf,{at:Date.now(),price})}}}
+window.addEventListener('pagehide',saveVisitBaselines);
 const MARKET_VISITS_KEY='mb_market_visits_v1',marketVisits=store.get(MARKET_VISITS_KEY,{});
 const marketGroupOrder=[...new Set(live.map(m=>m.g))];
 const marketVisitScore=m=>{const v=marketVisits[m.k]||{};return (Number(v.count)||0)*100+Math.max(0,30-(Date.now()-(Number(v.last)||0))/86400000)};
