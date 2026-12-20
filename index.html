@@ -1348,23 +1348,23 @@ header h1::after{display:none}
 </style>
 
 <style id="mb-brand-atmosphere-restoration">
-/* Restore MarketBrain's chrome wordmark and vivid ambient colour without reintroducing expensive blur layers. */
-html{background:#fff3f9}
+/* Balanced ambient colour: visible and atmospheric, never overpowering. */
+html{background:#fff7fb}
 .sky::after{
-  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
-  -webkit-backdrop-filter:blur(5px) saturate(1.12);
-  backdrop-filter:blur(5px) saturate(1.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(8px) saturate(1.08);
+  backdrop-filter:blur(8px) saturate(1.08);
 }
 .b{
-  filter:blur(58px);
-  opacity:.88;
-  animation:drift 38s ease-in-out infinite alternate;
+  filter:blur(72px);
+  opacity:.48;
+  animation:drift 42s ease-in-out infinite alternate;
   will-change:transform;
 }
-.b1{background:#ff5fa8;opacity:.9;animation-duration:38s}
-.b2{background:#ffd23f;opacity:.88;animation-duration:44s}
-.b3{background:#c6a4ff;opacity:.72;animation-duration:48s}
-.b4{background:#ff956f;opacity:.82;animation-duration:42s}
+.b1{background:#f4a8cc;opacity:.52;animation-duration:42s}
+.b2{background:#f3df91;opacity:.48;animation-duration:48s}
+.b3{background:#cbbce9;opacity:.38;animation-duration:52s}
+.b4{background:#efb49b;opacity:.42;animation-duration:46s}
 header h1{
   position:relative;display:inline-block;
   color:transparent!important;
@@ -1387,7 +1387,7 @@ header h1::after{
   header h1{animation:none!important;background-position:50% 50%}
 }
 @media(max-width:640px){
-  .b{filter:blur(42px);opacity:.82;will-change:auto}
+  .b{filter:blur(54px);opacity:.44;will-change:auto}
   .sky::after{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 </style>
