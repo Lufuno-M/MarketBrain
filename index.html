@@ -1231,8 +1231,10 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 </style>
 <style>
 /* Market workspace order: restore context before opening the chart. */
-.mb-market-context{margin:8px 0 24px;padding:0 0 18px;border-bottom:1px solid rgba(68,49,81,.12)}
-.mb-market-chart{margin:0 0 20px}
+.mb-market-context{margin:8px 0 16px;padding:0 0 12px;border-bottom:1px solid rgba(68,49,81,.12)}
+.mb-market-context .mb-market-chart{margin:14px 0 8px;padding-top:2px}
+.mb-market-context .mb-market-chart .mb-section-heading{margin-top:0}
+.mb-market-context .mb-market-chart .ch{margin-top:4px}
 .mb-section-heading{display:flex;align-items:center;gap:11px;min-height:34px;margin:7px 0 12px;color:var(--mb-text,var(--ink))}
 .mb-section-heading>span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(111,83,130,.2);border-radius:50%;font:600 10px/1 var(--mono,monospace);color:#8a6d98}
 .mb-section-heading strong{font-size:15px;font-weight:700;letter-spacing:-.015em}
@@ -1944,6 +1946,11 @@ function ctx(m){
     '<p>'+esc(clockLine)+'</p>'+
    '</aside>'+
   '</div>'+
+  '<section class="mb-market-chart" aria-label="Interactive market chart">'+
+   '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
+   '<div class="ch"></div><p class="rd"></p>'+
+   '<div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>'+
+  '</section>'+
   '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
   '<div class="mb-market-ticker" aria-label="Current market data">'+
    '<span class="mb-ticker-symbol">'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span>'+
@@ -2312,11 +2319,6 @@ for(const m of initialOrder){
  <div class="tf">${TFS.map(t=>`<button class="chip${t[1]===15?' on':''}" data-tf="${t[1]}">${t[0]}</button>`).join('')}<button class="chip" data-readall hidden>Read the other timeframes</button></div>
  <section class="mb-market-context" aria-label="Market context">
   <div class="fx" aria-label="Market context and evidence"></div>
- </section>
- <section class="mb-market-chart" aria-label="Interactive market chart">
-  <div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>
-  <div class="ch"></div><p class="rd"></p>
-  <div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>
  </section>
  <details class="mb-ask"><summary>Ask about this market</summary><div class="th"></div>
  <div class="tf qs"></div>
