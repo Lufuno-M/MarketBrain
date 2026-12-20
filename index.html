@@ -1080,6 +1080,15 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 .mb-context-visual-head{margin-bottom:2px}
 .mb-context-chart{height:clamp(118px,14vw,148px);margin-top:4px}
 @media(max-width:760px){.mb-context-main{grid-template-columns:1fr;gap:13px;padding:16px 0 14px}.mb-context-price-line{font-size:clamp(22px,4.5vw,30px);max-width:28ch}.mb-context-chart{height:126px}.mb-context-visual{margin-top:11px}}
+/* Main chart follows the visit comparison; session clock follows the chart. */
+.mb-context-main{display:flex!important;flex-direction:column!important;gap:12px!important;padding:18px 0 14px!important}
+.mb-context-story{order:0}
+.mb-market-chart{order:1;width:100%;margin:2px 0 4px!important;padding-top:0!important}
+.mb-market-chart .mb-section-heading{margin:0 0 8px!important}
+.mb-market-chart .ch{height:clamp(390px,62vh,700px)!important;width:100%!important;margin:0 0 6px!important}
+.mb-context-clock{order:2;width:100%;max-width:none}
+.mb-context-details .mb-context-visual{margin:12px 0 2px}
+@media(max-width:640px){.mb-context-main{gap:9px!important;padding:13px 0 10px!important}.mb-market-chart .ch{height:clamp(330px,52vh,520px)!important}.mb-context-clock{padding:15px!important}}
 /* Journal: a quiet parchment writing surface that belongs to the ambient workspace. */
 .m .w-canvas{background:linear-gradient(145deg,rgba(247,239,220,.96),rgba(239,226,198,.94) 58%,rgba(248,239,218,.96))!important;border-color:rgba(151,126,87,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 48px rgba(83,62,35,.12)!important}
 .m .w-canvas>div{background:transparent}
@@ -1936,6 +1945,20 @@ function ctx(m){
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
    '</div>'+
+  '<section class="mb-market-chart" aria-label="Interactive market chart">'+
+   '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
+   '<div class="ch"></div><p class="rd"></p>'+
+   '<div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>'+
+  '</section>'+
+   '<aside class="mb-context-clock">'+
+    '<div class="mb-context-clock-head"><small>NEW YORK · LIVE CLOCK</small><span>LOCAL SESSION</span></div>'+
+    '<strong class="mb-clock-time">'+clockTime+'</strong>'+
+    '<span class="mb-clock-session">'+esc(sessionLabel)+'</span>'+
+    '<div class="mb-session-track" aria-label="New York trading-session timeline">'+sessionTrack+'<i class="mb-session-now" style="left:'+sessionPosition+'%"></i></div>'+
+    '<div class="mb-session-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>'+
+    '<div class="mb-session-next"><small>UP NEXT</small><strong>'+esc(nextSession[1])+'</strong><span>in '+esc(span(nextSession[2]))+'</span></div>'+
+    '<p>'+esc(clockLine)+'</p>'+
+   '</aside>'+
    '<aside class="mb-context-clock">'+
     '<div class="mb-context-clock-head"><small>NEW YORK · LIVE CLOCK</small><span>LOCAL SESSION</span></div>'+
     '<strong class="mb-clock-time">'+clockTime+'</strong>'+
@@ -1946,12 +1969,7 @@ function ctx(m){
     '<p>'+esc(clockLine)+'</p>'+
    '</aside>'+
   '</div>'+
-  '<section class="mb-market-chart" aria-label="Interactive market chart">'+
-   '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
-   '<div class="ch"></div><p class="rd"></p>'+
-   '<div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>'+
-  '</section>'+
-  '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
+
   '<div class="mb-market-ticker" aria-label="Current market data">'+
    '<span class="mb-ticker-symbol">'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span>'+
    '<span class="mb-ticker-price-label">CURRENT PRICE</span>'+
@@ -1968,6 +1986,8 @@ function ctx(m){
    '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
    '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
   '</div>'+
+  '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
+
  '</details>';
  m.fx.innerHTML=summary;
 }
@@ -3329,8 +3349,7 @@ ${mbMarketContext()}`;
    if(!m._loaded){m._loaded=true;
     econ().then(d=>{m._st.ev=evFor(m,d)},()=>{m._st.evErr=1}).then(()=>drawCal(m));
     headlines(m).then(v=>{m._st.news=v},()=>{m._st.news=[]}).then(()=>drawCal(m));}}
-  // Opening a market opens the chart workspace. Journaling is an explicit, separate action.
-  m._openJournalWhenReady=false;
+  // Keep pending journal requests alive until paint() opens the journal after data arrives.
  };
  const _jr=jrender;
  jrender=function(m){
