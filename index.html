@@ -76,6 +76,14 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:44px 0 8px}
 .m.strong .s{font-weight:800;font-size:clamp(34px,6.2vw,68px)}
 .m.open .s{font-size:clamp(36px,6.6vw,76px);line-height:1.06}
 .m.open .s.calm{font-size:clamp(30px,5vw,56px)}
+/* Market event hierarchy: a restrained aurora accent, not a warning banner */
+.s .mb-event{display:block;line-height:1.12}
+.s .mb-level{display:inline-block;margin:0 .06em;padding:.025em .13em .07em;border-radius:.2em;color:#8e3c91;background:linear-gradient(110deg,rgba(255,95,168,.15),rgba(164,126,255,.17),rgba(255,214,106,.16));box-shadow:0 0 22px rgba(185,112,226,.17),inset 0 0 14px rgba(255,255,255,.7);text-shadow:0 0 18px rgba(194,115,226,.24);font-variant-numeric:tabular-nums;white-space:nowrap}
+.s .mb-time{display:inline-block;vertical-align:.16em;margin-left:.2em;padding:.24em .58em;border:1px solid rgba(164,126,255,.25);border-radius:99px;background:linear-gradient(105deg,rgba(255,95,168,.09),rgba(164,126,255,.12));color:#76518e;font-size:.42em;font-weight:650;letter-spacing:.015em;white-space:nowrap;box-shadow:0 0 16px rgba(164,126,255,.12)}
+.s .mb-confirmation{display:block;margin-top:.42em;color:#756a7d;font-size:.48em;font-weight:500;letter-spacing:-.012em;line-height:1.38}
+.m.open .s .mb-confirmation{font-size:.39em}
+body.v-cards .m .s .mb-confirmation{font-size:.84em}
+@media(max-width:640px){.s .mb-time{font-size:.48em}.s .mb-confirmation{font-size:.58em}.m.open .s .mb-confirmation{font-size:.5em}}
 .x{grid-row:1/3;grid-column:2;align-self:center;width:42px;height:42px;border-radius:50%;background:#ffffffb0;display:grid;place-items:center;font-size:24px;color:var(--ink);transition:transform .4s,background .3s}
 .m:hover .x{background:linear-gradient(135deg,var(--pink),var(--yel))}
 .m.open .x{transform:rotate(45deg)}
@@ -1886,7 +1894,13 @@ function sentence(r){
 }
 function setSentence(m,s){
  const changed=m.s.textContent!==s;
- m.s.textContent=s;m.s.classList.remove('w');m.s.classList.toggle('calm',m.res.mo.k==='still'&&!(m.act&&(m.act.taken||m.act.changed)));
+ const event=s.match(/^(?:Price ran through the swing (high|low) at ([\\d,.]+) ([^.]+)|The swing (high|low) at ([\\d,.]+) was taken out ([^.]+))\\.\\s*(.*)$/);
+ if(event){
+  const kind=event[1]||event[4],level=event[2]||event[5],when=event[3]||event[6],detail=event[7];
+  const label=event[1]?'Price ran through the swing '+kind:'Swing '+kind+' taken out';
+  m.s.innerHTML='<span class="mb-event">'+esc(label)+' <span class="mb-level">'+esc(level)+'</span><span class="mb-time">'+esc(when)+'</span></span>'+(detail?'<span class="mb-confirmation">'+esc(detail)+'</span>':'');
+ }else m.s.textContent=s;
+ m.s.classList.remove('w');m.s.classList.toggle('calm',m.res.mo.k==='still'&&!(m.act&&(m.act.taken||m.act.changed)));
  if(changed){m.s.classList.remove('fresh');void m.s.offsetWidth;m.s.classList.add('fresh');}
 }
 // Re-deal every card's sentence together so no two cards share an opener or body.
