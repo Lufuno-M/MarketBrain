@@ -1471,7 +1471,7 @@ header h1::after{
 @media(max-width:640px){.b{filter:blur(80px);opacity:.8;will-change:auto}}
 </style>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style id="mb-human-readable-type">
 /* A warmer, more editorial voice for explanatory copy; numbers and labels keep their existing character. */
 .mb-context-gap-line,
@@ -1574,6 +1574,25 @@ header p#tagline{
 .mb-quick-move{font-variant-numeric:tabular-nums}
 .mb-quick-neutral,.mb-quick-range{color:#716878}
 @media(max-width:640px){.mb-context-quickread{gap:6px 13px;font-size:12px}.mb-context-quickread small{font-size:10px}}
+</style>
+
+<style id="mb-consistent-type-and-account-edges">
+/* One typographic voice, with ordinary zeroes and no mechanical tabular numerals. */
+:root{--mb-ui-font:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+body{font-family:var(--mb-ui-font)!important;font-weight:400;letter-spacing:0}
+body,body *{font-family:var(--mb-ui-font)!important;font-variant-numeric:lining-nums proportional-nums!important;font-feature-settings:"zero" 0,"tnum" 0!important}
+input,textarea,select,button{font-family:var(--mb-ui-font)!important}
+.mb-market-chart,.mb-market-chart *{font-variant-numeric:lining-nums proportional-nums!important;font-feature-settings:"zero" 0,"tnum" 0!important}
+.account-panel{font-family:var(--mb-ui-font)!important}
+.account-workspace{align-items:stretch!important;gap:14px!important}
+.account-chart-column,.account-order-column{box-sizing:border-box;min-width:0;border:1px solid var(--mb-line)!important;border-radius:18px!important;background:#fff!important;padding:14px!important;align-self:stretch}
+.account-order-column{display:flex;flex-direction:column}
+.account-order-column>#account-desk-slot{width:100%;min-width:0;flex:1}
+.account-order-column #account-desk-slot>.c-side{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.account-order-column .desk{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.account-market-field>label{font:500 13px/1.4 var(--mb-ui-font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--mb-muted)!important}
+.account-market-select select{font:500 15px/1.4 var(--mb-ui-font)!important}
+@media(max-width:900px){.account-workspace{grid-template-columns:minmax(0,1fr)!important}.account-chart-column,.account-order-column{width:100%}}
 </style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
@@ -2793,7 +2812,7 @@ function toggle(m,force){
   // The library's crosshair only feeds the readout below. The visible crosshair, the magnet and the drawings are the page's own overlay (MB).
   const pr=m.res.last.c<10?5:m.res.last.c<1000?3:2,CM=LightweightCharts.CrosshairMode.Normal,ln={visible:false,labelVisible:false};
   const nyd=(t,o)=>new Date(t*1000).toLocaleString('en-US',Object.assign({timeZone:'America/New_York'},o));
-  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{attributionLogo:true,background:{type:'solid',color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12,fontFamily:'-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif'},grid:{vertLines:{color:'rgba(45,35,52,.05)'},horzLines:{color:'rgba(45,35,52,.07)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
+  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{attributionLogo:true,background:{type:'solid',color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12,fontFamily:'"Avenir Next","Helvetica Neue",Arial,sans-serif'},grid:{vertLines:{color:'rgba(45,35,52,.05)'},horzLines:{color:'rgba(45,35,52,.07)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
   m.sr=m.chart.addCandlestickSeries({upColor:'#45b889',downColor:'#df6b73',borderVisible:false,wickUpColor:'#45b889',wickDownColor:'#df6b73',priceFormat:{type:'price',precision:pr,minMove:1/10**pr},priceLineColor:'#aeb7c4',priceLineStyle:0});
   m.show_=b=>{if(!b)return;const t=b.t||b.time*1000,o=b.o??b.open,h=b.h??b.high,l=b.l??b.low,c=b.c??b.close,Z=m.c[m.c.length-1].c,up=c>=o,latest=same(Z,c),when=m.tf===1440?nice(day(t/1000)):ny(t),idx=m.c.findIndex(x=>x.t===t),prev=idx>0?m.c[idx-1]:null,delta=prev?c-prev.c:0,bodyPct=h>l?Math.round(Math.abs(c-o)/(h-l)*100):100,anchored=m.anchorTime!=null&&m.anchorTime>=t&&m.anchorTime<t+m.tf*60000,saved=mbSavedCandles.some(x=>x.id===m.k+'-'+m.tf+'-'+t),moments=mbSavedCandles.filter(x=>x.k===m.k).slice(0,4),anchorRecord=m.anchorRecord,anchorDelta=anchorRecord?Z-anchorRecord.c:null;rd.innerHTML=`<div class="candle-readout"><div class="candle-readout-head"><div><strong>${when}</strong><span>${tfl(m.tf)} candle · ${m.tf===1440?'UTC date':'New York session time'} · ${idx>=0?'candle '+(idx+1)+' of '+m.c.length:'loaded candle'}</span></div><b class="candle-direction ${up?'up':'down'}">${up?'Bullish close':'Bearish close'}</b></div><div class="candle-ohlc"><div><small>Open</small><strong>${fmt(o)}</strong></div><div><small>High</small><strong>${fmt(h)}</strong></div><div><small>Low</small><strong>${fmt(l)}</strong></div><div><small>Close</small><strong>${fmt(c)}</strong></div></div><div class="candle-readout-foot"><span>Body <b>${up?'+' : '−'}${dst(m,Math.abs(c-o))}</b></span><span>Full range <b>${dst(m,h-l)}</b></span><span>Body / range <b>${bodyPct}%</b></span><span>${prev?'Change vs previous close':'Previous candle'} <b>${prev?(delta>0?'+':'')+dst(m,delta):'Not loaded'}</b></span><span>${latest?'Latest candle':'Close vs current price'} <b>${latest?'Current':(c<Z?'Below ':'Above ')+fmt(Z)}</b></span></div><div class="candle-context-meta"><span>Context: <strong>${anchored?'Selected moment':'Hovering candle'}</strong></span><span>${idx>=0&&idx>0?'Previous candle included':'No earlier candle in loaded data'}</span>${anchorRecord?'<span>Since saved '+tfl(anchorRecord.tf)+' close <strong class="'+(anchorDelta>=0?'mb-number-up':'mb-number-down')+'">'+(anchorDelta>0?'+':anchorDelta<0?'−':'')+dst(m,Math.abs(anchorDelta))+'</strong></span>':''}</div><div class="candle-memory"><button type="button" class="primary" data-save-candle="${t}">${saved?'Saved to memory':'Remember this candle'}</button><span>Saved moments stay on this device.</span></div>${moments.length?'<div class="candle-memory-list">'+moments.map(x=>'<button type="button" data-recall-candle="'+x.t+'" data-recall-tf="'+x.tf+'">'+x.tf+' · '+esc(x.tf===1440?nice(day(x.t/1000)):ny(x.t).replace(' New York time',''))+'</button>').join('')+'</div>':''}</div>`};
   rd.addEventListener('click',ev=>{const save=ev.target.closest('[data-save-candle]');if(save){const t=+save.dataset.saveCandle,b=m.c.find(x=>x.t===t);if(!b)return;const item=mbRememberCandle(m,b);m.anchorTime=t;m.anchorRecord=item;store.set('mb_chart_anchor_'+m.k,t);store.set('mb_chart_anchor_record_'+m.k,item);m.show_(b);return;}const recall=ev.target.closest('[data-recall-candle]');if(recall){const t=+recall.dataset.recallCandle,tf=+recall.dataset.recallTf,item=mbSavedCandles.find(x=>x.k===m.k&&x.t===t&&x.tf===tf);m.anchorTime=t;m.anchorRecord=item||null;store.set('mb_chart_anchor_'+m.k,t);if(item)store.set('mb_chart_anchor_record_'+m.k,item);if(tf!==m.tf){m.tf=tf;m.pinned=true;m.el.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',+x.dataset.tf===tf));load(m);}else{const b=m.c.find(x=>t>=x.t&&t<x.t+tf*60000);if(b){const i=m.c.indexOf(b);m.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,i-45),to:Math.min(m.c.length-1,i+45)});m.show_(b);}}}});
@@ -3121,7 +3140,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  account.innerHTML=`<div class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
   <div class="account-head"><div><span class="account-kicker">DEMO ACCOUNT</span><h2 id="account-title">Account Center</h2><p>Your demo balance, equity, positions, risk and trading history.</p></div><button type="button" class="account-close" aria-label="Close Account Center">×</button></div>
   <div class="account-summary" id="account-summary"></div>
-  <div class="account-market-field"><label for="account-market">MARKET</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
+  <div class="account-market-field"><label for="account-market">Market</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
   <div class="account-workspace">
    <section class="account-chart-column"><div class="account-chart-title"><strong data-account-chart-title>Chart</strong></div><div id="account-chart-controls"></div><div id="account-chart-slot"></div><div id="account-readout-slot"></div></section>
    <aside class="account-order-column"><div id="account-desk-slot"></div></aside>
@@ -3129,7 +3148,8 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  </div>`;
  document.body.appendChild(account);
  const accountSlot=$('#account-desk-slot',account),accountMarket=$('#account-market',account),accountSummary=$('#account-summary',account),accountChartSlot=$('#account-chart-slot',account),accountReadoutSlot=$('#account-readout-slot',account),accountChartControls=$('#account-chart-controls',account),accountChartTitle=$('[data-account-chart-title]',account);
- accountMarket.innerHTML=live.map(m=>`<option value="${esc(m.k)}">${esc(m.k)} · ${esc(m.name)}</option>`).join('');
+ const accountMarketKeys=new Set(['EURUSD','GBPUSD','NAS100','US30','BTC','ETH','SOL']);
+  accountMarket.innerHTML=live.filter(m=>accountMarketKeys.has(m.k)).map(m=>`<option value="${esc(m.k)}">${esc(m.k)} · ${esc(m.name)}</option>`).join('');
  function restoreAccountChart(m){
   if(!m||!m._accountChartHome)return;
   const h=m._accountChartHome;
@@ -3179,7 +3199,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  account.addEventListener('click',e=>{if(e.target===account)closeAccount()});
  addEventListener('keydown',e=>{if(e.key==='Escape')closeAccount()});
  function goDesk(){
-  const m=live.find(x=>x.el.classList.contains('open'))||live.find(x=>x._side)||live[0];if(!m)return;
+  const selected=live.find(x=>x.el.classList.contains('open'))||live.find(x=>x._side)||live[0];const m=selected&&accountMarketKeys.has(selected.k)?selected:live.find(x=>x.k==='BTC');if(!m)return;
   const writing=live.find(x=>x.el.classList.contains('writing'));if(writing)closeW(writing);
   account.classList.add('show');showAccountMarket(m);renderAll();
  }
