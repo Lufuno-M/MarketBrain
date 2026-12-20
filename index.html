@@ -1348,7 +1348,6 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-ask-prompts button{border:1px solid rgba(137,102,157,.2);border-radius:999px;padding:9px 13px;background:linear-gradient(110deg,rgba(255,95,168,.075),rgba(164,126,255,.09),rgba(255,214,106,.08));color:#634c70;font:inherit;font-size:12px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
 .mb-ask-prompts button:hover{transform:translateY(-1px);border-color:rgba(164,126,255,.42);box-shadow:0 5px 18px rgba(164,126,255,.12)}
 #dock #dk{display:none!important}
-#demoopen{display:none!important}
 #dock{gap:6px}
 .mb-chat-head{gap:12px}
 .mb-chat-head .mb-chat-tools{display:flex;align-items:center;gap:8px}
@@ -1567,7 +1566,7 @@ header p#tagline{
 <div class="bar" id="bar" aria-hidden="true"></div>
 <div class="vb" id="vb" hidden><button class="chip" id="pv" type="button">Previous</button><span id="lb"></span><button class="chip" id="nx" type="button">Next</button><button class="chip" id="tour" type="button">Walk me through this market</button><button class="go" id="go" type="button">Return to where you left off</button></div>
 <p id="note"></p>
-<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Trading Center">Trading Center</button><button class="chip" id="mb-get-app" type="button" aria-haspopup="dialog">Get the app</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Account Center</strong><span id="mb-cloud-status">Not signed in · this workspace remains available</span></div><button id="mb-cloud-open" type="button" aria-label="Open Account Center · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Account Center</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-top"><div class="mb-cloud-panel-heading"><strong>MarketBrain account</strong><span>Sign in to access your private workspace.</span></div><button id="mb-cloud-close" type="button" aria-label="Close Account Center" title="Close">×</button></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
+<div class="market-search" id="market-search"><button class="chip" id="nwopen" type="button">News</button><button class="chip" id="demoopen" type="button" aria-label="Open Account Center">Account Center</button><button class="chip" id="mb-get-app" type="button" aria-haspopup="dialog">Get the app</button><section id="mb-cloud" class="mb-account-signed-out" aria-live="polite"><div class="mb-cloud-head"><div><strong>Sign in &amp; connections</strong><span id="mb-cloud-status">Optional · market access and demo account available without sign-in</span></div><button id="mb-cloud-open" type="button" aria-label="Open Sign in and connections · not signed in" aria-expanded="false" aria-controls="mb-cloud-panel"><span class="mb-account-status-dot" aria-hidden="true"></span><span>Sign in</span></button></div><div id="mb-cloud-panel" hidden><div class="mb-cloud-panel-top"><div class="mb-cloud-panel-heading"><strong>Sign in &amp; connections</strong><span>Optional. Explore markets and use the demo account without signing in. Sign in to sync your private workspace and manage provider connections.</span></div><button id="mb-cloud-close" type="button" aria-label="Close Account Center" title="Close">×</button></div><form id="mb-cloud-form" novalidate><label for="mb-cloud-email-input">Email address</label><input id="mb-cloud-email-input" type="email" autocomplete="email" required placeholder="name@example.com"><label for="mb-cloud-password">Password</label><input id="mb-cloud-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password"><div class="mb-cloud-form-actions"><button type="submit" data-cloud-action="signin">Sign in</button><button type="submit" data-cloud-action="signup">Create account</button></div><p id="mb-cloud-auth-message" class="mb-cloud-auth-message" aria-live="polite"></p></form><div id="mb-cloud-user" hidden><div class="mb-cloud-userline"><strong id="mb-cloud-user-email"></strong><button id="mb-cloud-signout" type="button">Sign out</button></div><p id="mb-cloud-message">Choose how to connect this browser.</p><div class="mb-cloud-sync-actions"><button id="mb-cloud-import" type="button" hidden>Import this device to cloud</button><button id="mb-cloud-restore" type="button" hidden>Restore cloud to this device</button></div>
 <section id="mb-provider-settings" class="mb-provider-settings" hidden aria-label="Provider connections">
  <div class="mb-provider-heading"><strong>Provider connections</strong><span>Keys are encrypted in your private account and used by MarketBrain's server.</span></div>
  <div id="mb-provider-statuses" class="mb-provider-statuses" aria-live="polite"></div>
@@ -1628,7 +1627,7 @@ header p#tagline{
  window.__mbCloudSdk=()=>sdkP||(sdkP=import('/vendor/supabase-js-2.102.0.js').catch(e=>{sdkP=null;throw e}));
  window.__mbStoredSession=(()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));return v&&v.user?{email:v.user.email||''}:{email:''}}}}catch(e){}return null})();
  window.__mbAuthReturn=/[#?&](access_token|refresh_token|code|error_code)=/.test(location.hash+location.search);
- if(desk)desk.addEventListener("click",event=>{if(window.__mbTradingCenterReady)return;event.preventDefault();event.stopImmediatePropagation();window.__mbTradingCenterQueued=true;desk.disabled=true;desk.setAttribute("aria-busy","true");desk.textContent="Preparing Trading Center…";desk.setAttribute("aria-label","Trading Center is loading");},true);
+ if(desk)desk.addEventListener("click",event=>{if(window.__mbTradingCenterReady)return;event.preventDefault();event.stopImmediatePropagation();window.__mbTradingCenterQueued=true;desk.disabled=true;desk.setAttribute("aria-busy","true");desk.textContent="Preparing Account Center…";desk.setAttribute("aria-label","Account Center is loading");},true);
 })();
 </script>
 <button id="mb-data-status" class="mb-data-status" type="button">Connect Twelve Data</button>
@@ -2187,7 +2186,7 @@ ${es}`;
 }
 async function callAI(_key,sys,msgs,onDelta){
   if(window.__mbProviderState?.openai?.status!=='connected'||!window.__mbProviderStream){
-   throw new Error('Connect OpenAI GPT in Account Center to enable replies.');
+   throw new Error('Sign in and connect OpenAI GPT to enable replies.');
   }
   return await window.__mbProviderStream({action:'ai',provider:'openai',system:sys,messages:msgs},onDelta);
 }
@@ -2397,7 +2396,7 @@ async function readAll(m){
  const miss=cov(m).unread;if(!miss.length)return;
  if(m.src==='t'&&!confirm(`This asks Twelve Data for ${miss.length} more timeframes, about ${miss.length} credits (the free plan allows about 8 a minute). Go ahead?`))return;
  const b=m.el.querySelector('[data-readall]');b.disabled=true;b.textContent='Reading…';
- for(let i=0;i<miss.length;i++){b.textContent='Reading '+(i+1)+' of '+miss.length+' · '+tfl(miss[i]);try{setRd(m,miss[i],await getCandles(m,miss[i]))}catch(e){if(e==='ratelimit'||e==='invalidkey')m.s.textContent=e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown before reading more timeframes.':'Twelve Data rejected the saved key. Check Account Center.'}}
+ for(let i=0;i<miss.length;i++){b.textContent='Reading '+(i+1)+' of '+miss.length+' · '+tfl(miss[i]);try{setRd(m,miss[i],await getCandles(m,miss[i]))}catch(e){if(e==='ratelimit'||e==='invalidkey')m.s.textContent=e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown before reading more timeframes.':'Twelve Data rejected the saved key. Check your Twelve Data connection under Sign in and connections.'}}
  b.disabled=false;b.textContent='Read the other timeframes';refreshSentences();chips(m);setScope(m)}
 function scopeFacts(m){const cv=cov(m);return cv.read.map(t=>tfl(t)+': '+(m.rd[t].a.active?why(m,t):'quiet')).join('; ')+(cv.unread.length?'. Not read: '+cv.unread.map(tfl).join(', '):'')}
 function openedWhy(m){const cv=cov(m),T=tfl(m.tf),e=m.rd[m.tf],hot=cv.read.filter(t=>m.rd[t].a.active&&t!==m.tf);let s;
@@ -2419,7 +2418,7 @@ function paintDataStatus(){
  dataStatus.hidden=connected&&!busy;
  dataStatus.textContent=queue.active?'Twelve Data · loading'+(waiting?' · '+waiting+' waiting':''):wait?'Twelve Data · cooldown '+wait+'s':waiting?'Twelve Data · '+waiting+' waiting':cloud==='invalid_key'?'Twelve Data · key rejected':cloud==='rate_limited'?'Twelve Data · rate limited':'Connect Twelve Data';
  dataStatus.classList.toggle('is-connected',connected);
- dataStatus.title=waiting||queue.active?'Market requests are processed one at a time to respect your Twelve Data request limit. '+waiting+' request(s) are waiting their turn.':'Manage Twelve Data in Account Center.';
+ dataStatus.title=waiting||queue.active?'Market requests are processed one at a time to respect your Twelve Data request limit. '+waiting+' request(s) are waiting their turn.':'Manage Twelve Data under Sign in and connections.';
 }
 paintDataStatus();
 window.addEventListener('mb-td-queue',e=>{
@@ -2705,7 +2704,7 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Connect Twelve Data in Account Center to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Sign in and connect Twelve Data to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
 }
 let chartLibraryPromise=null;
 const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js','https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.2.0/lightweight-charts.standalone.production.js','https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
@@ -3029,7 +3028,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  function drawDesk(m){
   const d=m._d,p=priceOf(m),pos=paper.positions[m.k],un=unreal(paper.positions);
   d.px.textContent=p?fmt(p):'—';
-  d.eq.innerHTML=`<div class="dk-equity-main"><small>Workspace equity</small><strong>${R(equity())}</strong></div><div class="dk-equity-metrics"><span><small>Available</small><b>${R(avail())}</b></span><span><small>Open P/L</small><b class="${un>=0?'up':'dn'}">${RS(un)}</b></span><span><small>Realised</small><b class="${realised()>=0?'up':'dn'}">${RS(realised())}</b></span></div>`;
+  d.eq.innerHTML=`<div class="dk-equity-main"><small>Demo equity</small><strong>${R(equity())}</strong></div><div class="dk-equity-metrics"><span><small>Available</small><b>${R(avail())}</b></span><span><small>Open P/L</small><b class="${un>=0?'up':'dn'}">${RS(un)}</b></span><span><small>Realised</small><b class="${realised()>=0?'up':'dn'}">${RS(realised())}</b></span></div>`;
   const bt=d.type==='market'?'':' '+d.type;
   d.sellK.innerHTML=`${d._armedSide==='sell'?'Confirm Sell':'Sell'}${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;d.buyK.innerHTML=`${d._armedSide==='buy'?'Confirm Buy':'Buy'}${bt}<small>${p?fmt(d.type==='market'?p:(+d.entry.value||p)):''}</small>`;
   d.risk.innerHTML=riskTxt(m);
@@ -3079,7 +3078,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  const account=document.createElement('div');
  account.id='account-modal';
  account.innerHTML=`<div class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
-  <div class="account-head"><div><h2 id="account-title">Trading Center</h2><p>Your account, positions, risk and the market behind each decision.</p></div><button type="button" class="account-close" aria-label="Close Trading Center">×</button></div>
+  <div class="account-head"><div><span class="account-kicker">DEMO ACCOUNT</span><h2 id="account-title">Account Center</h2><p>Your demo balance, equity, positions, risk and trading history.</p></div><button type="button" class="account-close" aria-label="Close Account Center">×</button></div>
   <div class="account-summary" id="account-summary"></div>
   <div class="account-market-field"><label for="account-market">MARKET</label><div class="account-market-select"><select id="account-market" aria-label="Choose instrument"></select><span aria-hidden="true">⌄</span></div></div>
   <div class="account-workspace">
@@ -3145,7 +3144,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  }
  if(ab){
   ab.onclick=goDesk;ab.setAttribute('aria-haspopup','dialog');ab.setAttribute('aria-controls','account-modal');
-  window.__mbTradingCenterReady=true;ab.disabled=false;ab.removeAttribute('aria-busy');ab.textContent='Trading Center';ab.setAttribute('aria-label','Open Trading Center');
+  window.__mbTradingCenterReady=true;ab.disabled=false;ab.removeAttribute('aria-busy');ab.textContent='Account Center';ab.setAttribute('aria-label','Open Account Center');
   if(window.__mbTradingCenterQueued){window.__mbTradingCenterQueued=false;setTimeout(goDesk,0)}
  }
 
@@ -3162,8 +3161,8 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   }
   document.body.classList.remove('trade-profit','trade-drawdown','trade-near-sl','trade-near-tp');if(amb)document.body.classList.add(amb);
   if(amb!==lastAmb){if(amb==='trade-near-sl')buzz([70,50,70]);else if(amb==='trade-near-tp')buzz([40,40,40]);lastAmb=amb}
-  if(ab){const ks=Object.keys(paper.positions);ab.classList.toggle('in',ks.length>0);ab.innerHTML=`<span class="ab-l">Trading Center</span><span class="ab-v">${R(equity())}</span><span class="ab-s">${ks.length?'Open: '+esc(ks.join(', ')):'No open positions'}${paper.pending.length?' · '+paper.pending.length+' resting':''}</span>`}
-  if(accountSummary)accountSummary.innerHTML=`<div><small>Workspace equity</small><strong>${R(equity())}</strong></div><div><small>Available</small><strong>${R(avail())}</strong></div><div><small>Open P/L</small><strong class="${unreal(paper.positions)>=0?'up':'dn'}">${RS(unreal(paper.positions))}</strong></div><div><small>Realised P/L</small><strong class="${realised()>=0?'up':'dn'}">${RS(realised())}</strong></div><div><small>Exposure</small><strong>${R(exposure(paper.positions))}</strong></div><div><small>Positions / orders</small><strong>${Object.keys(paper.positions).length} / ${paper.pending.length}</strong></div>`;
+  if(ab){const ks=Object.keys(paper.positions);ab.classList.toggle('in',ks.length>0);ab.innerHTML=`<span class="ab-l">Account Center</span><span class="ab-v">${R(equity())}</span><span class="ab-s">Demo account · ${ks.length?'Open: '+esc(ks.join(', ')):'No open positions'}${paper.pending.length?' · '+paper.pending.length+' resting':''}</span>`}
+  if(accountSummary)accountSummary.innerHTML=`<div><small>Demo balance</small><strong>${R(paper.balance)}</strong></div><div><small>Demo equity</small><strong>${R(equity())}</strong></div><div><small>Available</small><strong>${R(avail())}</strong></div><div><small>Open P/L</small><strong class="${unreal(paper.positions)>=0?'up':'dn'}">${RS(unreal(paper.positions))}</strong></div><div><small>Realised P/L</small><strong class="${realised()>=0?'up':'dn'}">${RS(realised())}</strong></div><div><small>Exposure</small><strong>${R(exposure(paper.positions))}</strong></div><div><small>Positions / orders</small><strong>${Object.keys(paper.positions).length} / ${paper.pending.length}</strong></div>`;
   const o=paper.orders[0];
   if(o&&o.id!==seenId){seenId=o.id;const m=mOf(o.symbol);if(o.realisedZar&&m&&m._w){m._w.ctx={real:o.realisedZar,why:o.why||'',at:Date.parse(o.at)||Date.now()};call.textContent=o.symbol+' closed '+RS(o.realisedZar)+'. Write it down?';call.hidden=false;dock.style.setProperty('--wc',o.realisedZar>=0?'#3fbf7f':'#ef6878');wb.classList.add('call')}}
  }
@@ -3321,7 +3320,7 @@ ${mbMarketContext()}`;
  `;
  document.head.appendChild(mbStyle);
  const chat=document.createElement('section');chat.id='mb-chat';chat.setAttribute('aria-label','MarketBrain conversation');
- chat.innerHTML='<div class="mb-chat-panel" role="dialog" aria-modal="true" aria-label="Talk to MarketBrain"><div class="mb-chat-head"><div><strong>MarketBrain</strong><small>Market context · conversation · memory on this device</small></div><div class="mb-chat-tools"><button class="mb-chat-trading" type="button">Trading Center</button><button class="mb-chat-close" type="button" aria-label="Close">×</button></div></div><div class="mb-chat-log" aria-live="polite"></div><div class="mb-chat-compose"><textarea aria-label="Message MarketBrain" placeholder="Say what you’re seeing, ask a question, or just say hey…"></textarea><div class="mb-chat-actions"><div><label>Attach chart<input class="mb-chat-file-input" type="file" accept="image/*" hidden></label><span class="mb-chat-file"></span></div><button class="send" type="button">Send</button></div></div></div>';
+ chat.innerHTML='<div class="mb-chat-panel" role="dialog" aria-modal="true" aria-label="Talk to MarketBrain"><div class="mb-chat-head"><div><strong>MarketBrain</strong><small>Market context · conversation · memory on this device</small></div><div class="mb-chat-tools"><button class="mb-chat-trading" type="button">Account Center</button><button class="mb-chat-close" type="button" aria-label="Close">×</button></div></div><div class="mb-chat-log" aria-live="polite"></div><div class="mb-chat-compose"><textarea aria-label="Message MarketBrain" placeholder="Say what you’re seeing, ask a question, or just say hey…"></textarea><div class="mb-chat-actions"><div><label>Attach chart<input class="mb-chat-file-input" type="file" accept="image/*" hidden></label><span class="mb-chat-file"></span></div><button class="send" type="button">Send</button></div></div></div>';
  document.body.appendChild(chat);
  const log=chat.querySelector('.mb-chat-log'),input=chat.querySelector('textarea'),fileInput=chat.querySelector('.mb-chat-file-input'),fileLabel=chat.querySelector('.mb-chat-file');
  let mbImage=null,mbGreetingStarted=false;
@@ -3579,7 +3578,7 @@ ${mbMarketContext()}`;
     if (root) root.classList.toggle('mb-account-connecting', mode === 'connecting');
     if (root) root.classList.toggle('mb-account-error', mode === 'error');
     if (root) root.classList.toggle('mb-account-signed-out', mode === 'idle');
-    if (root && openButton) openButton.setAttribute('aria-label', 'Open Account Center · ' + (mode === 'connected' ? 'signed in' : mode === 'connecting' ? 'connecting' : mode === 'error' ? 'connection unavailable' : 'not signed in'));
+    if (root && openButton) openButton.setAttribute('aria-label', 'Open Sign in and connections · ' + (mode === 'connected' ? 'signed in' : mode === 'connecting' ? 'connecting' : mode === 'error' ? 'connection unavailable' : 'not signed in'));
   }
   function setStatus(text) { status.textContent = text; }
   function setMessage(text) { message.textContent = text; const authMessage = $('mb-cloud-auth-message'); if (authMessage) authMessage.textContent = text; }
@@ -3763,8 +3762,8 @@ ${mbMarketContext()}`;
     providerLoadUser = null; window.__mbProviderState = {};
     window.dispatchEvent(new CustomEvent('mb-provider-state', { detail:{} }));
     form.hidden = false;
-    openButton.setAttribute('aria-label','Account · sign in');
-    setAccountState('Private workspace', 'idle');
+    openButton.setAttribute('aria-label','Sign in');
+    setAccountState('Sign in and connections', 'idle');
     setStatus('Private cloud sync · not connected');
     importButton.hidden = true;
     restoreButton.hidden = true;
@@ -3775,7 +3774,7 @@ ${mbMarketContext()}`;
     if (providerSettings) providerSettings.hidden = false;
     userBox.hidden = false;
     if (providerSettings) providerSettings.hidden = false;
-    openButton.setAttribute('aria-label','Account · signed in');
+    openButton.setAttribute('aria-label','Sign in and connections');
     setAccountState('Signed in', 'connected');
     $('mb-cloud-user-email').textContent = email || 'Signed-in account';
   }
