@@ -1348,23 +1348,18 @@ header h1::after{display:none}
 </style>
 
 <style id="mb-brand-atmosphere-restoration">
-/* Balanced ambient colour: visible and atmospheric, never overpowering. */
+/* Restore the original ambient colour field; keep pointer-follow lighting disabled. */
 html{background:#fff7fb}
 .sky::after{
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.16));
-  -webkit-backdrop-filter:blur(8px) saturate(1.08);
-  backdrop-filter:blur(8px) saturate(1.08);
+  background:linear-gradient(180deg,#ffffff5c,#ffffff3d);
+  -webkit-backdrop-filter:blur(36px) saturate(1.25);
+  backdrop-filter:blur(36px) saturate(1.25);
 }
-.b{
-  filter:blur(72px);
-  opacity:.48;
-  animation:drift 42s ease-in-out infinite alternate;
-  will-change:transform;
-}
-.b1{background:#f4a8cc;opacity:.52;animation-duration:42s}
-.b2{background:#f3df91;opacity:.48;animation-duration:48s}
-.b3{background:#cbbce9;opacity:.38;animation-duration:52s}
-.b4{background:#efb49b;opacity:.42;animation-duration:46s}
+.b{filter:blur(80px);opacity:.8;animation:drift 26s ease-in-out infinite alternate;will-change:transform}
+.b1{background:#ff7ab8;opacity:.8;animation-duration:26s}
+.b2{background:#ffd23f;opacity:.8;animation-duration:31s}
+.b3{background:#fff;opacity:.8;animation-duration:36s}
+.b4{background:#ffb08a;opacity:.65;animation-duration:29s}
 header h1{
   position:relative;display:inline-block;
   color:transparent!important;
@@ -1382,14 +1377,9 @@ header h1::after{
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),rgba(163,174,190,.55),transparent);
   filter:blur(2px);opacity:.82;pointer-events:none;
 }
-@media(prefers-reduced-motion:reduce){
-  .b{animation:none!important;will-change:auto}
-  header h1{animation:none!important;background-position:50% 50%}
-}
-@media(max-width:640px){
-  .b{filter:blur(54px);opacity:.44;will-change:auto}
-  .sky::after{backdrop-filter:none;-webkit-backdrop-filter:none}
-}
+
+@media(prefers-reduced-motion:reduce){.b{animation:none!important;will-change:auto}header h1{animation:none!important;background-position:50% 50%}}
+@media(max-width:640px){.b{filter:blur(80px);opacity:.8;will-change:auto}}
 </style>
 
 </head><body class="v-cards">
@@ -2621,7 +2611,7 @@ bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
 });
 bar.querySelector('[data-f="Core"]').click();
 // Mouse light follows at most once per animation frame; touch devices keep the ambient colour without cursor tracking.
-(()=>{const lamp=document.getElementById('lamp');if(!lamp||!window.matchMedia('(hover: hover) and (pointer: fine)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let raf=0,x=innerWidth*.5,y=innerHeight*.3;document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||document.hidden)return;x=e.clientX;y=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{lamp.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;raf=0;});},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}});})();
+/* Pointer-follow lighting intentionally disabled. */
 // Slow, gentle colour drift: preserve the pink/yellow warmth and keep the pale flare brief.
 (()=>{const palettes=[['#ff7ab8','#ffd23f','#fff0f7','#ffb08a'],['#ff91c4','#ffe078','#fff4e9','#ffc09d'],['#ffd23f','#ff82b5','#fff0f7','#ffad8b']];let tick=0;setInterval(()=>{if(document.hidden)return;tick=(tick+1)%palettes.length;document.querySelectorAll('.sky .b').forEach((el,i)=>el.style.backgroundColor=palettes[tick][i]);},24000);})();
 document.getElementById('go').onclick=()=>{
