@@ -1382,6 +1382,21 @@ header h1::after{
 @media(max-width:640px){.b{filter:blur(80px);opacity:.8;will-change:auto}}
 </style>
 
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="mb-human-readable-type">
+/* A warmer, more editorial voice for explanatory copy; numbers and labels keep their existing character. */
+.mb-context-gap-line,
+.mb-context-clock>p,
+.mb-context-grid p,
+.mb-market-context .mb-context-story>p:not(.mb-context-price-line),
+header p#tagline{
+  font-family:"DM Sans","Avenir Next",Avenir, sans-serif;
+  font-weight:400;
+  letter-spacing:-.012em;
+}
+.mb-context-gap-line{font-size:15px;line-height:1.68;color:#51475a}
+.mb-context-clock>p,.mb-context-grid p{font-size:14px;line-height:1.65}
+</style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -1836,7 +1851,7 @@ function ctx(m){
  const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
  const dataLine='Latest candle opened '+(m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt))+'. '+marketBrainUpdatedLabel(m)+'. Source: '+(m.src==='b'?'Binance':'Twelve Data')+' '+m.sym+', '+c.length+' '+tfl(m.tf)+' candles covering '+span(c.length*m.tf)+'.'+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
  const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
- const priceSentence=comparable?(same(dp,0)?'Price is unchanged since you left.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than when you left.'):'Your next visit will have a price comparison.';
+ const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This visit sets your baseline for the next comparison.';
  let gapSentence='';
  if(comparable&&change){
   const firstEnd=change.indexOf('. ');
@@ -1865,14 +1880,12 @@ function ctx(m){
   '<path class="mb-chart-area" d="'+chartArea+'" fill="'+chartFill+'"/><polyline class="mb-chart-path" points="'+chartPoints+'" stroke="'+chartStroke+'"/>'+
   '<circle cx="'+chartXY[chartXY.length-1].x.toFixed(1)+'" cy="'+chartXY[chartXY.length-1].y.toFixed(1)+'" r="5" fill="'+chartStroke+'"/><circle class="mb-chart-last" cx="'+chartXY[chartXY.length-1].x.toFixed(1)+'" cy="'+chartXY[chartXY.length-1].y.toFixed(1)+'" r="2.2" fill="#fff"/>'+
  '</svg>';
- const awayLabel=first?'FIRST LOOK ON THIS DEVICE':comparable?esc(span(Math.round(ageM)))+' SINCE LAST LOOK':'A FEW MINUTES SINCE LAST LOOK';
+ const awayLabel=first?'FIRST VISIT':comparable?'LAST VISIT · '+esc(span(Math.round(ageM)))+' AGO':'LAST VISIT · A FEW MINUTES AGO';
  const summary='<section class="mb-context-lead">'+
-  '<div class="mb-context-topline"><span class="mb-context-kicker">THE MARKET, SINCE YOUR LAST LOOK</span><span class="mb-context-live">LIVE CONTEXT</span><span class="mb-context-away">'+awayLabel+'</span></div>'+
+  '<div class="mb-context-topline"><span class="mb-context-kicker">Since your last look</span><span class="mb-context-live">LIVE</span><span class="mb-context-away">'+awayLabel+'</span></div>'+
   '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<small class="mb-context-eyebrow">WHAT CHANGED</small>'+
-    '<p class="mb-context-time-away">'+(first?'Your first comparison starts after this visit.':comparable?'You were away for '+esc(span(Math.round(ageM)))+'.':'Your last look was only a few minutes ago.')+'</p>'+
-    '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than when you left.':esc(priceSentence))+'</p>'+
+    '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
     '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
    '</div>'+
@@ -2252,7 +2265,6 @@ for(const m of initialOrder){
  el.innerHTML=`<button aria-expanded="false"><div class="n"><i class="dot"></i>${m.k} · ${m.name}</div><div class="s w">Reading the last few hours…</div><div class="sc"></div><span class="x">+</span></button><div class="p"><div>
  <div class="tf">${TFS.map(t=>`<button class="chip${t[1]===15?' on':''}" data-tf="${t[1]}">${t[0]}</button>`).join('')}<button class="chip" data-readall hidden>Read the other timeframes</button></div>
  <section class="mb-market-context" aria-label="Market context">
-  <div class="mb-section-heading"><span>01</span><strong>The market since your last look</strong><small>CONTEXT FIRST</small></div>
   <div class="fx" aria-label="Market context and evidence"></div>
  </section>
  <section class="mb-market-chart" aria-label="Interactive market chart">
