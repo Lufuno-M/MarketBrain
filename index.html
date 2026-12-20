@@ -1289,6 +1289,7 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-context-kicker,.mb-context-live,.mb-context-away{font:650 10px/1.4 var(--mono,monospace);letter-spacing:.11em;text-transform:uppercase}
 .mb-context-kicker{color:#62566d}
 .mb-context-last-viewed{font:500 11px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#8a8090;white-space:nowrap}
+.mb-context-topline{justify-content:flex-start;flex-wrap:wrap;column-gap:14px;row-gap:6px}.mb-context-live{margin-left:auto}.mb-context-reference{display:inline-block;margin-left:7px;color:#8a8090;font-size:11px;font-weight:500;white-space:nowrap}
 .mb-context-live{display:inline-flex;align-items:center;gap:7px;color:#267d59;letter-spacing:.08em}
 .mb-context-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#31b77b;box-shadow:0 0 0 4px rgba(49,183,123,.13);animation:mb-live-pulse 2s ease-in-out infinite}
 .mb-context-away{color:#877b8e;letter-spacing:.07em}
@@ -1983,13 +1984,19 @@ function seen(m){
 const sp=t=>{const mm=t.match(/[.!?]\s+(?=[A-Z])/);return mm?[t.slice(0,mm.index+1),t.slice(mm.index+mm[0].length)]:[t,'']};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mbContextPriceMemory = new Map();
+// The first observed quote for this market/timeframe in this page session is immutable.
+const mbVisitOpenMemory = new Map();
 
 function ctx(m){
  const r=m.res;if(!r||!m.fx)return;
  const c=m.c,last=r.last,P=pos(m),n=r.near;
  const previous=m.seen&&m.seen[m.tf],first=!previous;
  const ageM=previous?(Date.now()-previous.at)/6e4:0;
- const comparable=!!previous&&ageM>=10;
+ const comparable=!!previous;
+ const marketKey=m.k+':'+m.tf;
+ if(!mbVisitOpenMemory.has(marketKey))mbVisitOpenMemory.set(marketKey,{at:Date.now(),price:last.c});
+ const visitOpen=mbVisitOpenMemory.get(marketKey);
+ const visitMove=last.c-visitOpen.price;
  const change=seen(m);
  const dp=comparable?last.c-previous.price:0;
  const moveDir=comparable&&!same(dp,0)?(dp>0?'up':'down'):'';
@@ -2008,7 +2015,8 @@ function ctx(m){
  const dataLine='Latest candle opened '+(m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt))+'. '+marketBrainUpdatedLabel(m)+'. Source: '+(m.src==='b'?'Binance':'Twelve Data')+' '+m.sym+', '+c.length+' '+tfl(m.tf)+' candles covering '+span(c.length*m.tf)+'.'+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
  const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
  const lastViewedTime=previous?new Date(previous.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
- const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This visit sets your baseline for the next comparison.';
+ const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This is your first recorded look at this market.';
+ const visitMoveSentence=same(visitMove,0)?'Unchanged since opening this visit.':dst(m,Math.abs(visitMove))+' '+(visitMove>0?'higher':'lower')+' since opening this visit.';
  let gapSentence='';
  if(comparable&&change){
   const firstEnd=change.indexOf('. ');
@@ -2016,7 +2024,7 @@ function ctx(m){
   if(secondEnd>=0)gapSentence=change.slice(secondEnd+2);
  }
  if(!gapSentence)gapSentence=n?'The nearest open gap is '+fmt(n.lo)+' to '+fmt(n.hi)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,Math.min(Math.abs(n.lo-last.c),Math.abs(n.hi-last.c)))+' away.'):'No open gap is recorded in the loaded candles.';
- const marketKey=m.k+':'+m.tf,priorPrice=mbContextPriceMemory.get(marketKey);
+ const priorPrice=mbContextPriceMemory.get(marketKey);
  const priceChanged=priorPrice!==undefined&&!same(priorPrice,last.c);
  const flashDir=priceChanged?(last.c>priorPrice?'up':'down'):'';
  mbContextPriceMemory.set(marketKey,last.c);
@@ -2041,7 +2049,8 @@ function ctx(m){
  const summary='<section class="mb-context-lead">'+
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
+    '<p class="mb-context-price-line">'+(comparable?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':dp<0?'lower':'unchanged')+' than your last visit. <span class="mb-context-reference">Previous price: '+esc(fmt(previous.price))+'</span>':esc(priceSentence))+'</p>'+
+    '<p class="mb-context-gap-line">'+esc('Since opening this visit: '+visitMoveSentence)+' <span class="mb-context-reference">Opening price: '+esc(fmt(visitOpen.price))+'</span></p>'+
     '<p class="mb-context-gap-line">'+esc('Price is in the '+third(P.p)+' part of the loaded range.')+'</p>'+
    '</div>'+
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
