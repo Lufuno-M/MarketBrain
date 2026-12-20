@@ -2625,7 +2625,12 @@ const heldKeys=(()=>{try{const a=JSON.parse(localStorage.getItem('mb_demo_accoun
 function runScan(m){
  if(m._scanning)return m._scanPromise;
  m._scanStarted=true;m._scanning=true;
- return m._scanPromise=scan(m).catch(()=>{}).finally(()=>{m._scanning=false});
+ return m._scanPromise=scan(m).catch(()=>{}).finally(()=>{
+  m._scanning=false;
+  // A market may finish its background scan after the user has opened it.
+  // Re-enter the normal open path so its chart is initialised in that case.
+  if(m.res&&m.el.classList.contains('open'))toggle(m,true);
+ });
 }
 const scanQueue=[];let scanActive=0;
 function pumpScans(){
@@ -2643,7 +2648,7 @@ function scanIfWanted(m){
 }
 function toggle(m,force){
  const o=m.el.classList.toggle('open',force);m.el.querySelector('button').setAttribute('aria-expanded',o);if(o){recordMarketVisit(m);qdeal(m);qrender(m);MB.wake()}
- if(o&&!m.res&&!m._scanning){runScan(m).then(()=>{if(m.res&&m.el.classList.contains('open'))toggle(m,true)})}
+ if(o&&!m.res&&!m._scanning)runScan(m);
  if(o&&m.res){const k=m.res.mo.k;if(k==='strong')buzz([40,70,40]);else if(k==='moving')buzz(25);}
  if(o&&m.res&&!m.chart&&!window.LightweightCharts){
   if(!m._chartLibraryLoading){m._chartLibraryLoading=true;ensureChartLibrary().then(()=>{m._chartLibraryLoading=false;if(m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._chartLibraryLoading=false;m.s.textContent='The chart could not be loaded. Try opening this market again.';});}
