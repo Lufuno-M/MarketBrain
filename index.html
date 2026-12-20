@@ -1348,6 +1348,7 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-ask-prompts button{border:1px solid rgba(137,102,157,.2);border-radius:999px;padding:9px 13px;background:linear-gradient(110deg,rgba(255,95,168,.075),rgba(164,126,255,.09),rgba(255,214,106,.08));color:#634c70;font:inherit;font-size:12px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
 .mb-ask-prompts button:hover{transform:translateY(-1px);border-color:rgba(164,126,255,.42);box-shadow:0 5px 18px rgba(164,126,255,.12)}
 #dock #dk{display:none!important}
+#demoopen{display:none!important}
 #dock{gap:6px}
 .mb-chat-head{gap:12px}
 .mb-chat-head .mb-chat-tools{display:flex;align-items:center;gap:8px}
@@ -2067,7 +2068,7 @@ function ctx(m){
    '<strong class="'+tickerClasses+'">'+esc(fmt(last.c))+'</strong>'+
    '<span class="mb-ticker-updated">'+esc(marketBrainUpdatedLabel(m))+'</span>'+
   '</div>'+
-  '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span><button type="button" class="chip ak" data-ak>Ask about these changes</button></div>'+
+  '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span></div>'+
  '</section>'+
  '<section class="mb-ask-section" aria-label="Ask MarketBrain">'+
   '<div class="mb-ask-heading"><strong>Ask MarketBrain</strong><span>Explore what changed, and what the data can actually tell us.</span></div>'+
@@ -3289,6 +3290,8 @@ CONVERSATION:
 
 MARKET INTEGRITY:
 - The attached market snapshot is contextual evidence, not a guarantee of freshness. State limitations. Never invent prices, candles, news, liquidity, institutional intent or causes.
+- When asked why price moved, first inspect the supplied candle interval: elapsed time, number of candles, high/low range, opening-to-closing path and movement concentration. Explain what the candles establish and what they do not.
+- Do not turn a price difference into a causal explanation. A candle pattern can describe how price moved, but it cannot establish why. Only attribute a move to news, a data release or another external event when that event is present in reliable supplied evidence. If no news source is available, say that the price data alone cannot identify the catalyst.
 - Do not predict prices, issue buy/sell calls, or give personalised financial advice. You may explain scenarios and conditional readings, clearly identifying what would support or contradict each.
 - Keep the tone concise but not artificially capped; give the conversation room when the topic deserves it. Avoid canned headings unless useful.
 
