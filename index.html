@@ -1397,7 +1397,31 @@ header p#tagline{
 .mb-context-gap-line{font-size:15px;line-height:1.68;color:#51475a}
 .mb-context-clock>p,.mb-context-grid p{font-size:14px;line-height:1.65}
 </style>
-</head><body class="v-cards">
+<style id="mb-context-heading-refinement">
+.mb-context-topline{
+ display:flex;justify-content:space-between;align-items:center;gap:16px;
+ padding:0 0 17px;border-bottom:1px solid rgba(35,26,45,.1)
+}
+.mb-context-kicker{
+ display:block;margin:0;color:#21192a;
+ font-family:"DM Sans","Avenir Next",Avenir,sans-serif;
+ font-size:clamp(22px,2.6vw,30px);font-weight:600;
+ line-height:1.15;letter-spacing:-.045em;text-transform:none
+}
+.mb-context-live{
+ flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+ padding:6px 10px;border:1px solid rgba(38,125,89,.17);
+ border-radius:999px;background:rgba(49,183,123,.07);
+ color:#267d59;font:600 10px/1 "DM Sans","Avenir Next",Avenir,sans-serif;
+ letter-spacing:.055em;text-transform:uppercase
+}
+.mb-context-live:before{width:6px;height:6px}
+@media(max-width:640px){
+ .mb-context-topline{padding-bottom:14px;gap:10px}
+ .mb-context-kicker{font-size:clamp(21px,5.4vw,26px)}
+ .mb-context-live{padding:6px 8px;font-size:9px}
+}
+</style></head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
@@ -1880,9 +1904,9 @@ function ctx(m){
   '<path class="mb-chart-area" d="'+chartArea+'" fill="'+chartFill+'"/><polyline class="mb-chart-path" points="'+chartPoints+'" stroke="'+chartStroke+'"/>'+
   '<circle cx="'+chartXY[chartXY.length-1].x.toFixed(1)+'" cy="'+chartXY[chartXY.length-1].y.toFixed(1)+'" r="5" fill="'+chartStroke+'"/><circle class="mb-chart-last" cx="'+chartXY[chartXY.length-1].x.toFixed(1)+'" cy="'+chartXY[chartXY.length-1].y.toFixed(1)+'" r="2.2" fill="#fff"/>'+
  '</svg>';
- const awayLabel=first?'FIRST VISIT':comparable?'LAST VISIT · '+esc(span(Math.round(ageM)))+' AGO':'LAST VISIT · A FEW MINUTES AGO';
+ // The heading carries the visit context; avoid repeating a separate last-visit label.
  const summary='<section class="mb-context-lead">'+
-  '<div class="mb-context-topline"><span class="mb-context-kicker">Since your last look</span><span class="mb-context-live">LIVE</span><span class="mb-context-away">'+awayLabel+'</span></div>'+
+  '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2><span class="mb-context-live">Live</span></div>'+
   '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
