@@ -3270,7 +3270,7 @@ ${mbMarketContext()}`;
  function buildMarket(m){
   if(m._built)return;m._built=true;
   const panel=m._panel=m.el.querySelector('.p>div');if(!panel)return;m._st={};
-  const tfs=panel.querySelectorAll(':scope>.tf'),ch=panel.querySelector(':scope>.ch'),rd=panel.querySelector(':scope>.rd');
+  const tfs=panel.querySelectorAll(':scope>.tf'),ch=panel.querySelector('.ch'),rd=panel.querySelector('.rd');
   if(tfs[0])tfs[0].classList.add('c-tf');if(tfs[1])tfs[1].classList.add('c-tg');if(ch)ch.classList.add('c-ch');if(rd)rd.classList.add('c-rd');
   const cal=document.createElement('div');cal.className='c-cal';panel.insertBefore(cal,panel.firstChild);m._cal=cal;
   const side=document.createElement('aside');side.className='c-side desk';
