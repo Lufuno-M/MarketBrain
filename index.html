@@ -1280,6 +1280,7 @@ body.trade-profit #trade-atmosphere,body.trade-drawdown #trade-atmosphere,body.t
 .mb-context-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid rgba(35,26,45,.1)}
 .mb-context-kicker,.mb-context-live,.mb-context-away{font:650 10px/1.4 var(--mono,monospace);letter-spacing:.11em;text-transform:uppercase}
 .mb-context-kicker{color:#62566d}
+.mb-context-last-viewed{font:500 11px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#8a8090;white-space:nowrap}
 .mb-context-live{display:inline-flex;align-items:center;gap:7px;color:#267d59;letter-spacing:.08em}
 .mb-context-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#31b77b;box-shadow:0 0 0 4px rgba(49,183,123,.13);animation:mb-live-pulse 2s ease-in-out infinite}
 .mb-context-away{color:#877b8e;letter-spacing:.07em}
@@ -1987,6 +1988,7 @@ function ctx(m){
  const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
  const dataLine='Latest candle opened '+(m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt))+'. '+marketBrainUpdatedLabel(m)+'. Source: '+(m.src==='b'?'Binance':'Twelve Data')+' '+m.sym+', '+c.length+' '+tfl(m.tf)+' candles covering '+span(c.length*m.tf)+'.'+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
  const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
+ const lastViewedTime=previous?new Date(previous.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This visit sets your baseline for the next comparison.';
  let gapSentence='';
  if(comparable&&change){
@@ -2018,7 +2020,7 @@ function ctx(m){
  '</svg>';
  // The heading carries the visit context; avoid repeating a separate last-visit label.
  const summary='<section class="mb-context-lead">'+
-  '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2><span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
+  '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
