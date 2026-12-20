@@ -1894,7 +1894,7 @@ function sentence(r){
 }
 function setSentence(m,s){
  const changed=m.s.textContent!==s;
- const event=s.match(/^(?:Price ran through the swing (high|low) at ([\\d,.]+) ([^.]+)|The swing (high|low) at ([\\d,.]+) was taken out ([^.]+))\\.\\s*(.*)$/);
+ const event=s.match(/^(?:Price ran through the swing (high|low) at ([\d,.]+) ([^.]+)|The swing (high|low) at ([\d,.]+) was taken out ([^.]+))\.\s*(.*)$/);
  if(event){
   const kind=event[1]||event[4],level=event[2]||event[5],when=event[3]||event[6],detail=event[7];
   const label=event[1]?'Price ran through the swing '+kind:'Swing '+kind+' taken out';
