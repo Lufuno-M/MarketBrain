@@ -5,6 +5,7 @@
 <meta name="description" content="MarketBrain helps traders catch up on forex, indices and crypto markets. Understand what changed, what stayed unresolved, and what matters next — without predictions or trade signals.">
 <link rel="canonical" href="https://marketbrain.co.za/">
 <link rel="preconnect" href="https://api.binance.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="//api.twelvedata.com">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#fff7fb">
@@ -996,8 +997,7 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 .dk-money-input:focus-within{outline:3px solid rgba(233,79,153,.14);border-color:#d65a9b}
 
 .dk-lv{gap:8px!important}
-.dk-lv .dk-f>span{font-size:12px!important;line-height:1.35}
-.dk-lv input{font-size:14px!important;padding:10px!important;min-height:44px!important}.dk-lv input[type=number]{appearance:textfield;-moz-appearance:textfield}.dk-lv input[type=number]::-webkit-inner-spin-button,.dk-lv input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dk-lv .dk-f>span{font-size:12px!important;line-height:1.35}.dk-lv input{font-size:14px!important;padding:10px!important;min-height:44px!important}.dk-lv input[type=number]{appearance:textfield;-moz-appearance:textfield}.dk-lv input[type=number]::-webkit-inner-spin-button,.dk-lv input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .dk-q{display:none!important}
 .mb-level-layer{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
 .mb-level-line{position:absolute;left:0;right:0;width:100%;height:0;padding:0;border:0;background:transparent;pointer-events:none;cursor:ns-resize;touch-action:none}
@@ -1477,7 +1477,41 @@ header p#tagline{
  .mb-context-kicker{font-size:clamp(21px,5.4vw,26px)}
  .mb-context-live{padding:6px 8px;font-size:9px}
 }
-</style></head><body class="v-cards">
+</style>
+<style id="mb-chart-layout-fix">
+/* ---- Chart & analysis: a real surface, a readable size, and the trading desk beside it rather than above it ---- */
+.mb-market-chart .ch{
+ height:clamp(340px,52vh,540px)!important;border-radius:16px;
+ background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.52));
+ border:1px solid rgba(45,35,52,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 26px rgba(59,29,90,.06);
+}
+.mb-market-chart .rd{min-height:0;margin:8px 0 6px}
+.mb-market-chart .tf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px!important}
+.mb-market-chart .tf .chip{font-size:12px!important;padding:7px 13px!important;min-height:32px;cursor:pointer}
+.mb-market-chart .tf .chip.on{background:#24152a;color:#fff;border-color:#24152a}
+.mb-market-chart .ch .dk{background:rgba(255,255,255,.9);border:1px solid rgba(45,35,52,.1);border-radius:12px;color:#25212a}
+.m.open .p>div>.tf.c-tf{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+@media(max-width:640px){
+ .mb-market-chart .ch{height:clamp(290px,44vh,380px)!important;border-radius:14px}
+ .mb-market-chart .tf .chip{font-size:11px!important;padding:6px 11px!important}
+}
+@media(min-width:1180px){
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side){display:grid!important;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side)>*{grid-column:1/-1}
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side)>.mb-workbar{grid-column:1/-1;grid-row:3;margin:6px 0 10px}
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side)>.tf.c-tf{grid-column:1;grid-row:4;margin-top:4px}
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side)>.mb-market-context{grid-column:1;grid-row:5}
+ body.v-cards .m.open .p>div:not(.writing):has(>.c-side)>.c-side{grid-area:4/2/6/3!important;margin:4px 0 0!important;align-self:start}
+}
+/* ---- Lighter to paint: keep the colour field, drop the per-frame blur of everything beneath it ---- */
+.sky::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.20))!important}
+.b{will-change:transform;contain:layout paint}
+@media(max-width:640px){.b{filter:blur(56px)!important}}
+.mb-paused .b,.mb-paused #lamp{animation-play-state:paused!important}
+.m:not(.open){content-visibility:auto;contain-intrinsic-size:auto 92px}
+</style>
+<script>document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('mb-paused',document.hidden)})</script>
+</head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
 <h1>MarketBrain</h1>
@@ -1962,8 +1996,7 @@ function ctx(m){
  '</svg>';
  // The heading carries the visit context; avoid repeating a separate last-visit label.
  const summary='<section class="mb-context-lead">'+
-  '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2><span class="mb-context-live">Live</span></div>'+
-  '<div class="mb-context-main">'+
+  '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2><span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
@@ -2004,7 +2037,19 @@ function ctx(m){
   '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
 
  '</details>';
+ // The chart lives inside this summary. Rewriting innerHTML used to destroy it (and its canvas, readout and buttons) on every refresh,
+ // leaving the chart bound to a detached node. Build the section once, then carry the same node into every later render.
  m.fx.innerHTML=summary;
+ const fresh=m.fx.querySelector('.mb-market-chart');
+ if(fresh){
+  if(m._mbChart){fresh.replaceWith(m._mbChart)}
+  else{
+   m._mbChart=fresh;
+   const c=fresh.querySelector('.ch'),r=fresh.querySelector('.rd'),g=fresh.querySelector('.tf');
+   if(c)c.classList.add('c-ch');if(r)r.classList.add('c-rd');if(g)g.classList.add('c-tg');
+   fresh.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{m.show[b.dataset.t]=b.classList.toggle('on');draw(m);jrender(m)});
+  }
+ }
 }
 
 /* ---- interpretation without prediction: what is unfinished above and below, and where a reading would break ---- */
@@ -2611,26 +2656,23 @@ async function load(m,err){
  catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Connect Twelve Data in Account Center to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
 }
 let chartLibraryPromise=null;
-const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
-function loadScript(src){return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.async=true;el.onload=()=>window.LightweightCharts?resolve():reject(new Error('Chart library did not initialise'));el.onerror=()=>{el.remove();reject(new Error('Chart library could not be loaded'))};document.head.appendChild(el)})}
+const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js','https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.2.0/lightweight-charts.standalone.production.js','https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
+function loadScript(src){return new Promise((resolve,reject)=>{const el=document.createElement('script');let done=false;const fail=msg=>{if(done)return;done=true;clearTimeout(t);el.remove();reject(new Error(msg))};const t=setTimeout(()=>fail('Chart library timed out'),9000);el.src=src;el.async=true;el.onload=()=>{if(done)return;if(window.LightweightCharts){done=true;clearTimeout(t);resolve()}else fail('Chart library did not initialise')};el.onerror=()=>fail('Chart library could not be loaded');document.head.appendChild(el)})}
 function ensureChartLibrary(){
  if(window.LightweightCharts)return Promise.resolve();
  if(chartLibraryPromise)return chartLibraryPromise;
  chartLibraryPromise=CHART_LIB_URLS.reduce((p,u)=>p.catch(()=>loadScript(u)),Promise.reject()).catch(e=>{chartLibraryPromise=null;throw e});
  return chartLibraryPromise;
 }
+// Warm the chart engine once the page has settled, so opening a market does not wait on a download.
+(window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:4000})):(f=>setTimeout(f,2500)))(()=>{ensureChartLibrary().catch(()=>{})});
 /* Load the chart engine only after a market is deliberately opened. */
 /* Markets are read when they are on screen (or when money is riding on them), not all at once at startup. */
 const heldKeys=(()=>{try{const a=JSON.parse(localStorage.getItem('mb_demo_account_v2')||'null')||{};return new Set([...Object.keys(a.positions||{}),...(a.pending||[]).map(o=>o&&o.k)])}catch(e){return new Set()}})();
 function runScan(m){
  if(m._scanning)return m._scanPromise;
  m._scanStarted=true;m._scanning=true;
- return m._scanPromise=scan(m).catch(()=>{}).finally(()=>{
-  m._scanning=false;
-  // A market may finish its background scan after the user has opened it.
-  // Re-enter the normal open path so its chart is initialised in that case.
-  if(m.res&&m.el.classList.contains('open'))toggle(m,true);
- });
+ return m._scanPromise=scan(m).catch(()=>{}).finally(()=>{m._scanning=false;if(m.res&&m.el.classList.contains('open'))toggle(m,true)});
 }
 const scanQueue=[];let scanActive=0;
 function pumpScans(){
@@ -2651,15 +2693,16 @@ function toggle(m,force){
  if(o&&!m.res&&!m._scanning)runScan(m);
  if(o&&m.res){const k=m.res.mo.k;if(k==='strong')buzz([40,70,40]);else if(k==='moving')buzz(25);}
  if(o&&m.res&&!m.chart&&!window.LightweightCharts){
-  if(!m._chartLibraryLoading){m._chartLibraryLoading=true;ensureChartLibrary().then(()=>{m._chartLibraryLoading=false;if(m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._chartLibraryLoading=false;m.s.textContent='The chart could not be loaded. Try opening this market again.';});}
+  if(!m._chartLibraryLoading){m._chartLibraryLoading=true;ensureChartLibrary().then(()=>{m._chartLibraryLoading=false;if(m.el.classList.contains('open'))toggle(m,true)}).catch(()=>{m._chartLibraryLoading=false;m.s.innerHTML='The chart could not be loaded. <a href="#" class="mb-retry-chart">Try again</a>';const a=m.s.querySelector('.mb-retry-chart');if(a)a.onclick=ev=>{ev.preventDefault();m.s.textContent='Loading the chart…';toggle(m,true)}});}
   return;
  }
  if(o&&m.res&&!m.chart){
+  if(!m.el.querySelector('.ch'))ctx(m);
   const rd=m.el.querySelector('.rd');
   // The library's crosshair only feeds the readout below. The visible crosshair, the magnet and the drawings are the page's own overlay (MB).
   const pr=m.res.last.c<10?5:m.res.last.c<1000?3:2,CM=LightweightCharts.CrosshairMode.Normal,ln={visible:false,labelVisible:false};
   const nyd=(t,o)=>new Date(t*1000).toLocaleString('en-US',Object.assign({timeZone:'America/New_York'},o));
-  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{attributionLogo:true,background:{color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12},grid:{vertLines:{color:'rgba(255,255,255,.045)'},horzLines:{color:'rgba(255,255,255,.06)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
+  m.chart=LightweightCharts.createChart(m.el.querySelector('.ch'),{autoSize:true,layout:{attributionLogo:true,background:{type:'solid',color:'rgba(255,255,255,0)'},textColor:'#6f6479',fontSize:12,fontFamily:'-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif'},grid:{vertLines:{color:'rgba(45,35,52,.05)'},horzLines:{color:'rgba(45,35,52,.07)'}},crosshair:{mode:CM,vertLine:ln,horzLine:ln},rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{timeVisible:m.tf<1440,borderVisible:false,rightOffset:6,tickMarkFormatter:(t,ty)=>m.tf===1440?new Date(t*1000).toLocaleDateString('en-US',{timeZone:'UTC',day:'numeric',month:'short'}):ty<3?nyd(t,{day:'numeric',month:'short'}):nyd(t,{hour:'2-digit',minute:'2-digit',hour12:false})},localization:{timeFormatter:t=>m.tf===1440?nice(day(t)):nyd(t,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' NY'}});
   m.sr=m.chart.addCandlestickSeries({upColor:'#45b889',downColor:'#df6b73',borderVisible:false,wickUpColor:'#45b889',wickDownColor:'#df6b73',priceFormat:{type:'price',precision:pr,minMove:1/10**pr},priceLineColor:'#aeb7c4',priceLineStyle:0});
   m.show_=b=>{if(!b)return;const t=b.t||b.time*1000,o=b.o??b.open,h=b.h??b.high,l=b.l??b.low,c=b.c??b.close,Z=m.c[m.c.length-1].c,up=c>=o,latest=same(Z,c),when=m.tf===1440?nice(day(t/1000)):ny(t);rd.innerHTML=`<div class="candle-readout"><div class="candle-readout-head"><div><strong>${when}</strong><span>${m.tf===1440?'Daily candle · UTC date':'New York session time'}</span></div><b class="candle-direction ${up?'up':'down'}">${up?'Bullish close':'Bearish close'}</b></div><div class="candle-ohlc"><div><small>Open</small><strong>${fmt(o)}</strong></div><div><small>High</small><strong>${fmt(h)}</strong></div><div><small>Low</small><strong>${fmt(l)}</strong></div><div><small>Close</small><strong>${fmt(c)}</strong></div></div><div class="candle-readout-foot"><span>Body <b>${up?'+' : '−'}${dst(m,Math.abs(c-o))}</b></span><span>Full range <b>${dst(m,h-l)}</b></span><span>${latest?'Latest completed candle':'Compared with latest close'} <b>${latest?'Current':(c<Z?'Below ':'Above ')+fmt(Z)}</b></span></div></div>`};
   m.chart.subscribeCrosshairMove(p=>{const b=p.time&&p.seriesData.get(m.sr);m.show_(b||m.c[m.c.length-1])});
@@ -2952,8 +2995,7 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
   const pl=(price,title,color,st)=>price&&m._tl.push(m.sr.createPriceLine({price,title,color,lineWidth:2,lineStyle:st,axisLabelVisible:true}));
   if(pos){pl(pos.avg,(pos.qty<0?'short':'long')+' entry','#1a1325',0);pl(pos.sl,'stop','#df6b73',2);pl(pos.tp,'target','#45b889',2)}
   pe.forEach(o=>{pl(o.px,o.side+' '+o.type,'#8b5cf6',1);pl(o.sl,'stop','#df6b73',3);pl(o.tp,'target','#45b889',3)});
-  if(preview){pl(preview[2],'preview entry','#8b5cf6',2);pl(preview[3],'preview stop','#df6b73',2);pl(preview[4],'preview target','#45b889',2)}
- }
+  if(preview){pl(preview[2],'preview entry','#8b5cf6',2);pl(preview[3],'preview stop','#df6b73',2);pl(preview[4],'preview target','#45b889',2)} }
 
  function drawDragLevels(m){
   if(!m||!m.sr||!m.chart)return;
@@ -3290,10 +3332,10 @@ ${mbMarketContext()}`;
    <div class="dk-msg" data-msg role="status" aria-live="polite" aria-atomic="true"></div>
    <div class="dk-tabs" data-tabs><button type="button" data-bt="pos"></button><button type="button" data-bt="ord"></button><button type="button" data-bt="his"></button></div>
    <div class="dk-book" data-book></div>`;
-  (rd||ch||panel.firstChild).insertAdjacentElement('afterend',side);m._side=side;
+  (panel.querySelector(':scope>.mb-market-context')||panel.querySelector(':scope>.tf')||rd||ch||panel.firstChild).insertAdjacentElement('afterend',side);m._side=side;
   const d=m._d={type:'market',side:'buy',tab:'pos',_draft:false,_draftLevels:{},_manual:{entry:false,sl:false,tp:false},px:$('[data-px]',side),eq:$('[data-eq]',side),entry:$('[data-entry]',side),size:$('[data-size]',side),sl:$('[data-sl]',side),tp:$('[data-tp]',side),risk:$('[data-risk]',side),sellK:$('[data-side=sell]',side),buyK:$('[data-side=buy]',side),tabs:$('[data-tabs]',side),book:$('[data-book]',side)};
   const msg=$('[data-msg]',side),sync=()=>{d.risk.innerHTML=riskTxt(m);drawDesk(m);drawTL(m);drawDragLevels(m)};
-  $('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._hasPlan=false;d._draft=false;d._manual={entry:false,sl:false,tp:false};$$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
+  $$('[data-type]',side).forEach(b=>b.onclick=()=>{d.type=b.dataset.type;d._armedSide=null;d._hasPlan=false;d._draft=false;d._manual={entry:false,sl:false,tp:false};$$('[data-type]',side).forEach(x=>x.classList.toggle('on',x===b));$('[data-pxrow]',side).hidden=d.type==='market';draftPlan(m,true);msg.textContent='';sync()});
   $$('[data-amt]',side).forEach(b=>b.onclick=()=>{d.size.value=b.dataset.amt;buzz(10);sync()});
   d.entry.addEventListener('input',()=>{d._manual.entry=true;const oldSL=+d.sl.value,oldTP=+d.tp.value;const p=priceOf(m),bars=(m.c||[]).slice(-14),ranges=bars.map(x=>+(x.h??x.high??0)- +(x.l??x.low??0)).filter(x=>x>0),atr=ranges.length?ranges.reduce((a,b)=>a+b,0)/ranges.length:p*.0012,risk=Math.max(atr*1.35,p*.0007,p<1?.00005:.0001),buy=d.side==='buy',e=+d.entry.value;if(!d._manual.sl)d.sl.value=fmt(e+(buy?-risk:risk));if(!d._manual.tp)d.tp.value=fmt(e+(buy?risk*2:-risk*2));sync()});
   d.size.addEventListener('input',sync);d.sl.addEventListener('input',()=>{d._manual.sl=true;sync()});d.tp.addEventListener('input',()=>{d._manual.tp=true;sync()});
@@ -3355,7 +3397,7 @@ ${mbMarketContext()}`;
  live.forEach(m=>{if(m.el.style.display!=='none'||heldKeys.has(m.k))buildMarket(m)});
  {const rest=live.filter(m=>!m._built),idleSlice=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(()=>f(null),60);
   const slice=dl=>{let n=0;while(rest.length&&n<3&&(n===0||!dl||dl.timeRemaining()>4)){ensureBuilt(rest.shift());n++}if(rest.length)idleSlice(slice)};
-  if(rest.length)idleSlice(slice)}
+  /* The remaining desks are built the moment their market is opened, rather than all at once while idle. */}
 
  /* ---- hooks into the page ---- */
  const basePaint=paint;
@@ -3416,8 +3458,8 @@ ${mbMarketContext()}`;
   if(desk){desk.style.setProperty('display','flex','important');desk.style.setProperty('position','static','important');}
   const bar=document.createElement('nav');bar.className='mb-workbar';bar.setAttribute('aria-label','Market workspace');
   bar.innerHTML='<span class="mb-work-label">WORKSPACE</span><button type="button" data-work="chart" aria-current="true">Chart & analysis</button><button type="button" data-work="trade">Trade</button><button type="button" data-work="journal">Journal</button>';
-  const anchor=readout||chart;
-  anchor.insertAdjacentElement('afterend',bar);
+  const home=panel.querySelector(':scope>.tf')||panel.querySelector(':scope>.mb-market-context');
+  if(home)home.insertAdjacentElement('beforebegin',bar);else(readout||chart).insertAdjacentElement('afterend',bar);
   function mode(name){
    $$('.mb-workbar button',bar).forEach(b=>b.setAttribute('aria-current',String(b.dataset.work===name)));
    m.classList.toggle('mb-journal-mode',name==='journal');
@@ -3952,8 +3994,7 @@ ${mbMarketContext()}`;
     }
   });
   $('mb-cloud-signout').addEventListener('click',async () => {
-    active = false;
-    try {
+    active = false;    try {
       const client = await ensureClient();
       const {error} = await client.auth.signOut();
       if (error) setMessage(error.message);
