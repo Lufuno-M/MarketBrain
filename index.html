@@ -1346,6 +1346,52 @@ header h1::after{display:none}
 }
 @media(prefers-reduced-motion:reduce){.b,#lamp{animation:none!important}}
 </style>
+
+<style id="mb-brand-atmosphere-restoration">
+/* Restore MarketBrain's chrome wordmark and vivid ambient colour without reintroducing expensive blur layers. */
+html{background:#fff3f9}
+.sky::after{
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(5px) saturate(1.12);
+  backdrop-filter:blur(5px) saturate(1.12);
+}
+.b{
+  filter:blur(58px);
+  opacity:.88;
+  animation:drift 38s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.b1{background:#ff5fa8;opacity:.9;animation-duration:38s}
+.b2{background:#ffd23f;opacity:.88;animation-duration:44s}
+.b3{background:#c6a4ff;opacity:.72;animation-duration:48s}
+.b4{background:#ff956f;opacity:.82;animation-duration:42s}
+header h1{
+  position:relative;display:inline-block;
+  color:transparent!important;
+  background:linear-gradient(112deg,#7e8797 0%,#ffffff 13%,#aab4c3 26%,#ffffff 39%,#8792a3 53%,#fbfdff 67%,#aeb8c7 82%,#ffffff 100%);
+  background-size:220% 100%;background-position:0% 50%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.8));
+  animation:mb-silver-drift 12s ease-in-out infinite alternate;
+  font-weight:700;letter-spacing:-.055em;
+}
+header h1::after{
+  display:block;content:"";position:absolute;left:4%;right:4%;bottom:-.10em;height:.075em;
+  border-radius:999px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),rgba(163,174,190,.55),transparent);
+  filter:blur(2px);opacity:.82;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .b{animation:none!important;will-change:auto}
+  header h1{animation:none!important;background-position:50% 50%}
+}
+@media(max-width:640px){
+  .b{filter:blur(42px);opacity:.82;will-change:auto}
+  .sky::after{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+</style>
+
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
