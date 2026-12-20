@@ -1511,6 +1511,28 @@ header p#tagline{
 .m:not(.open){content-visibility:auto;contain-intrinsic-size:auto 92px}
 </style>
 <script>document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('mb-paused',document.hidden)})</script>
+
+<style id="mb-quiet-reading">
+/* A quieter chart: the candle statistics panel adds bulk without helping the main reading. */
+.mb-market-chart .rd,.mb-market-chart .c-rd{display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important}
+.mb-market-chart .mb-section-heading{margin-bottom:8px;gap:8px}
+.mb-market-chart .mb-section-heading>span{font-size:10px;letter-spacing:.04em;opacity:.5}
+.mb-market-chart .mb-section-heading>strong{font-size:14px;font-weight:600;letter-spacing:-.015em}
+.mb-market-chart .mb-section-heading>small{display:none}
+.mb-market-chart .ch{margin-top:4px!important}
+.mb-workbar{position:sticky;top:8px;z-index:8;display:flex;align-items:center;gap:5px;padding:5px;margin:0 0 10px;border:1px solid #ffffffc9;border-radius:14px;background:#ffffffb8;backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 4px 16px #3b1d5a0b}
+.mb-workbar .mb-work-label{display:none}
+.mb-workbar button{font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:-.015em;padding:8px 13px!important;border-radius:10px!important;color:var(--mute)!important}
+.mb-workbar button[aria-current="true"]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 5px #3b1d5a12!important;font-weight:600!important}
+.mb-market-chart,.mb-market-chart *{font-variant-numeric:normal!important;font-feature-settings:"zero" 0,"tnum" 0!important}
+.mb-market-chart .tf .chip{font-size:12px!important;font-weight:500!important;letter-spacing:-.015em;padding:7px 10px!important}
+#dock button.write{display:none!important}
+@media(max-width:640px){
+ .mb-workbar{top:4px;margin-bottom:8px;padding:4px;gap:3px}
+ .mb-workbar button{font-size:12px!important;padding:8px 10px!important}
+ .mb-market-chart .ch{height:clamp(210px,34vh,320px)!important}
+}
+</style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
 <header>
@@ -3196,15 +3218,8 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  /* ---- dock ---- */
  const dock=$('#dock'),ask=$('#dk');
  const call=document.createElement('span');call.className='w-call';call.hidden=true;
- const wb=document.createElement('button');wb.type='button';wb.className='write';wb.textContent='Journal';wb.setAttribute('aria-label','Open trading journal');
- dock.insertBefore(call,ask);dock.insertBefore(wb,ask);
- wb.onclick=()=>{
-  const m=live.find(x=>x._w&&x._w.ctx)||live.find(x=>x.el.classList.contains('open'))||live.find(x=>x.el.style.display!=='none')||live[0];
-  if(!m)return;
-  ensureBuilt(m);
-  if(m.res&&m._w)openW(m);
-  else{m._openJournalWhenReady=true;if(!m.el.classList.contains('open'))toggle(m,true);else if(!m._scanStarted)runScan(m);}
- };
+ dock.insertBefore(call,ask);
+ // Journal is accessed from the workspace bar beside Chart and Trade, not from the bottom dock.
  
  ask.addEventListener('click',()=>live.forEach(closeW),true);
 
