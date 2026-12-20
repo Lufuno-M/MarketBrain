@@ -2292,9 +2292,25 @@ function setScope(m){
 function cachedTf(m,tf){try{if(tf===1440){const c=store.get('mb_d_'+m.k,null);return c&&c.day===new Date().toISOString().slice(0,10)?c.d:null}const c=JSON.parse(localStorage.getItem('mb_'+m.k+tf));return c&&Date.now()-c.at<9e5?c.d:null}catch(e){return null}}
 async function scan(m){
  let err;
- await Promise.all(TFS.map(t=>t[1]).map(async tf=>{try{const c=m.src==='b'||tf===HOME?await getCandles(m,tf):cachedTf(m,tf);if(c&&c.length)setRd(m,tf,c)}catch(e){if(tf===HOME)err=e}}));
- if(err==='unsupported'){m.el.hidden=true;return;}if(!Object.keys(m.rd).length)return load(m,err||'feed');
- use(m,m.pinned&&m.rd[m.tf]?m.tf:bestOf(m).tf);paint(m)}
+ // Get the chart's first useful timeframe before asking for any secondary data.
+ try{const c=await getCandles(m,HOME);if(c&&c.length)setRd(m,HOME,c)}catch(e){err=e}
+ if(err==='unsupported'){m.el.hidden=true;return;}
+ if(!m.rd[HOME]&&!Object.keys(m.rd).length)return load(m,err||'feed');
+ use(m,m.pinned&&m.rd[m.tf]?m.tf:HOME);paint(m);
+ // Secondary timeframes are enrichment, not a prerequisite for drawing the chart.
+ // Twelve Data markets only use timeframes already cached, avoiding extra credits.
+ const secondary=TFS.map(t=>t[1]).filter(tf=>tf!==HOME);
+ Promise.all(secondary.map(async tf=>{
+  try{
+   const c=m.src==='t'||m.src==='b'||m.src==='d'?await (m.src==='t'?cachedTf(m,tf):getCandles(m,tf)):cachedTf(m,tf);
+   if(c&&c.length)setRd(m,tf,c);
+  }catch(_){}
+ })).then(()=>{
+  if(!m.el)return;
+  chips(m);setScope(m);
+  if(m.el.classList.contains('open'))refreshSentences();
+ });
+}
 function switchTf(m,tf){use(m,tf);paint(m)}
 async function readAll(m){
  const miss=cov(m).unread;if(!miss.length)return;
