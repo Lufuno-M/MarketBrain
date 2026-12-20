@@ -1862,12 +1862,12 @@ function openers(m){const mo=m.res.mo,a=m.act||{},T=m.tf?tfl(m.tf):'chart',cv=m.
  return[`Moving ${D}${f?' fast':''}: ${p}% in the last ${s}.`,`${p}% ${D} over the last ${s}${f?', and quickly':''}.`,`Price has leaned ${D}${f?' hard':''}, ${p}% across ${s}.`,`A ${f?'fast ':''}drift ${D}: ${p}% in ${s}.`,`${mo.up?'Rising':'Falling'}${f?' fast':''}, ${p}% in ${s}.`,`Heading ${D}${f?' quickly':''}, ${p}% in ${s}.`,`In the last ${s}, ${p}% ${D}${f?' at speed':''}.`,`${cap(D)} ${p}% since ${s} ago${f?', in a hurry':''}.`,`A ${f?'sharp ':''}push ${D}: ${p}% over ${s}.`];
 }
 function bodies(r){
- const n=r.near;
- if(!n)return['No open gaps nearby.','Nothing unfinished close by.','No gap is waiting to be revisited.','Every gap in view has been filled.','There is no open gap in the loaded candles.','Nothing here to come back to.','The slate is clean: no open gaps.'];
- const sd=n.up?'buying':'selling',w=n.lo>r.last.c?'above':'below',run=r.run,pl=run===1?'':'s';
- if(r.inside)return[`The last ${run} consecutive close${pl} ${run===1?'is':'are'} inside a ${sd} gap.`,`Price is sitting in a ${sd} gap, ${run} close${pl} running.`,`A ${sd} gap is holding price: ${run} close${pl} in a row inside it.`,`Price has closed inside a ${sd} gap ${run} ${run===1?'time':'times'} running.`,`Right now price lives inside a ${sd} gap, ${run} close${pl} so far.`,`${run} straight close${pl} inside a ${sd} gap.`,`Price keeps settling inside a ${sd} gap: ${run} close${pl} and counting.`];
- if(n.entered)return[`The closest open ${sd} gap is ${w} price. Price has dipped into it before, but never all the way through.`,`A ${sd} gap sits ${w} price. It has been touched, never fully crossed.`,`${cap(w)} price there is a ${sd} gap that has been visited but not filled.`,`The nearest unfinished ${sd} gap is ${w}; price has entered it without crossing it.`,`Price has touched the ${sd} gap ${w} it without closing it.`,`One ${sd} gap is still open ${w} price, partly visited.`,`A half-visited ${sd} gap lies ${w} price.`];
- return[`The closest open ${sd} gap is ${w} price, and price hasn't come back to it yet.`,`A ${sd} gap waits ${w} price, untouched.`,`${cap(w)} price sits a ${sd} gap nobody has revisited.`,`Price hasn't returned to the ${sd} gap ${w} it.`,`An unvisited ${sd} gap lies ${w} price.`,`The ${sd} gap ${w} price is still intact.`,`${cap(w)} price, a ${sd} gap remains unvisited.`];
+ const hi=r.sh,lo=r.sl,price=r.last.c;
+ if(hi&&lo){
+  const location=price>hi.p?'above the latest confirmed swing high':price<lo.p?'below the latest confirmed swing low':'within the latest confirmed swing range';
+  return[`Price is ${location}.`,`The latest confirmed swing runs from ${fmt(lo.p)} to ${fmt(hi.p)}; price is ${location}.`,`Current price: ${fmt(price)}. Recent swing range: ${fmt(lo.p)}–${fmt(hi.p)}.`,`The market is trading ${location}; the latest swing high is ${fmt(hi.p)} and low is ${fmt(lo.p)}.`];
+ }
+ return[`Latest price: ${fmt(price)}. A confirmed swing range is not available yet.`,`Price is at ${fmt(price)}; the loaded candles have not established both sides of a swing range.`,`The latest close is ${fmt(price)}. More candles are needed to establish a confirmed swing range.`];
 }
 function build(m,used){
  const O=openers(m),B=bodies(m.res),h=hsh(m.k+m.tf);let pick=null;
@@ -1906,6 +1906,7 @@ function marketBrainUpdatedLabel(m){
 }
 
 const LOGIC=`How this page reads a chart (this is all it does):
+Price and movement: the page reports observed candle prices, ranges and movement against the loaded history. These are market observations, not trade instructions. The chart tools expose additional ways to study the same data; no single methodology is required.
 Gap: three candles where the first high is below the third low (buying gap), or the first low is above the third high (selling gap). The space between is the gap. Open = no later candle has traded fully back through it. Entered = a later candle overlapped it without filling it. Closest = the open gap whose middle is nearest the latest price; size and importance are not weighed.
 Swing: a confirmed pivot is the highest high or lowest low across three candles on each side. The latest swing high and low define the current swing. Fib ratios are user-configurable and independently enabled. Pullback is how much of the swing price has retraced.
 Structure: candidate equal-high/low pools group at least the configured number of confirmed pivots inside a tolerance measured in ATR. They are price clusters, not proof of resting orders. A sweep is a wick beyond the cluster boundary followed by a close back inside. A close through the latest confirmed swing is an initial structure break, BOS when it continues the previous break direction, or CHoCH when it changes direction. BISI is the bullish three-candle wick gap; SIBI is the bearish three-candle wick gap. A gap is only listed if it is large next to recent ATR and was left by a displacement candle, and it stops being listed once price trades fully through it. These labels describe candle geometry, not signals.
@@ -1937,27 +1938,15 @@ const pos=m=>{const hi=Math.max(...m.c.map(x=>x.h)),lo=Math.min(...m.c.map(x=>x.
 const third=p=>p>.66?'upper':p<.34?'lower':'middle';
 const same=(a,b)=>Math.abs(a-b)<1e-9;
 
-/* what changed, and what did not, since this device last looked.
-   Verified vs unknown: a vanished gap is either confirmed filled (with a time) or simply no longer loaded. */
-function fate(m,p){
- const g=gapsOf(m.c).find(x=>x.up===p.up&&same(x.lo,p.lo)&&same(x.hi,p.hi));
- if(!g)return{k:'gone'};
- for(let j=g.i+1;j<m.c.length;j++){const k=m.c[j];if(g.up?k.l<=g.lo:k.h>=g.hi)return{k:'filled',t:k.t}}
- return{k:'open'};
-}
+/* A neutral visit comparison: report price movement, not a preferred trading framework. */
 function seen(m){
  const p=m.seen&&m.seen[m.tf],r=m.res;
- if(!p)return 'This is your first look at this chart on this device. Next time, this line will say what changed and what did not.';
+ if(!p)return 'This is your first look at this chart on this device. This visit sets the baseline for the next comparison.';
  const age=(Date.now()-p.at)/6e4;if(age<10)return null;
- const dp=r.last.c-p.price,mv=same(dp,0)?'Price is exactly where you left it':`Price is ${dst(m,dp)} ${dp>0?'higher':'lower'} than when you left`;
- let g;
- if(!p.g)g=r.near?`A ${r.near.up?'buying':'selling'} gap at ${fmt(r.near.lo)} to ${fmt(r.near.hi)} is new since then.`:'There was no open gap then, and there is none now.';
- else if(r.near&&same(r.near.lo,p.g.lo)&&same(r.near.hi,p.g.hi))g=`The gap you saw (${fmt(p.g.lo)} to ${fmt(p.g.hi)}) has not changed: still open, still the closest.`;
- else if(r.open.some(x=>same(x.lo,p.g.lo)&&same(x.hi,p.g.hi)))g='The gap you saw is still open, but another one is now closer.';
- else{const f=fate(m,p.g);
-  g=f.k==='filled'?`The gap you saw (${fmt(p.g.lo)} to ${fmt(p.g.hi)}) was traded through. Confirmed in the loaded candles: ${ny(f.t)}.`
-   :`The gap you saw (${fmt(p.g.lo)} to ${fmt(p.g.hi)}) is no longer in the loaded candles. The page cannot tell whether it was traded through or simply scrolled out of view.`;}
- return `You last looked ${span(Math.round(age))} ago. ${mv}. ${g}`;
+ const dp=r.last.c-p.price;
+ const mv=same(dp,0)?'Price is unchanged from your last visit.':`Price is ${dst(m,dp)} ${dp>0?'higher':'lower'} than your last visit.`;
+ const swing=r.sh&&r.sl?` The latest confirmed swing runs from ${fmt(r.sl.p)} to ${fmt(r.sh.p)}.`:'';
+ return `Since your last look (${span(Math.round(age))} ago): ${mv}${swing}`;
 }
 
 // split a reading into a bold lead sentence and the rest
@@ -2023,7 +2012,7 @@ function ctx(m){
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
-    '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
+    '<p class="mb-context-gap-line">'+esc(n?'Price is '+(last.c>n.hi?'above':last.c<n.lo?'below':'within')+' a detected imbalance.':'No nearby imbalance is detected in the loaded candles.')+'</p>'+
    '</div>'+
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
    '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
@@ -2050,11 +2039,11 @@ function ctx(m){
   '</div>'+
   '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span><button type="button" class="chip ak" data-ak>Ask about these changes</button></div>'+
  '</section>'+
- '<details class="mb-context-details"><summary>Full market breakdown <span>Gaps · structure · price · data</span></summary>'+
+ '<details class="mb-context-details"><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
   '<div class="mb-context-grid">'+
    '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
    '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
-   '<div><b>The gap</b><p>'+esc(gap)+'</p></div>'+
+   '<div><b>Imbalances</b><p>'+esc(gap)+'</p></div>'+
    '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
    '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
   '</div>'+
@@ -2321,10 +2310,10 @@ async function getCandles(m,tf,opts){
    The weights are first guesses to tune. Forex and index markets read only timeframes already fetched (data credits). */
 const HOME=15;
 const atrOf=c=>c.slice(-60).reduce((s,x)=>s+(x.h-x.l),0)/Math.min(60,c.length);
-function ensureSeen(m,tf,res){m.seen=m.seen||{};if(tf in m.seen)return;const sk='mb_seen_'+m.k+'_'+tf,pv=store.get(sk,null);m.seen[tf]=pv;if(!pv||Date.now()-pv.at>12e5)store.set(sk,{at:Date.now(),price:res.last.c,g:res.near?{lo:res.near.lo,hi:res.near.hi,up:res.near.up}:null})}
+function ensureSeen(m,tf,res){m.seen=m.seen||{};if(tf in m.seen)return;const sk='mb_seen_'+m.k+'_'+tf,pv=store.get(sk,null);m.seen[tf]=pv;if(!pv||Date.now()-pv.at>12e5)store.set(sk,{at:Date.now(),price:res.last.c})}
 function act(m,tf,c,r){
  const a={inside:!!r.inside,taken:null,changed:false},p=m.seen&&m.seen[tf];
- if(p&&(Date.now()-p.at)/6e4>=10)a.changed=!p.g?!!r.near:!(r.near&&same(r.near.lo,p.g.lo)&&same(r.near.hi,p.g.hi));
+ if(p&&(Date.now()-p.at)/6e4>=10)a.changed=Math.abs(r.last.c-p.price)>=(atrOf(c)||0)*0.5;
  for(const[kind,s]of[['high',r.sh],['low',r.sl]]){if(!s)continue;for(let j=s.i+1;j<c.length;j++)if(kind==='high'?c[j].h>s.p:c[j].l<s.p){if(c.length-1-j<LOOK&&(!a.taken||j>a.taken.j))a.taken={kind,p:s.p,j};break}}
  const n=r.near,l=r.last.c,d=n?(r.inside?0:Math.min(Math.abs(n.lo-l),Math.abs(n.hi-l))/(atrOf(c)||1)):9;
  a.active=a.changed||a.inside||!!a.taken||r.mo.k!=='still';
@@ -2336,7 +2325,7 @@ function cov(m){const all=TFS.map(t=>t[1]),read=all.filter(t=>m.rd[t]);return{re
 function bestOf(m){let b={tf:m.rd[HOME]?HOME:+Object.keys(m.rd)[0],score:-1,active:false};for(const tf of Object.keys(m.rd).map(Number)){const a=m.rd[tf].a;if(!a.active)continue;const s=a.score+(tf===HOME?4:0);if(!b.active||s>b.score)b={tf,score:s,active:true}}return b}
 function why(m,tf){const e=m.rd[tf],a=e.a,r=e.res,w=[];
  if(a.taken)w.push(`the swing ${a.taken.kind} at ${fmt(a.taken.p)} was taken out ${ago({c:e.c,tf},a.taken.j)}`);
- if(a.changed)w.push('the nearest gap is not what it was when you last looked');
+ if(a.changed)w.push('price has moved meaningfully since the last look');
  if(a.inside)w.push(`price is sitting inside a ${r.near.up?'buying':'selling'} gap`);
  if(r.mo.k!=='still')w.push(`price is ${r.mo.k==='strong'?'moving fast':'moving'} ${r.mo.up?'up':'down'}`);
  return w.slice(0,2).join(', and ')}
