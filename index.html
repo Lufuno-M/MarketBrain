@@ -1586,7 +1586,7 @@ header p#tagline{
 </div></div></section></div>
 <dialog id="mb-install-dialog" aria-labelledby="mb-install-title"><div class="mb-install-head"><h2 id="mb-install-title">Get MarketBrain</h2><button id="mb-install-close" type="button" aria-label="Close">×</button></div><p id="mb-install-intro">Add MarketBrain to your phone for a quicker, app-like experience and push notifications.</p><div id="mb-install-steps"></div><p id="mb-install-status" role="status" aria-live="polite"></p><button id="mb-install-action" class="mb-install-primary" type="button" hidden>Install MarketBrain</button></dialog>
 <script>
-/* Account button and Trading Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
+/* Account button and Account Center clicks work from the first frame. Cloud code is loaded only when it is needed. */
 (()=>{
  const button=document.getElementById("mb-cloud-open"),panel=document.getElementById("mb-cloud-panel");
  const closeAccount=()=>{if(panel)panel.hidden=true;if(button)button.setAttribute("aria-expanded","false");};
@@ -2476,7 +2476,7 @@ async function ask(m,q){
  q=q.trim();if(!q||!m.res)return;
  say(m,'u',q);
  const cloudAI=window.__mbProviderState?.openai?.status==='connected';
- if(!cloudAI){say(m,'a','Connect OpenAI GPT in Account Center to enable typed questions. The quick questions work without an AI key.');return}
+ if(!cloudAI){say(m,'a','Sign in and connect OpenAI GPT to enable typed questions. The quick questions work without an AI key.');return}
  m.hist.push({role:'user',text:q});const w=say(m,'a','Checking the evidence…');
  try{const fresh=!!askedDays(q),win=await windowFor(m,q),t=await callAI('',sysFor(m,win),m.hist.slice(-7),(()=>{let streamed=false;return delta=>{if(!streamed){w.textContent='';streamed=true;}w.textContent+=delta;}})());m.hist.push({role:'assistant',text:t});w.textContent=(fresh&&win?'Coverage checked: '+winInfo(m,win).line+'\n\n':'')+t}
  catch(e){m.hist.pop();w.textContent=(e instanceof TypeError?"The browser couldn't reach the AI service. ":"The assistant couldn't answer: ")+(e.message||e)}
@@ -2704,7 +2704,7 @@ function paint(m){
 }
 async function load(m,err){
  try{if(err)throw err;setRd(m,m.tf,await getCandles(m,m.tf));use(m,m.tf);paint(m);}
- catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Sign in and connect Twelve Data to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it in Account Center.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Connect Twelve Data in Account Center.</a>';}
+ catch(e){m.s.classList.remove('w');m.s.classList.add('calm');m.s.textContent=e==='nokey'?'Sign in and connect Twelve Data to load this market.':e==='invalidkey'?'Twelve Data rejected this key. Check it under Sign in and connections.':e==='ratelimit'?'Twelve Data is rate-limiting requests. Wait for the cooldown, then reopen this market.':m.src==='t'?'No data came back for this market. The symbol may not be included in your Twelve Data plan.':m.src==='d'?'Deriv market data is temporarily unavailable. Try again in a moment.':'Couldn\'t reach the price feed. Try again in a moment.';if(e==='nokey')m.s.innerHTML='<a href="#" class="mb-conn">Sign in and connect Twelve Data.</a>';}
 }
 let chartLibraryPromise=null;
 const CHART_LIB_URLS=['/vendor/lightweight-charts-4.2.0.standalone.production.js','https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js','https://cdnjs.cloudflare.com/ajax/libs/lightweight-charts/4.2.0/lightweight-charts.standalone.production.js','https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'];
@@ -3334,7 +3334,7 @@ ${mbMarketContext()}`;
   if(mbChat.length){mbChat.slice(-12).forEach(x=>mbBubble(x.role==='user'?'user':'assistant',x.text));}
   if(localStorage.getItem(MB_GREETING_KEY)===new Date().toISOString().slice(0,10))return;
   const cloudAI=window.__mbProviderState?.openai?.status==='connected';
-  if(!cloudAI){mbBubble('assistant',mbWelcome()+' Connect OpenAI GPT in Account Center to enable live replies.');return}
+  if(!cloudAI){mbBubble('assistant',mbWelcome()+' Sign in and connect OpenAI GPT to enable live replies.');return}
   const pending=mbBubble('assistant','Getting the market conversation ready…');pending.classList.add('pending');
   try{const greetingHistory=mbChat.slice(-10).map(x=>({role:x.role,text:x.text}));greetingHistory.push({role:'user',text:'Open today’s MarketBrain conversation.'});const t=await callAI('',mbSystem()+'\n\nYou are opening the conversation. Greet the trader naturally for the current time of day. Be warm and genuinely interested in markets. Ask how they slept or how they are arriving, and invite them to share what they did since the last conversation or what is on their mind. Use prior conversation and journal context if available. Do not claim to have monitored markets while they were away. Keep it to 2–4 natural sentences.',greetingHistory,delta=>{if(pending.classList.contains('pending')){pending.textContent='';pending.classList.remove('pending');}pending.textContent+=delta;});pending.textContent=t;pending.classList.remove('pending');mbChat.push({role:'assistant',text:t});mbSave();localStorage.setItem(MB_GREETING_KEY,new Date().toISOString().slice(0,10));}
   catch(e){pending.textContent=mbWelcome()+' I could not reach the AI service just now: '+(e.message||e);pending.classList.remove('pending')}
@@ -3343,7 +3343,7 @@ ${mbMarketContext()}`;
  const mbSend=async()=>{
   const q=input.value.trim();if(!q&&!mbImage)return;
   const cloudAI=window.__mbProviderState?.openai?.status==='connected';
-  if(!cloudAI){mbBubble('assistant','Connect OpenAI GPT in Account Center to enable replies.');return}
+  if(!cloudAI){mbBubble('assistant','Sign in and connect OpenAI GPT to enable replies.');return}
   const imageData=mbImage,preview=imageData&&imageData.url;
   mbBubble('user',q||'Please read this chart screenshot.',preview);
   const userText=q+(imageData?'\n[The user attached a chart screenshot for visual analysis.]':'');
@@ -3353,7 +3353,7 @@ ${mbMarketContext()}`;
    let answer;
    if(imageData){
     const base64=imageData.url.split(',')[1],history=mbChat.slice(-12).map(x=>({role:x.role,text:x.text}));
-    if(!window.__mbProviderStream)throw new Error('OpenAI GPT is not available. Connect it in Account Center.');
+    if(!window.__mbProviderStream)throw new Error('OpenAI GPT is not available. Connect it under Sign in and connections.');
     answer=await window.__mbProviderStream({action:'ai-image',provider:'openai',system:mbSystem(),messages:history,image:{mime:imageData.mime,data:base64}},delta=>{if(pending.classList.contains('pending')){pending.textContent='';pending.classList.remove('pending');}pending.textContent+=delta;});
    }else answer=await callAI('',mbSystem(),mbChat.slice(-12).map(x=>({role:x.role,text:x.text})),delta=>{if(pending.classList.contains('pending'))pending.textContent='';pending.classList.remove('pending');pending.textContent+=delta});
    pending.textContent=answer;pending.classList.remove('pending');mbChat.push({role:'assistant',text:answer});mbSave();
@@ -3764,7 +3764,7 @@ ${mbMarketContext()}`;
     form.hidden = false;
     openButton.setAttribute('aria-label','Sign in');
     setAccountState('Sign in and connections', 'idle');
-    setStatus('Private cloud sync · not connected');
+    setStatus('Optional · sign in to sync this workspace');
     importButton.hidden = true;
     restoreButton.hidden = true;
   }
@@ -3993,7 +3993,7 @@ ${mbMarketContext()}`;
     setAccountState('Restoring account', 'connecting');
     setMessage('Restoring your private workspace…');
   } else {
-    setStatus('Private cloud sync · not connected');
+    setStatus('Optional · sign in to sync this workspace');
   }
 
   /* Returning visitors and email-confirmation links connect right after first paint; everyone else connects when they reach for the account menu. */
