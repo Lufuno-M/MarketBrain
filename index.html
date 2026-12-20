@@ -1072,6 +1072,41 @@ body.v-cards .m.open .p>div>.c-ch{height:clamp(440px,66vh,760px);min-height:400p
 .market-filters button:hover{background:#ffffffa0;color:var(--ink)}
 .market-filters button[aria-pressed="true"]{background:#24152a;color:#fff;border-color:#24152a}
 @media(max-width:640px){.market-filters{padding-left:18px;padding-right:18px;margin-top:9px;gap:6px}.market-filters button{padding:7px 11px}}
+
+/* Context comparison: pair the visit-to-visit price with its small price path, without shrinking either. */
+.mb-context-price-row{
+ display:grid;grid-template-columns:minmax(0,1.1fr) minmax(210px,.9fr);
+ gap:clamp(14px,2vw,24px);align-items:center;min-width:0
+}
+.mb-context-price-row .mb-context-price-line{max-width:22ch}
+.mb-context-price-row .mb-context-visual{margin:0;min-width:0;padding:11px 12px 7px}
+.mb-context-price-row .mb-context-chart{height:clamp(96px,11vw,132px);margin-top:5px}
+@media(max-width:760px){
+ .mb-context-main{grid-template-columns:1fr;gap:16px}
+ .mb-context-price-row{grid-template-columns:minmax(0,1fr) minmax(150px,.72fr);gap:12px}
+ .mb-context-price-row .mb-context-price-line{font-size:clamp(21px,4vw,28px)}
+ .mb-context-price-row .mb-context-chart{height:104px}
+}
+@media(max-width:520px){
+ .mb-context-price-row{grid-template-columns:1fr;gap:10px}
+ .mb-context-price-row .mb-context-price-line{max-width:26ch;font-size:24px}
+ .mb-context-price-row .mb-context-visual{padding:10px 11px 6px}
+ .mb-context-price-row .mb-context-chart{height:112px}
+}
+/* Journal: a quiet parchment writing surface that belongs to the ambient workspace. */
+.m .w-canvas{background:linear-gradient(145deg,rgba(247,239,220,.96),rgba(239,226,198,.94) 58%,rgba(248,239,218,.96))!important;border-color:rgba(151,126,87,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 48px rgba(83,62,35,.12)!important}
+.m .w-canvas>div{background:transparent}
+.m .w-ta{background:rgba(255,250,237,.72)!important;border:1px solid rgba(139,113,75,.25)!important;color:#352b20!important;box-shadow:inset 0 2px 5px rgba(103,78,43,.045)!important}
+.m .w-ta::placeholder{color:#8d806c}
+.m .w-back{background:rgba(255,250,237,.72)!important;border-color:rgba(139,113,75,.25)!important;color:#594b38!important}
+.m .w-save{background:#e8d9b9!important;border-color:rgba(139,113,75,.28)!important;color:#3d3021!important}
+.m .w-save:hover{background:#dfcba3!important}
+.m .w-h{color:#352b20!important}
+.m .w-said,.m .w-mem,.m .w-mood{color:#6e604c!important}
+.m .w-chips span{background:rgba(255,250,237,.72)!important;border-color:rgba(139,113,75,.2)!important;color:#594b38!important}
+#dock .write{background:linear-gradient(135deg,#eadcc0,#f3e9d4)!important;border:1px solid rgba(139,113,75,.3)!important;color:#493a29!important}
+#dock .write:hover{background:#e3d2b0!important}
+
 </style>
 
 <style id="mb-account-and-motion-refinement">
@@ -1909,9 +1944,11 @@ function ctx(m){
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2><span class="mb-context-live">Live</span></div>'+
   '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
+    '<div class="mb-context-price-row">'+
+     '<p class="mb-context-price-line">'+(comparable&&!same(dp,0)?'Price is <span class="'+deltaClasses+'">'+esc(dst(m,dp))+'</span> '+(dp>0?'higher':'lower')+' than your last visit.':esc(priceSentence))+'</p>'+
+     '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
+    '</div>'+
     '<p class="mb-context-gap-line">'+esc(gapSentence)+'</p>'+
-    '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
    '</div>'+
    '<aside class="mb-context-clock">'+
     '<div class="mb-context-clock-head"><small>NEW YORK · LIVE CLOCK</small><span>LOCAL SESSION</span></div>'+
@@ -3090,9 +3127,15 @@ view='cards';document.body.classList.remove('v-wall','v-focus');document.body.cl
  /* ---- dock ---- */
  const dock=$('#dock'),ask=$('#dk');
  const call=document.createElement('span');call.className='w-call';call.hidden=true;
- const wb=document.createElement('button');wb.type='button';wb.className='write';wb.textContent='Write';
+ const wb=document.createElement('button');wb.type='button';wb.className='write';wb.textContent='Journal';wb.setAttribute('aria-label','Open trading journal');
  dock.insertBefore(call,ask);dock.insertBefore(wb,ask);
- wb.onclick=()=>openW(live.find(x=>x._w&&x._w.ctx)||live.find(x=>x.el.classList.contains('open'))||live[0]);
+ wb.onclick=()=>{
+  const m=live.find(x=>x._w&&x._w.ctx)||live.find(x=>x.el.classList.contains('open'))||live.find(x=>x.el.style.display!=='none')||live[0];
+  if(!m)return;
+  ensureBuilt(m);
+  if(m.res&&m._w)openW(m);
+  else{m._openJournalWhenReady=true;if(!m.el.classList.contains('open'))toggle(m,true);else if(!m._scanStarted)runScan(m);}
+ };
  
  ask.addEventListener('click',()=>live.forEach(closeW),true);
 
