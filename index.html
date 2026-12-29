@@ -1594,13 +1594,24 @@ input,textarea,select,button{font-family:var(--mb-ui-font)!important}
 .account-market-select select{font:500 15px/1.4 var(--mb-ui-font)!important}
 @media(max-width:900px){.account-workspace{grid-template-columns:minmax(0,1fr)!important}.account-chart-column,.account-order-column{width:100%}}
 </style>
-
 <style id="mb-quiet-market-context">
-/* Keep the existing market DOM and its event targets intact; hide only secondary reading UI. */
-.mb-ask-section,
-.mb-context-details,
-.mb-ask,
-.mb-context-foot{display:none!important}
+/* Market time is global, so don't repeat the same clock in every instrument. */
+.mb-context-clock{display:none!important}
+.mb-ask-section,.mb-ask{display:none!important}
+.mb-market-update{margin:8px 0 12px;padding:12px 14px;border:1px solid rgba(120,105,145,.16);border-radius:13px;background:linear-gradient(110deg,rgba(255,255,255,.78),rgba(246,241,255,.62))}
+.mb-market-update-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;font-size:10px;letter-spacing:.08em;color:var(--mute)}
+.mb-market-update-head>span{display:flex;align-items:center;gap:7px;font-weight:700}
+.mb-market-update-head i{width:7px;height:7px;border-radius:50%;background:#28a875;box-shadow:0 0 0 3px rgba(40,168,117,.12);animation:mb-live-pulse 2s ease-in-out infinite}
+.mb-market-update-head small{font-size:10px;letter-spacing:0}
+.mb-market-update>strong{display:block;font-size:15px;line-height:1.4;font-weight:650;letter-spacing:-.02em}
+.mb-market-update-detail{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin-top:8px;color:var(--mute);font-size:11px;line-height:1.4}
+.mb-market-update-detail span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mb-context-details{display:block!important;margin:0 0 12px!important}
+.mb-context-details>summary{cursor:pointer;font-size:12px;font-weight:650;padding:8px 0;color:var(--ink)}
+.mb-context-details[open]>summary{margin-bottom:8px}
+.mb-context-grid{margin-top:0!important}
+@keyframes mb-live-pulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(40,168,117,.12)}50%{opacity:.65;box-shadow:0 0 0 5px rgba(40,168,117,.06)}}
+@media(max-width:640px){.mb-market-update{padding:10px 11px}.mb-market-update>strong{font-size:13px}.mb-market-update-detail{grid-template-columns:1fr;gap:4px}}
 </style>
 </head><body class="v-cards">
 <div class="sky" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i></div><div id="lamp" aria-hidden="true"></div><div id="trade-atmosphere" aria-hidden="true"></div>
@@ -2036,6 +2047,8 @@ function mbRememberCandle(m,b){
  store.set(MB_CANDLE_MEMORY_KEY,mbSavedCandles);
  return item;
 }
+// The first observed quote for this market/timeframe in this page session is immutable.
+const mbVisitOpenMemory = new Map();
 
 function ctx(m){
  const r=m.res;if(!r||!m.fx)return;
@@ -2043,18 +2056,14 @@ function ctx(m){
  const previous=m.seen&&m.seen[m.tf],first=!previous;
  const ageM=previous?(Date.now()-previous.at)/6e4:0;
  const comparable=!!previous;
+ const marketKey=m.k+':'+m.tf;
+ if(!mbVisitOpenMemory.has(marketKey))mbVisitOpenMemory.set(marketKey,{at:Date.now(),price:last.c});
+ const visitOpen=mbVisitOpenMemory.get(marketKey);
+ const visitMove=last.c-visitOpen.price;
  const change=seen(m);
  const dp=comparable?last.c-previous.price:0;
  const moveDir=comparable&&!same(dp,0)?(dp>0?'up':'down'):'';
  const structure=r.structure?structureBrief(r):'No confirmed structure reading in the loaded candles.';
- const clockLine=clock(m),now=nyNow(),clockTime=hhmm(now.min);
- const nextSession=SES.map(s=>[s[0],s[1],(s[0]-now.min+1440)%1440]).sort((a,b)=>a[2]-b[2])[0];
- const phaseKey=now.min>=1140||now.min<180?'asia':now.min<480?'london':now.min<720?'overlap':now.min<1020?'new-york':'quiet';
- const sessionPosition=(now.min/1440*100).toFixed(3);
- const sessionSegments=[['ASIA',12.5,'asia'],['LONDON',20.833,'london'],['OVERLAP',16.667,'overlap'],['NEW YORK',20.833,'new-york'],['QUIET',8.333,'quiet'],['ASIA',20.834,'asia']];
- const sessionTrack=sessionSegments.map(s=>'<span class="mb-session-segment '+(s[2]===phaseKey?'is-active':'')+'" style="width:'+s[1]+'%" title="'+s[0]+'"></span>').join('');
- const sessionStart=clockLine.indexOf('during ');
- const sessionLabel=sessionStart>=0?clockLine.slice(sessionStart+7).split('.')[0]:'Forex week closed';
  const lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
  const gap=n?'Nearest open '+(n.kind||(n.up?'BISI':'SIBI'))+': '+fmt(n.lo)+'–'+fmt(n.hi)+', '+dst(m,n.hi-n.lo)+' wide. Formed '+ago(m,n.i)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)+' away.'):'No open gap that matters in the loaded candles.';
  const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
@@ -2062,7 +2071,6 @@ function ctx(m){
  const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
  const lastViewedTime=previous?new Date(previous.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This is your first recorded look at this market.';
- const visitMoveSentence=same(visitMove,0)?'Unchanged since opening this visit.':dst(m,Math.abs(visitMove))+' '+(visitMove>0?'higher':'lower')+' since opening this visit.';
  let gapSentence='';
  if(comparable&&change){
   const firstEnd=change.indexOf('. ');
@@ -2095,24 +2103,34 @@ function ctx(m){
  const summary='<section class="mb-context-lead">'+
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<div class="mb-context-quickread" aria-label="Price change since last look">'+
-     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">No price change since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'')+
+    '<div class="mb-context-quickread" aria-label="Market movement summary">'+
+     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">Flat since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'<span class="mb-quick-neutral">First look</span>')+
+     (same(visitMove,0)?'<span class="mb-quick-neutral">Flat this visit</span>':'<span class="mb-quick-move '+(visitMove>0?'mb-number-up':'mb-number-down')+'">'+(visitMove>0?'↑ +':'↓ −')+esc(dst(m,visitMove))+' <small>this visit</small></span>')+
+     '<span class="mb-quick-range">'+esc(third(P.p).charAt(0).toUpperCase()+third(P.p).slice(1))+' third</span>'+
     '</div>'+
    '</div>'+
+  '<section class="mb-market-update" aria-label="Live market read">'+
+   '<div class="mb-market-update-head"><span><i></i> LIVE MARKET READ</span><small>'+esc(marketBrainUpdatedLabel(m))+'</small></div>'+
+   '<strong>'+esc(sentence(r))+'</strong>'+
+   '<div class="mb-market-update-detail"><span>'+esc(structure)+'</span><span>'+esc(gapStateLabel(r))+'</span></div>'+
+  '</section>'+
+ '<details class="mb-context-details" open><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
+  '<div class="mb-context-grid">'+
+   '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
+   '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
+   '<div><b>Imbalances</b><p>'+esc(gap)+'</p></div>'+
+   '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
+   '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
+  '</div>'+
+  '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
+
+ '</details>';
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
    '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
    '<div class="ch"></div><p class="rd"></p>'+
    '<div class="tf"><button class="chip" data-t="gap">Show the gap</button><button class="chip" data-t="fib">Show the fib levels</button></div>'+
   '</section>'+
-   '<aside class="mb-context-clock">'+
-    '<div class="mb-context-clock-head"><small>NEW YORK · LIVE CLOCK</small><span>LOCAL SESSION</span></div>'+
-    '<strong class="mb-clock-time">'+clockTime+'</strong>'+
-    '<span class="mb-clock-session">'+esc(sessionLabel)+'</span>'+
-    '<div class="mb-session-track" aria-label="New York trading-session timeline">'+sessionTrack+'<i class="mb-session-now" style="left:'+sessionPosition+'%"></i></div>'+
-    '<div class="mb-session-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>'+
-    '<div class="mb-session-next"><small>UP NEXT</small><strong>'+esc(nextSession[1])+'</strong><span>in '+esc(span(nextSession[2]))+'</span></div>'+
-    '<p>'+esc(clockLine)+'</p>'+
-   '</aside>'+
+
 
   '</div>'+
 
@@ -2132,17 +2150,7 @@ function ctx(m){
    '<button type="button" data-mb-ask="What should I pay attention to on this chart?">What should I pay attention to?</button>'+
   '</div>'+
  '</section>'+
- '<details class="mb-context-details"><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
-  '<div class="mb-context-grid">'+
-   '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
-   '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
-   '<div><b>Imbalances</b><p>'+esc(gap)+'</p></div>'+
-   '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
-   '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
-  '</div>'+
-  '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
 
- '</details>';
  // The chart lives inside this summary. Rewriting innerHTML used to destroy it (and its canvas, readout and buttons) on every refresh,
  // leaving the chart bound to a detached node. Build the section once, then carry the same node into every later render.
  m.fx.innerHTML=summary;
