@@ -2105,8 +2105,6 @@ function ctx(m){
    '<div class="mb-context-story">'+
     '<div class="mb-context-quickread" aria-label="Market movement summary">'+
      (comparable?(same(dp,0)?'<span class="mb-quick-neutral">Flat since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'<span class="mb-quick-neutral">First look</span>')+
-     (same(visitMove,0)?'<span class="mb-quick-neutral">Flat this visit</span>':'<span class="mb-quick-move '+(visitMove>0?'mb-number-up':'mb-number-down')+'">'+(visitMove>0?'↑ +':'↓ −')+esc(dst(m,visitMove))+' <small>this visit</small></span>')+
-     '<span class="mb-quick-range">'+esc(third(P.p).charAt(0).toUpperCase()+third(P.p).slice(1))+' third</span>'+
     '</div>'+
    '</div>'+
   '<section class="mb-market-update" aria-label="Live market read">'+
@@ -2124,7 +2122,7 @@ function ctx(m){
   '</div>'+
   '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
 
- '</details>';
+ '</details>'+
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
    '<div class="mb-section-heading"><span>02</span><strong>Chart &amp; analysis</strong><small>EXPLORE THE STRUCTURE</small></div>'+
    '<div class="ch"></div><p class="rd"></p>'+
