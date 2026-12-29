@@ -2192,7 +2192,7 @@ const QB=[
 ];
 function qpick(m,lv,ex){const all=QB.map((q,i)=>i).filter(i=>QB[i][0]===lv&&!ex.includes(i)),fresh=all.filter(i=>!m.asked.has(i)),p=fresh.length?fresh:all;return p.length?p[Math.random()*p.length|0]:null}
 function qdeal(m){m.qs=[];[0,0,1,1,2,2].forEach(lv=>{const i=qpick(m,lv,m.qs);if(i!=null)m.qs.push(i)})}
-function qrender(m){m.el.querySelector('.qs').innerHTML=m.qs.map((i,j)=>`<button class="chip${QB[i][0]===2?' think':''}" data-qi="${j}">${QB[i][1]}</button>`).join('')+'<button class="chip shuf" data-qi="s">New questions</button>'}
+function qrender(m){const host=m.el.querySelector('.qs');if(!host)return;host.innerHTML=m.qs.map((i,j)=>`<button class="chip${QB[i][0]===2?' think':''}" data-qi="${j}">${QB[i][1]}</button>`).join('')+'<button class="chip shuf" data-qi="s">New questions</button>'}
 
 function sysFor(m,win){
  const r=m.res,n=r.near,f=r.fib,st=r.structure;
