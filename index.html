@@ -2066,11 +2066,12 @@ function ctx(m){
  const structure=r.structure?structureBrief(r):'No confirmed structure reading in the loaded candles.';
  const lt=c[c.length-1].t,late=m.tf<1440&&!m.etf&&!closedNow(m)&&Date.now()-lt>m.tf*18e4;
  const gap=n?'Nearest open '+(n.kind||(n.up?'BISI':'SIBI'))+': '+fmt(n.lo)+'–'+fmt(n.hi)+', '+dst(m,n.hi-n.lo)+' wide. Formed '+ago(m,n.i)+'. '+(r.inside?'Price is inside it.':'Price is '+dst(m,n.lo>last.c?n.lo-last.c:last.c-n.hi)+' away.'):'No open gap that matters in the loaded candles.';
- const priceLine='Loaded range: '+fmt(P.lo)+'–'+fmt(P.hi)+'. Price is in the '+third(P.p)+' third. This describes location, not direction.';
+ const priceLine='Price is '+fmt(last.c)+' within the loaded range of '+fmt(P.lo)+'–'+fmt(P.hi)+' ('+(P.p*100).toFixed(0)+'% from the low). This is location, not direction.';
  const dataLine='Latest candle opened '+(m.tf===1440?new Date(lt).toISOString().slice(0,10)+' (daily, UTC)':ny(lt))+'. '+marketBrainUpdatedLabel(m)+'. Source: '+(m.src==='b'?'Binance':'Twelve Data')+' '+m.sym+', '+c.length+' '+tfl(m.tf)+' candles covering '+span(c.length*m.tf)+'.'+(late?' The latest candle is more than three candles old; feed delay and market inactivity cannot be distinguished.':'');
  const sinceLead=first?'This is your first look at this chart on this device.':comparable?'You last looked '+span(Math.round(ageM))+' ago.':'You looked only a few minutes ago.';
  const lastViewedTime=previous?new Date(previous.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
- const priceSentence=comparable?(same(dp,0)?'Price is unchanged since your last visit.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last visit.'):'This is your first recorded look at this market.';
+ const priceSentence=comparable?(same(dp,0)?'No price change since your last look.':'Price is '+dst(m,dp)+' '+(dp>0?'higher':'lower')+' than your last look.'):'This is your first recorded look at this market.';
+ const visitSummary=previous?priceSentence+' Last viewed '+span(Math.round(ageM))+' ago.':sinceLead;
  let gapSentence='';
  if(comparable&&change){
   const firstEnd=change.indexOf('. ');
@@ -2104,7 +2105,7 @@ function ctx(m){
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
     '<div class="mb-context-quickread" aria-label="Market movement summary">'+
-     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">Flat since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'<span class="mb-quick-neutral">First look</span>')+
+     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">No price change since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'<span class="mb-quick-neutral">First look</span>')+
     '</div>'+
    '</div>'+
   '<section class="mb-market-update" aria-label="Live market read">'+
@@ -2114,7 +2115,7 @@ function ctx(m){
   '</section>'+
  '<details class="mb-context-details" open><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
   '<div class="mb-context-grid">'+
-   '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
+   '<div><b>Since you last looked</b><p>'+esc(visitSummary)+'</p></div>'+
    '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
    '<div><b>Imbalances</b><p>'+esc(gap)+'</p></div>'+
    '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
