@@ -2036,8 +2036,6 @@ function mbRememberCandle(m,b){
  store.set(MB_CANDLE_MEMORY_KEY,mbSavedCandles);
  return item;
 }
-// The first observed quote for this market/timeframe in this page session is immutable.
-const mbVisitOpenMemory = new Map();
 
 function ctx(m){
  const r=m.res;if(!r||!m.fx)return;
@@ -2045,10 +2043,6 @@ function ctx(m){
  const previous=m.seen&&m.seen[m.tf],first=!previous;
  const ageM=previous?(Date.now()-previous.at)/6e4:0;
  const comparable=!!previous;
- const marketKey=m.k+':'+m.tf;
- if(!mbVisitOpenMemory.has(marketKey))mbVisitOpenMemory.set(marketKey,{at:Date.now(),price:last.c});
- const visitOpen=mbVisitOpenMemory.get(marketKey);
- const visitMove=last.c-visitOpen.price;
  const change=seen(m);
  const dp=comparable?last.c-previous.price:0;
  const moveDir=comparable&&!same(dp,0)?(dp>0?'up':'down'):'';
@@ -2101,10 +2095,8 @@ function ctx(m){
  const summary='<section class="mb-context-lead">'+
   '<div class="mb-context-topline"><h2 class="mb-context-kicker">Since your last look</h2>'+(previous?'<span class="mb-context-last-viewed">Last viewed: '+esc(lastViewedTime)+'</span>':'')+'<span class="mb-context-live">Live</span></div>'+  '<div class="mb-context-main">'+
    '<div class="mb-context-story">'+
-    '<div class="mb-context-quickread" aria-label="Market movement summary">'+
-     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">Flat since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'<span class="mb-quick-neutral">First look</span>')+
-     (same(visitMove,0)?'<span class="mb-quick-neutral">Flat this visit</span>':'<span class="mb-quick-move '+(visitMove>0?'mb-number-up':'mb-number-down')+'">'+(visitMove>0?'↑ +':'↓ −')+esc(dst(m,visitMove))+' <small>this visit</small></span>')+
-     '<span class="mb-quick-range">'+esc(third(P.p).charAt(0).toUpperCase()+third(P.p).slice(1))+' third</span>'+
+    '<div class="mb-context-quickread" aria-label="Price change since last look">'+
+     (comparable?(same(dp,0)?'<span class="mb-quick-neutral">No price change since last look</span>':'<span class="mb-quick-move '+(dp>0?'mb-number-up':'mb-number-down')+'">'+(dp>0?'↑ +':'↓ −')+esc(dst(m,dp))+' <small>since last look</small></span>'):'')+
     '</div>'+
    '</div>'+
   '<section class="mb-market-chart" aria-label="Interactive market chart">'+
