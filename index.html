@@ -2122,27 +2122,9 @@ function ctx(m){
    '<strong class="'+tickerClasses+'">'+esc(fmt(last.c))+'</strong>'+
    '<span class="mb-ticker-updated">'+esc(marketBrainUpdatedLabel(m))+'</span>'+
   '</div>'+
-  '<div class="mb-context-foot"><span>'+esc(m.src==='b'?'Binance':'Twelve Data')+' · '+c.length+' candles loaded</span></div>'+
- '</section>'+
- '<section class="mb-ask-section" aria-label="Ask MarketBrain">'+
-  '<div class="mb-ask-heading"><strong>Ask MarketBrain</strong><span>Explore what changed, and what the data can actually tell us.</span></div>'+
-  '<div class="mb-ask-prompts">'+
-   '<button type="button" data-mb-ask="Why did price move since my last look?">Why did price move?</button>'+
-   '<button type="button" data-mb-ask="What happened during the time I was away?">What happened while I was away?</button>'+
-   '<button type="button" data-mb-ask="What should I pay attention to on this chart?">What should I pay attention to?</button>'+
-  '</div>'+
- '</section>'+
- '<details class="mb-context-details"><summary>Full market breakdown <span>Price · structure · imbalances · data</span></summary>'+
-  '<div class="mb-context-grid">'+
-   '<div><b>Since you last looked</b><p>'+esc(change||sinceLead)+'</p></div>'+
-   '<div><b>Structure</b><p>'+esc(structure)+'</p></div>'+
-   '<div><b>Imbalances</b><p>'+esc(gap)+'</p></div>'+
-   '<div><b>Where price sits</b><p>'+esc(priceLine)+'</p></div>'+
-   '<div><b>The data</b><p>'+esc(dataLine)+'</p></div>'+
-  '</div>'+
-  '<div class="mb-context-visual"><div class="mb-context-visual-head"><span>RECENT PRICE PATH</span><span>'+esc(m.sym)+' · '+esc(tfl(m.tf))+'</span></div>'+chartSvg+'</div>'+
 
- '</details>';
+ '</section>'+
+
  // The chart lives inside this summary. Rewriting innerHTML used to destroy it (and its canvas, readout and buttons) on every refresh,
  // leaving the chart bound to a detached node. Build the section once, then carry the same node into every later render.
  m.fx.innerHTML=summary;
@@ -2510,9 +2492,6 @@ for(const m of initialOrder){
  <section class="mb-market-context" aria-label="Market context">
   <div class="fx" aria-label="Market context and evidence"></div>
  </section>
- <details class="mb-ask"><summary>Ask about this market</summary><div class="th"></div>
- <div class="tf qs"></div>
- <div class="ar"><input data-ask type="text" placeholder="Ask about this chart…" aria-label="Ask about this chart"><button class="chip on" data-send>Ask</button></div></details>
  <div class="jr"><div class="dl">Journal</div><textarea placeholder="Write what you're seeing, or what you expect. No format."></textarea>
  <div class="tf" style="margin-top:10px"><input type="date"><button class="chip on" data-j="save">Save entry</button><button class="chip" data-j="cancel" hidden>Cancel</button></div><div class="el"></div></div>
  <div class="f"><a class="tv" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(m.tv)}" target="_blank" rel="noopener">See it on TradingView</a></div></div></div>`;
